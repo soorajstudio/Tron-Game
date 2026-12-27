@@ -2,8 +2,8 @@ const T=THREE, scene=new T.Scene(), cam=new T.PerspectiveCamera(66,1,.08,500), r
 document.body.append(renderer.domElement)
 onresize=()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 onresize()
-scene.background=new T.Color(0x100923)
-scene.fog=new T.FogExp2(0x371660,.008)
+scene.background=new T.Color(0x04121f)
+scene.fog=new T.FogExp2(0x174360,.009)
 const cyan=0x44ffff,pink=0xff358f,gold=0xffbf28
 function mesh(parent,geo,color,x,y,z){
  const m=new T.Mesh(geo,new T.MeshBasicMaterial({color}))
@@ -13,16 +13,59 @@ const cube=new T.BoxGeometry()
 function box(parent,color,x,y,z,w,h,d){
  const m=mesh(parent,cube,color,x,y,z);m.scale.set(w,h,d);return m
 }
-box(scene,0x090d24,0,-.11,0,160,.2,160)
-scene.add(new T.GridHelper(160,40,0x255981,0x255981))
+// Half-resolution planar reflection. Project the lower floor into a mirrored camera.
+const mirror=new T.PerspectiveCamera(),reflection=new T.WebGLRenderTarget(640,360)
+const projection=new T.Matrix4()
+const floor=new T.Mesh(new T.PlaneGeometry(160,160),new T.ShaderMaterial({
+ uniforms:{image:{value:reflection.texture},projector:{value:projection}},
+ vertexShader:`uniform mat4 projector;
+ varying vec4 reflected;
+ varying vec2 world;
+ void main(){
+  vec4 p=modelMatrix*vec4(position,1.);
+  reflected=projector*p;
+  world=p.xz;
+  gl_Position=projectionMatrix*viewMatrix*p;
+ }`,
+ fragmentShader:`uniform sampler2D image;
+ varying vec4 reflected;
+ varying vec2 world;
+ void main(){
+  vec2 uv=reflected.xy/reflected.w*.5+.5;
+  vec2 cell=abs(fract(world/8.+.5)-.5)/max(fwidth(world/8.),vec2(.0001));
+  float line=1.-smoothstep(.1,1.,min(cell.x,cell.y));
+  vec3 color=vec3(.002,.009,.016)+line*vec3(.012,.068,.093);
+  color+=texture2D(image,uv).rgb*.33;
+  gl_FragColor=vec4(color,1.);
+  #include <colorspace_fragment>
+ }`
+}))
+floor.rotation.x=-Math.PI/2
+scene.add(floor)
+function reflect(){
+ mirror.copy(cam)
+ mirror.position.y*=-1
+ const forward=cam.getWorldDirection(new T.Vector3())
+ forward.y*=-1
+ mirror.up.set(0,1,0).applyQuaternion(cam.quaternion)
+ mirror.up.y*=-1
+ mirror.lookAt(mirror.position.clone().add(forward))
+ mirror.updateMatrixWorld()
+ projection.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse)
+ floor.visible=false
+ renderer.setRenderTarget(reflection)
+ renderer.render(scene,mirror)
+ renderer.setRenderTarget(null)
+ floor.visible=true
+}
 for(let i=0;i<4;i++){
  const side=new T.Group();scene.add(side);side.rotation.y=i*Math.PI/2
  for(let y of [.1,1.4,2])box(side,pink,0,y,-80,160,.1,.15)
  for(let j=-80;j<=80;j+=8)box(side,pink,j,1,-80,.15,2,.15)
  for(let j=0;j<76;j++){
   const x=Math.random()*300-150,z=-90-Math.random()*60,h=5+Math.random()**2*62
-  box(side,0x100d30,x,h/2,z,6,h,7)
-  box(side,j%3?0x6860ff:pink,x+2,h*.65,z+3.55,.25,h*.68,.1)
+  box(side,0x051220,x,h/2,z,6,h,7)
+  box(side,j%5?0x236381:0x91ebff,x+2,h*.65,z+3.55,.25,h*.68,.1)
  }
 }
 const ring=mesh(scene,new T.TorusGeometry(3,.13,10,64),gold,0,3,0)
@@ -62,22 +105,29 @@ const platforms=layouts.map(layout=>{
  const group=new T.Group()
  scene.add(group)
  for(const {x,w,ramp} of layout){
-  const deck=box(group,0x16446b,x,topY-.12,0,w,.24,56)
-  Object.assign(deck.material,{transparent:true,opacity:.64,depthWrite:false})
-  for(let z=-28;z<=28;z+=4)box(group,0x398ba9,x,topY,z,w,.025,.045)
-  for(let u=-w/2;u<=w/2;u+=4)box(group,0x398ba9,x+u,topY,0,.045,.025,56)
+  const deck=box(group,0x072334,x,topY-.12,0,w,.24,56)
+  Object.assign(deck.material,{transparent:true,opacity:.82,depthWrite:false})
+  for(let z=-28;z<=28;z+=4)box(group,0x235064,x,topY,z,w,.025,.045)
+  for(let u=-w/2;u<=w/2;u+=4)box(group,0x235064,x+u,topY,0,.045,.025,56)
   for(const sign of [-1,1]){
    box(group,cyan,x+sign*w/2,topY,0,.16,.14,56)
-   const slope=new T.Group()
-   group.add(slope);slope.position.set(x,4.5,sign*43);slope.rotation.x=sign*Math.atan(.3)
-   const length=Math.hypot(30,9)
-   const road=box(slope,0x275790,0,-.09,0,ramp,.18,length)
-   Object.assign(road.material,{transparent:true,opacity:.68,depthWrite:false})
    for(const side of [-1,1]){
-    box(slope,cyan,side*ramp/2,0,0,.22,.12,length)
     box(group,cyan,x+side*(w+ramp)/4,9,sign*28,(w-ramp)/2,.14,.16)
-    for(let z=-12;z<=12;z+=6)
-     box(slope,0x83fffd,side*1.4,.04,z,3.3,.04,.38).rotation.y=-sign*side*.48
+    box(group,0x97efff,x+side*w*.34,8.84,sign*14,1,.1,20)
+   }
+   // Smoothstep profile shared with the riding surface.
+   for(let j=0;j<15;j++){
+    const d=28+j*2,y=rampY(d),dy=rampY(d+2)-y
+    const slope=new T.Group()
+    group.add(slope);slope.position.set(x,y+dy/2,sign*(d+1))
+    slope.rotation.x=-sign*Math.atan(dy/2)
+    const length=Math.hypot(2,dy)+.03
+    const road=box(slope,0x12415a,0,-.09,0,ramp,.18,length)
+    Object.assign(road.material,{transparent:true,opacity:.82,depthWrite:false})
+    for(const side of [-1,1]){
+     box(slope,cyan,side*ramp/2,0,0,.18,.12,length)
+     if(j%4===2)box(slope,0x83fffd,side*1.4,.04,0,3.3,.04,.32).rotation.y=-sign*side*.48
+    }
    }
   }
  }
@@ -101,7 +151,7 @@ function updateRivals(){
   const b=match.bots[i]
   model.visible=wall.visible=!!b&&!b.down
   if(!model.visible)return
-  model.position.set(b.x,b.floor+b.height,b.z);model.rotation.y=-b.angle;model.rotation.x=b.floor>0&&b.floor<9?.3*Math.sign(b.z)*Math.cos(b.angle):0
+  model.position.set(b.x,b.floor+b.height,b.z);model.rotation.y=-b.angle;model.rotation.x=pitch(b);model.children[0].rotation.z=-b.turn*.38
   const attr=wall.geometry.attributes.position
   b.trail.forEach((p,j)=>{
    attr.setXYZ(j*2,p.x,p.floor+.04,p.z);attr.setXYZ(j*2+1,p.x,p.floor+1.2,p.z)
@@ -109,6 +159,26 @@ function updateRivals(){
   attr.needsUpdate=true
   wall.geometry.setDrawRange(0,Math.max(0,b.trail.length-1)*6)
  })
+}
+let cockpit=false,bank=0
+function follow(dt){
+ const front=cockpit&&state==='playing'
+ const tilt=pitch(r)
+ bank+=(r.turn-bank)*(1-Math.exp(-7*dt))
+ const a=r.angle-bank*(front?.025:.11),dx=Math.sin(a),dz=-Math.cos(a)
+ const back=front?-.65:6.3
+ const y=r.floor+r.height
+ const lift=front?1.62:3.1
+ cam.position.set(r.x-dx*back,Math.max(1.1,y+lift-back*Math.tan(tilt)),r.z-dz*back)
+ cam.lookAt(r.x+dx*8,y+(front?1:.65)+8*Math.tan(tilt),r.z+dz*8)
+ cam.rotateZ(-bank*(front?.09:.035))
+ cam.fov+=((front?78:65)+Math.max(0,r.speed-17)*.48-cam.fov)*(1-Math.exp(-6*dt))
+ cam.updateProjectionMatrix()
+ frame.visible=!front
+ $('#cockpit').hidden=!front
+ $('#meter').textContent=Math.round(r.speed*3.6)
+ $('#charge').style.width=r.energy+'%'
+ $('#instruments').hidden=state!=='playing'
 }
 let match=new Match(r,0,0)
 function preview(){
@@ -139,7 +209,8 @@ onkeydown=e=>{
  if(e.code==='Enter')e.preventDefault?.()
  if(e.code.startsWith('Arrow'))e.preventDefault()
  if(e.repeat)return
- if(e.code==='KeyR')play(true)
+ if(e.code==='KeyC')cockpit=!cockpit
+ else if(e.code==='KeyR')play(true)
  else if(e.code==='Enter'&&state!=='playing')play()
  else if(e.code==='Escape'){if(state==='playing')stop();else if(state==='paused')play()}
  else keys[e.code]=true
@@ -147,6 +218,7 @@ onkeydown=e=>{
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{if(state==='playing')stop()}
 function draw(now){
+ const elapsed=Math.min(.08,(now-last)/1000)
  let dt=Math.min(.08,(now-last)/1000);last=now;age+=dt
  while(dt>0&&state==='playing'){
   const step=Math.min(dt,1/120),hit=match.step(step,keys);dt-=step
@@ -155,7 +227,7 @@ function draw(now){
  platforms.forEach((group,i)=>group.visible=match.walls===layouts[i])
  updateRivals()
  const {x,z,height,angle,target}=r,s=Math.sin(angle),f=Math.cos(angle)
- bike.visible=state!=='crashed';bike.position.set(x,r.floor+height,z);bike.rotation.y=-angle;frame.rotation.z=-r.turn*.38;bike.rotation.x=r.floor>0&&r.floor<9?.3*Math.sign(z)*f:0
+ bike.visible=state!=='crashed';bike.position.set(x,r.floor+height,z);bike.rotation.y=-angle;frame.rotation.z=-r.turn*.38;bike.rotation.x=pitch(r)
  ring.position.set(target.x,3+(target.floor||0),target.z);ring.lookAt(x,ring.position.y,z)
  r.trail.forEach((p,i)=>{pos.setXYZ(i*2,p.x,p.floor+.04,p.z);pos.setXYZ(i*2+1,p.x,p.floor+1.2,p.z)})
  pos.needsUpdate=true;ribbon.setDrawRange(0,Math.max(0,r.trail.length-3)*6)
@@ -164,12 +236,13 @@ function draw(now){
   if(p.visible)p.position.set(x+Math.sin(i*4)*age*6,r.floor+1+age*(i%13)-10*age*age,z+Math.cos(i*4)*age*6)
  })
  if(state==='ready'){cam.position.set(3,2.1,5);cam.lookAt(0,1.95,0)}
- else{cam.position.set(x-s*6,r.floor+3.3+height*.92,z+f*6);cam.lookAt(x+s*6,r.floor+.65+height*.85,z-f*6)}
+ else follow(elapsed)
  $('#deck').textContent=state==='playing'&&match.walls.length?(r.floor===9?'UPPER':r.floor?'RAMP':'LOWER')+'  /  RING '+(target.floor?'↑ UPPER':'↓ LOWER'):''
  $('#arrow').hidden=state!=='playing'
  $('#arrow').style.transform='rotate('+(Math.atan2(target.x-x,z-target.z)-angle)+'rad)'
  $('#score').textContent=state==='ready'?'SINGLE PLAYER':(match.level?Math.max(0,60-Math.floor(r.time))+'s':'SOLO')+' · '+match.points+' PTS · '+r.score+' RINGS'
  $('#speed').textContent=state==='ready'?'SECTOR 01':Math.round(r.speed*3.6)+' KM/H · BOOST '+Math.round(r.energy)+'%'
+ reflect()
  renderer.render(scene,cam);requestAnimationFrame(draw)
 }
 requestAnimationFrame(draw)

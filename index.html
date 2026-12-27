@@ -16,13 +16,11 @@ main{top:11%;background:linear-gradient(transparent,#090720cc 45%,#09072099 85%,
 footer{font-size:clamp(10px,1vw,14px);letter-spacing:1px;gap:20px}
 #options[hidden]{display:none}
 @media(max-height:640px){main{top:6%}h1{font-size:48px}}
-</style>
+</style><link rel="stylesheet" href="cockpit.css"><div id="cockpit" hidden></div><div id="instruments" hidden><span id="meter"></span> KM/H<div id="track"><div id="charge"></div></div>BOOST · C VIEW</div>
 <header><b>NEON <em>RIFT</em></b><span id="score"></span></header>
 <div id="deck" style="position:absolute;top:6%;width:100%;text-align:center;color:#74ffff"></div><div id="arrow">▲</div>
 <main><small>02 &nbsp; / &nbsp; SURVIVAL</small><h1>NEON <em>RIFT</em></h1><p>Survive 60 seconds. Dodge rivals and jump over trails.<br>+10 per second · +100 per gold ring</p>
 <div id="options"><label>CHALLENGE<select id="level"><option>Solo practice</option><option>Easy · 1 rival</option><option selected>Normal · 2 rivals</option><option>Hard · 4 rivals</option></select></label>
 <label>ARENA<select id="arena"><option>Skyline</option><option>Split Circuit</option><option>Twin Bridges</option></select></label></div><button>RIDE &nbsp; ↵</button></main>
-<footer><span id="speed"></span><span>← → / A D  Steer · ↑ ↓ / W S  Speed · Shift  Boost · Space  Jump · Esc  Pause · R  Restart</span></footer>
+<footer><span id="speed"></span><span>← → / A D  Steer · ↑ ↓ / W S  Speed · Shift  Boost · Space  Jump · C  Camera · Esc  Pause · R  Restart</span></footer>
 <script src="three.min.js"></script><script src="ride.js"></script><script src="match.js"></script><script src="game.js"></script>
-
-

@@ -1,13 +1,21 @@
 // Each deck has two open approaches running along Z.
-const layouts=[[],[{x:0,w:84,ramp:18}],[{x:-30,w:32,ramp:14},{x:30,w:32,ramp:14}]]
+const layouts=[[],[{x:0,w:104,ramp:22}],[{x:-30,w:40,ramp:16},{x:30,w:40,ramp:16}]]
 const topY=9
+function rampY(d){
+ const t=Math.min(1,Math.max(0,(58-d)/30))
+ return topY*t*t*(3-2*t)
+}
+function pitch(b){
+ const d=Math.abs(b.z)
+ return b.floor>0&&b.floor<topY?Math.atan((rampY(d-.5)-rampY(d+.5))*Math.sign(b.z)*Math.cos(b.angle)):0
+}
 function surface(layout,x,z,previous){
  const d=Math.abs(z)
  for(const deck of layout){
   const offset=Math.abs(x-deck.x)
   if(d<=28 && offset<=deck.w/2 && previous>8)return topY
   if(d>28 && d<=58 && offset<=deck.ramp/2){
-   const y=(58-d)*.3
+   const y=rampY(d)
    if(Math.abs(previous-y)<.8)return y
   }
  }

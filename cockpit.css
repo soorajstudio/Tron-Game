@@ -1,0 +1,12 @@
+#cockpit{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 54%,#02121e80 83%,#020911 100%)}
+#cockpit:before{content:"";position:absolute;inset:77% 0 0;background:linear-gradient(#42dce7,#142b40 5%,#020912 23%);clip-path:polygon(0 72%,28% 55%,40% 0,60% 0,72% 55%,100% 72%,100% 100%,0 100%)}
+#instruments{position:fixed;left:50%;bottom:5%;transform:translateX(-50%);text-align:center;color:#bfffff;font-size:11px;text-shadow:0 0 12px #00efff}
+#meter{font:bold italic 36px Arial;letter-spacing:-2px}
+#track{width:150px;margin:6px auto;background:#214454;transform:skew(-20deg)}
+#charge{background:#53fcff;height:5px;box-shadow:0 0 12px #21efff}
+body:has(#instruments:not([hidden])) footer{display:none}
+header{font-size:clamp(10px,1.2vw,15px)}
+#deck{font-size:11px}
+main{background:linear-gradient(transparent,#041324ba 45%,#04132499 85%,transparent)}
+select{background:#071927}
+@media(max-width:950px){#deck{top:10%!important}header b{font-size:17px}}

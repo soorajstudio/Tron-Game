@@ -2,9 +2,9 @@ const THREE=require('./three.min.js'),fs=require('fs'),assert=require('assert')
 const innerWidth=1280,innerHeight=720,requestAnimationFrame=()=>{}
 const element={style:{},getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})}
 const document={body:{append(){}},createElement:()=>element,querySelector:()=>element}
-THREE.WebGLRenderer=class {setSize(){} render(scene,camera){scene.updateMatrixWorld();camera.updateMatrixWorld()}}
+THREE.WebGLRenderer=class {setRenderTarget(){} setSize(){} render(scene,camera){scene.updateMatrixWorld();camera.updateMatrixWorld()}}
 eval(fs.readFileSync('ride.js','utf8')+fs.readFileSync('match.js','utf8')+fs.readFileSync('game.js','utf8')+`
-draw(0);play()
+draw(0);play();onkeydown({code:'KeyC'});draw(0);assert(!frame.visible);onkeydown({code:'KeyC'});draw(0);assert(frame.visible)
 for(let i=1;i<150;i++)draw(i*16)
 assert.equal(r.score,1)
 onkeydown({code:'Escape'});assert.equal(state,'paused')
