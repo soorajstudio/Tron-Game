@@ -17,6 +17,18 @@ const Audio=class {play(){return Promise.resolve()}}
 const localStorage={getItem(){},setItem(k,v){this.saved=JSON.parse(v)}}
 document.addEventListener=()=>{}
 eval(scripts+'\n'+fs.readFileSync('garage.js','utf8')+`
+showHome()
+assert(landing&&menu.hidden)
+$('#launch').onclick()
+assert(!landing&&!menu.hidden)
+onkeydown({code:'Escape'})
+assert(landing&&menu.hidden)
+$('#customize').onclick()
+assert($('#landing').hidden)
+$('#cancelBike').onclick();studio.onclose()
+assert(!$('#landing').hidden&&menu.hidden)
+assert(ribbon.attributes.uv.count===ribbon.attributes.position.count)
+console.log('Home, setup, garage return and trail coordinates passed')
 for(let i=0;i<7;i++){
  r=new Ride();match=new Match(r,1,0,0)
  r.score=i;state='crashed';recordResult()

@@ -136,3 +136,37 @@ main.home{inset:0;box-sizing:border-box;padding:12vh 5vw 5vh;text-align:left;ove
 #studio button{padding:12px;transform:none;font-size:13px;box-shadow:none}
 #cancelBike{background:#1c374a;color:white}
 @media(max-width:760px){#studio{inset:auto 0 0;margin:auto;max-height:41vh;padding:14px}}
+#landing{position:fixed;inset:0;background:linear-gradient(#000b14b8,transparent 40%,transparent 86%,#010a12c0);pointer-events:none}
+#wordmark{position:absolute;width:min(74vw,119vh);top:8%;left:50%;transform:translateX(-50%);filter:drop-shadow(0 0 3px #43faff) drop-shadow(0 0 13px #069cf3aa)}
+#tagline{position:absolute;top:min(32vh,calc(9vh + 11vw));text-align:center;width:100%;color:#bffcff;letter-spacing:clamp(5px,1.15vw,20px);font:500 clamp(11px,1.2vw,20px) Arial;letter-spacing:1.05vw;text-shadow:0 0 14px cyan}
+#landing nav{pointer-events:auto;position:absolute;top:41%;right:10%;display:grid;gap:clamp(6px,1.65vh,16px);width:clamp(265px,27vw,440px);filter:drop-shadow(0 0 10px #00bbff40)}
+#landing button{isolation:isolate;position:relative;transform:none;padding:0;height:clamp(36px,7vh,74px);background:#82eeff;color:#d3fbff;text-transform:uppercase;font:700 clamp(12px,1.06vw,19px) Arial;letter-spacing:.19em;clip-path:polygon(5% 0,95% 0,100% 50%,95% 100%,5% 100%,0 50%);transition:transform .18s}
+#landing button:before{content:"";position:absolute;inset:1.5px 2px;clip-path:inherit;background:linear-gradient(#163b50ed,#031625f5);z-index:-1}
+#landing #launch{height:clamp(44px,9vh,90px);font-size:clamp(20px,1.7vw,32px);letter-spacing:.26em}
+#landing #launch:before,#landing button:hover:before,#landing button:focus-visible:before{background:linear-gradient(#d0feff,#62e7ff)}
+#landing #launch,#landing button:hover,#landing button:focus-visible{color:#021e31;transform:scale(1.035)}
+#landing button:focus-visible{outline:3px solid white;outline-offset:-6px}
+body:has(#landing:not([hidden])) header b{visibility:hidden}
+#homeBack{display:none}
+.home #homeBack{display:block;background:none;box-shadow:none;padding:0 0 14px;color:#8bfdff;transform:none;font-size:13px}
+.home h1{font-size:clamp(44px,5.5vw,94px)}
+#instruments{background:linear-gradient(90deg,transparent,#02131fde 22% 78%,transparent);padding:8px 45px;border-bottom:1px solid #58f9ff99}
+#abilities{bottom:calc(5% + 93px)}
+@media(max-aspect-ratio:112/100){
+ #wordmark{width:91vw;top:12%}
+ #tagline{top:calc(13% + 14vw)}
+ #landing nav{right:50%;top:auto;bottom:3vh;transform:translateX(50%);width:min(75vw,360px);gap:1vh}
+ #landing button{height:5.5vh;min-height:30px}
+ #landing #launch{height:6.5vh}
+}
+@media(max-height:480px) and (min-aspect-ratio:112/100){
+ #landing nav{top:35%;right:6%;gap:4px;width:34vw}
+ #landing button,#landing #launch{height:10vh;font-size:11px}
+}
+#instruments,#abilities{bottom:5%;border:1px solid #83eeff52;background:linear-gradient(120deg,#041221ee,#0a273cce);box-shadow:inset 0 -2px #5efaff99;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+#instruments{left:4%;transform:none;padding:8px 24px 12px}
+#abilities{left:auto;right:4%;width:auto;padding:15px 18px;line-height:1.6;letter-spacing:1px}
+#score{font-weight:600;color:#d7fcff}
+#arrow{filter:drop-shadow(0 0 6px #ffbe38aa)}
+@media(max-width:700px){#instruments{padding:4px 12px 8px}#track{width:92px}#meter{font-size:24px}#abilities{max-width:36%;padding:7px;font-size:10px}}
+@media(min-aspect-ratio:113/100) and (max-aspect-ratio:145/100){#landing nav{right:5%;width:31vw}}

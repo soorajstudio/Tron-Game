@@ -38,8 +38,8 @@ post.add(new T.Mesh(new T.PlaneGeometry(2,2),composite))
 document.body.append(renderer.domElement)
 onresize=()=>{beauty.setSize(innerWidth,innerHeight);pixel.set(1/innerWidth,1/innerHeight);renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 onresize()
-scene.background=new T.Color(0x04121f)
-scene.fog=new T.FogExp2(0x174360,.009)
+scene.background=new T.Color(0x01070d)
+scene.fog=new T.FogExp2(0x0c2a38,.011)
 const cyan=0x44ffff,pink=0xff358f,gold=0xffbf28
 function mesh(parent,geo,color,x,y,z){
  const m=new T.Mesh(geo,new T.MeshBasicMaterial({color}))
@@ -70,7 +70,7 @@ const floor=new T.Mesh(new T.PlaneGeometry(160,160),new T.ShaderMaterial({
   vec2 uv=reflected.xy/reflected.w*.5+.5;
   vec2 cell=abs(fract(world/8.+.5)-.5)/max(fwidth(world/8.),vec2(.0001));
   float line=1.-smoothstep(.1,1.,min(cell.x,cell.y));
-  vec3 color=vec3(.002,.009,.016)+line*vec3(.012,.068,.093);
+  vec3 color=vec3(.001,.004,.008)+line*vec3(.018,.08,.106);
   if(strength>0.)color+=texture2D(image,uv).rgb*strength;
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
@@ -136,52 +136,108 @@ batchScenery(skyline)
 const ring=mesh(scene,new T.TorusGeometry(3,.13,10,64),gold,0,3,0)
 const bike=new T.Group();scene.add(bike);bike.rotation.order='YXZ'
 const frame=new T.Group();bike.add(frame)
-scene.add(new T.HemisphereLight(0xc9f8ff,0x273656,1.7))
-const rimLight=new T.DirectionalLight(0xafdfff,2.2)
+// Procedural studio environment: overhead strips and a cool horizon.
+const lighting=new Uint16Array(512*256*4)
+for(let y=0;y<256;y++)for(let x=0;x<512;x++){
+ const u=x/512,v=y/256
+ const horizon=Math.exp(-Math.abs(v-.51)*65)
+ const strip=Math.pow(Math.max(0,Math.cos(8*Math.PI*u+.9)),26)
+ const panel=strip*(v>.44&&v<.84?6:0)+Math.exp(-Math.abs(v-.79)*110)*5
+ const j=(y*512+x)*4
+ lighting[j]=T.DataUtils.toHalfFloat(.11+panel*.76+horizon*.15)
+ lighting[j+1]=T.DataUtils.toHalfFloat(.17+panel+horizon*2)
+ lighting[j+2]=T.DataUtils.toHalfFloat(.22+panel*1.15+horizon*3)
+ lighting[j+3]=T.DataUtils.toHalfFloat(1)
+}
+const env=new T.DataTexture(lighting,512,256,T.RGBAFormat,T.HalfFloatType)
+env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true
+scene.environment=env
+scene.add(new T.HemisphereLight(0xc9f8ff,0x273656,.84))
+const rimLight=new T.DirectionalLight(0xafdfff,1.8)
 rimLight.position.set(-4,7,3);scene.add(rimLight)
-const shell=new T.SphereGeometry(1,20,14)
+const shell=new T.SphereGeometry(1,28,18)
+const graphite=0x07101a,steel=0x193244
+function alloy(parent,geometry,color,x=0,y=0,z=0,rough=.23){
+ const m=new T.Mesh(geometry,new T.MeshStandardMaterial({color,metalness:.79,roughness:rough}))
+ m.position.set(x,y,z);parent.add(m);return m
+}
 function armor(parent,color,x,y,z,w,h,d){
- const part=new T.Mesh(shell,new T.MeshPhongMaterial({color,specular:0x92cddb,shininess:54}))
- part.position.set(x,y,z);part.scale.set(w,h,d);parent.add(part)
- return part
+ const part=alloy(parent,shell,color,x,y,z)
+ part.scale.set(w,h,d);return part
 }
-for(let z of [-1,1]){
- mesh(frame,new T.CylinderGeometry(.58,.58,.48,32),0x040412,0,.59,z).rotation.z=Math.PI/2
- for(let x of [-.245,.245])mesh(frame,new T.TorusGeometry(.43,.055,8,32),cyan,x,.59,z).rotation.y=Math.PI/2
+function pipe(parent,points,width,color=cyan){
+ const curve=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)))
+ const geo=new T.TubeGeometry(curve,16,width,8,false)
+ return color===cyan?mesh(parent,geo,color,0,0,0):alloy(parent,geo,color)
 }
-const graphite=0x0b1828,steel=0x23405b
-armor(frame,graphite,0,.82,0,.44,.32,1.25)
-armor(frame,steel,0,1.03,-.68,.45,.32,.86).rotation.x=.18
-armor(frame,steel,0,1.04,.94,.36,.16,.6)
-box(frame,pink,0,1.06,1.48,.46,.056,.09)
-const rider=new T.Group()
-rider.name='pilot';rider.position.set(0,1.08,.36);frame.add(rider)
-armor(rider,graphite,0,.08,0,.265,.2,.27)
-armor(rider,steel,0,.4,-.3,.29,.26,.53).rotation.x=.75
-armor(rider,graphite,0,.64,-.53,.36,.19,.23)
-box(rider,cyan,0,.59,-.15,.052,.055,.54).rotation.x=.75
-const head=new T.Group()
-head.name='helmet';head.position.set(0,.9,-.64);rider.add(head)
-armor(head,graphite,0,0,0,.232,.252,.268)
-mesh(head,shell,cyan,0,.025,-.075).scale.set(.24,.072,.233)
-box(head,cyan,0,0,.26,.12,.035,.025)
-for(const side of [-1,1]){
- armor(frame,steel,side*.365,.72,0,.14,.205,1.32).rotation.x=.11
- box(frame,cyan,side*.49,.72,0,.03,.047,2.24).rotation.x=.11
- for(const z of [-1,1]){
-  mesh(frame,new T.TorusGeometry(.32,.021,8,32),cyan,side*.252,.59,z).rotation.y=Math.PI/2
-  armor(frame,graphite,side*.255,.59,z,.04,.25,.25)
+// Revolved wheel profile with a hollow core and recessed inner bearing.
+const profilePts=[[.36,-.22],[.4,-.263],[.55,-.265],[.622,-.218],[.644,-.14],[.648,0],[.644,.14],[.622,.218],[.55,.265],[.4,.263],[.36,.22],[.325,.11],[.325,-.11],[.36,-.22]]
+const tireGeo=new T.LatheGeometry(profilePts.map(([r,h])=>new T.Vector2(r,h)),80)
+const wheelBand=new T.TorusGeometry(.49,.052,12,80)
+for(const z of [-1.23,1.23]){
+ const wheel=alloy(frame,tireGeo,graphite,0,.65,z,.3)
+ wheel.rotation.z=Math.PI/2;wheel.material.side=T.DoubleSide
+ for(const side of [-1,1]){
+  mesh(frame,wheelBand,cyan,side*.266,.65,z).rotation.y=Math.PI/2
+  alloy(frame,new T.TorusGeometry(.377,.026,8,64),0x486272,side*.234,.65,z).rotation.y=Math.PI/2
+  mesh(frame,new T.TorusGeometry(.331,.009,6,64),cyan,side*.098,.65,z).rotation.y=Math.PI/2
+  alloy(frame,new T.TorusGeometry(.646,.008,6,72),0x293b49,side*.095,.65,z).rotation.y=Math.PI/2
  }
- // Bent legs, boot, shoulder, forearm and glove
- armor(frame,graphite,side*.29,1.01,.08,.126,.14,.4).rotation.x=-.4
- armor(frame,steel,side*.35,.77,.12,.105,.11,.39).rotation.x=.63
- armor(frame,graphite,side*.36,.53,.34,.12,.09,.22)
- armor(rider,graphite,side*.335,.48,-.48,.113,.264,.12).rotation.x=-.36
- armor(rider,steel,side*.355,.27,-.7,.1,.105,.33).rotation.x=-.22
- armor(rider,graphite,side*.355,.21,-.98,.105,.1,.12)
- mesh(rider,shell,cyan,side*.36,.6,-.53).scale.set(.044,.058,.11)
+ // Partial fenders follow the tire and taper away from the contact patch.
+ const fender=alloy(frame,new T.CylinderGeometry(.695,.695,.39,48,1,true,-1.22,2.44),steel,0,.65,z)
+ fender.rotation.set(-Math.PI/2,0,Math.PI/2)
+ fender.material.side=T.DoubleSide
 }
-box(frame,graphite,0,1.27,-.63,.86,.06,.06)
+// Continuous fairing with variable width and a recessed saddle.
+const sections=[[-1.79,1.08,.025,.015],[-1.53,1.23,.27,.112],[-1.23,1.3,.32,.115],[-.82,1.15,.4,.23],[-.51,.91,.41,.38],[0,.72,.34,.32],[.44,.79,.32,.27],[.82,1.12,.35,.225],[1.24,1.3,.32,.1],[1.55,1.24,.26,.08],[1.8,1.11,.025,.01]]
+const hull=[],faces=[]
+for(let i=0;i<sections.length;i++){
+ const [z,y,w,h]=sections[i]
+ for(let j=0;j<32;j++){
+  const a=j*Math.PI/16,k=i*32+j,l=i*32+(j+1)%32
+  hull.push(w*Math.cos(a),y+h*Math.sin(a),z)
+  if(i)faces.push(k-32,l-32,k,l-32,l,k)
+ }
+}
+const bodywork=new T.BufferGeometry()
+bodywork.setAttribute('position',new T.Float32BufferAttribute(hull,3));bodywork.setIndex(faces);bodywork.computeVertexNormals()
+alloy(frame,bodywork,steel)
+box(frame,pink,0,1.16,1.72,.32,.033,.045)
+for(let j=-2;j<=2;j++)mesh(frame,shell,0xffffff,.052*j,1.046,-1.79).scale.set(.02,.018,.027)
+const rider=new T.Group()
+rider.name='pilot';rider.position.set(0,1.03,.35);frame.add(rider)
+armor(rider,graphite,0,.08,0,.256,.18,.29)
+armor(rider,graphite,0,.32,-.34,.276,.223,.547).rotation.x=.61
+armor(rider,steel,0,.47,-.52,.312,.19,.32).rotation.x=.55
+pipe(rider,[[0,.24,.09],[0,.48,-.18],[0,.65,-.45],[0,.655,-.58]],.015)
+const head=new T.Group()
+head.name='helmet';head.position.set(0,.763,-.79);rider.add(head)
+armor(head,graphite,0,0,0,.215,.232,.26)
+armor(head,0x031c2c,0,-.024,-.082,.213,.141,.219)
+pipe(head,[[-.204,.045,0],[-.178,.036,-.17],[0,.018,-.303],[.178,.036,-.17],[.204,.045,0]],.012)
+mesh(head,new T.TorusGeometry(.087,.012,8,32),cyan,0,-.008,.242)
+for(const side of [-1,1]){
+ const line=(p,pts,w,col)=>pipe(p,pts.map(([x,y,z])=>[side*x,y,z]),w,col)
+ line(frame,[[.21,1.25,-1.58],[.33,1.3,-1.14],[.415,1,-.61],[.39,.46,-.4],[.37,.38,.33],[.36,.97,.71],[.31,1.29,1.19],[.21,1.22,1.56]],.019)
+ line(frame,[[.265,.46,-.66],[.31,.28,-.32],[.31,.27,.36],[.265,.54,.68]],.062,steel)
+ line(frame,[[.34,.45,-.56],[.365,.315,-.29],[.365,.315,.29],[.34,.44,.57]],.012)
+ for(const z of [-1.23,1.23]){
+  const arc=Array.from({length:13},(_,i)=>[.202,.65+.699*Math.cos(i*.2-1.2),z+.699*Math.sin(i*.2-1.2)])
+  line(frame,arc,.012)
+ }
+ line(frame,[[.19,1.12,.39],[.33,.94,.13],[.388,.84,-.14]],.142,graphite)
+ armor(frame,steel,side*.39,.8,-.123,.13,.14,.155)
+ line(frame,[[.397,.785,-.15],[.409,.67,.19],[.375,.62,.53]],.101,graphite)
+ armor(frame,graphite,side*.384,.555,.52,.107,.104,.192)
+ line(frame,[[.31,1.15,.4],[.443,1,.115],[.503,.869,-.104]],.012)
+ armor(rider,steel,side*.293,.49,-.552,.145,.155,.17)
+ line(rider,[[.315,.5,-.554],[.404,.34,-.43],[.449,.14,-.426]],.092,graphite)
+ line(rider,[[.449,.14,-.426],[.438,.157,-.67],[.375,.217,-.93]],.086,steel)
+ line(rider,[[.415,.55,-.55],[.495,.31,-.422],[.539,.15,-.437],[.517,.176,-.7],[.45,.21,-.92]],.012)
+ armor(rider,graphite,side*.385,.214,-.987,.093,.087,.123)
+ line(rider,[[.205,.184,.109],[.27,.409,-.21],[.283,.58,-.405]],.011)
+}
+box(frame,graphite,0,1.235,-.65,.875,.058,.062)
 function pose(model,b){
  const pilot=model.getObjectByName('pilot')
  pilot.rotation.z=-b.turn*.15
@@ -196,11 +252,26 @@ g.addColorStop(0,'white');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fi
 Object.assign(glow.material,{map:new T.CanvasTexture(c),transparent:true,opacity:.52,depthWrite:false})
 const ribbon=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(1300*6),3)
 ribbon.setAttribute('position',pos)
+// A bright double edge keeps trails legible from shallow viewing angles.
+const beamPixels=new Uint8Array(256*4)
+for(let row=0;row<256;row++){
+ const y=row/255,edge=Math.min(y,1-y)
+ const strength=.35+.49*Math.exp(-edge*10)+.16*Math.pow(Math.cos(y*32),12)
+ beamPixels.set([255,255,255,Math.round(255*(edge<.03?1:strength))],row*4)
+}
+const beamMap=new T.DataTexture(beamPixels,1,256)
+beamMap.magFilter=T.LinearFilter;beamMap.needsUpdate=true
+const coords=new T.Float32BufferAttribute(new Float32Array(pos.count*2),2)
+for(let i=0;i<pos.count;i++)coords.setXY(i,.5,i%2)
+ribbon.setAttribute('uv',coords)
 const indices=[]
 for(let i=0;i<2598;i+=2)indices.push(i,i+1,i+2,i+1,i+2,i+3)
 ribbon.setIndex(indices)
 const trail=mesh(scene,ribbon,cyan,0,0,0)
-trail.frustumCulled=false;Object.assign(trail.material,{side:T.DoubleSide,transparent:true,opacity:.72})
+trail.frustumCulled=false;Object.assign(trail.material,{side:T.DoubleSide,transparent:true,opacity:1,map:beamMap,depthWrite:false})
+const wake=mesh(scene,new T.PlaneGeometry(15,1.08),cyan,0,.67,9.31)
+wake.rotation.y=-Math.PI/2
+Object.assign(wake.material,{side:T.DoubleSide,transparent:true,map:beamMap,depthWrite:false,blending:T.AdditiveBlending})
 const shock=mesh(scene,new T.RingGeometry(.94,1,80),cyan,0,0,0)
 shock.rotation.x=-Math.PI/2
 Object.assign(shock.material,{transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending})
@@ -208,6 +279,7 @@ const flare=new T.Sprite(new T.SpriteMaterial({map:glow.material.map,color:0xadf
 scene.add(flare)
 const sparks=Array.from({length:65},(_,i)=>box(scene,i%2?pink:cyan,0,-3,0,.14,.14,.14))
 const $=s=>document.querySelector(s),menu=$('main')
+let landing=true
 let r=new Ride(),state='ready',keys={},last=0,age=0
 
 const platforms=layouts.map(layout=>{
@@ -252,7 +324,7 @@ const rivals=[0xff4066,0x99ff32,0xcd72ff,0xff7633].map(color=>{
  })
  const wall=mesh(scene,ribbon.clone(),color,0,0,0)
  wall.frustumCulled=false
- Object.assign(wall.material,{transparent:true,opacity:.8,side:T.DoubleSide})
+ Object.assign(wall.material,{transparent:true,opacity:1,map:beamMap,depthWrite:false,side:T.DoubleSide})
  scene.add(model)
  const accents=[]
  model.traverse(m=>{if(m.material?.color.getHex()===color)accents.push(m.material)})
@@ -425,6 +497,7 @@ function replayCamera(v){
 }
 let countdown=0
 function play(reset=false){
+ landing=false;$('#landing').hidden=true
  menu.classList?.remove('home')
  menu.className=''
  $('#replay').hidden=$('#progress').hidden=true
@@ -472,6 +545,8 @@ controls.onclick=e=>{
 controls.onclose=()=>$('#help').blur()
 onkeydown=e=>{
  if(controls.open)return
+ if(state==='ready'&&e.code==='Escape'&&!landing){showHome();return}
+ if(state==='ready'&&landing&&e.code==='Enter'&&e.target?.tagName!=='BUTTON'){showSetup();return}
  if(e.target?.tagName==='BUTTON'&&(e.code==='Enter'||e.code==='Space'))return
  if(e.target?.tagName==='SELECT'&&e.code!=='Enter')return
  if(e.code==='Enter')e.preventDefault?.()
@@ -479,7 +554,7 @@ onkeydown=e=>{
  if(e.repeat)return
  if(e.code==='KeyM'&&state!=='ready'){
   tape.length=0;countdown=0
-  state='ready';keys={};menu.className='home';menu.hidden=false
+  state='ready';keys={};menu.className='home';menu.hidden=true;landing=true;$('#landing').hidden=false
   $('#options').hidden=false
   $('#replay').hidden=$('#progress').hidden=$('#cockpit').hidden=$('#instruments').hidden=true
   $('h1').innerHTML='NEON <em>RIFT</em>';$('#ride').textContent='RIDE ↵'
@@ -542,6 +617,8 @@ function renderRide(r,clip,elapsed){
   $('#start').textContent=countdown>0?Math.ceil(countdown):'GO'
   $('#start').style.transform='translate(-50%,-50%) scale('+(1+.16*(countdown%1))+')'
  }
+ wake.visible=state==='ready'&&landing
+ wake.material.color.copy(trail.material.color)
  ring.visible=state!=='ready'&&!match.free
  ring.position.set(target.x,3+(target.floor||0),target.z);ring.lookAt(x,ring.position.y,z)
  r.trail.forEach((p,i)=>{pos.setXYZ(i*2,p.x,p.floor+.04,p.z);pos.setXYZ(i*2+1,p.x,p.floor+1.2,p.z)})
@@ -565,7 +642,16 @@ function renderRide(r,clip,elapsed){
   if(innerWidth>760)cam.rotateY(.28)
   else cam.rotateX(.21)
  }
- else if(state==='ready'){cam.position.set(3.7,1.75,3.1);cam.lookAt(0,1.1,0)
+ else if(state==='ready'&&landing){
+  const narrow=innerWidth/innerHeight<=1.12
+  const radius=narrow?Math.max(5.4,4.4/cam.aspect):Math.max(5.45,8.6/cam.aspect)
+  const a=2.24+.14*Math.sin(last*.00023)
+  cam.fov=narrow?57:46;cam.updateProjectionMatrix()
+  cam.position.set(Math.sin(a)*radius,1.92,Math.cos(a)*radius)
+  cam.lookAt(0,1,0)
+  if(!narrow){cam.rotateY(-.155*cam.aspect);cam.rotateX(.097)}else cam.rotateX(-.067)
+ }
+ else if(state==='ready'){cam.fov=46;cam.updateProjectionMatrix();cam.position.set(4.35,1.68,-3.48);cam.lookAt(0,1.1,0)
  if(innerWidth>900)cam.rotateY(.28)}
  else if(state==='playing'&&countdown>0){
   const sweep=countdown/3
@@ -579,7 +665,7 @@ function renderRide(r,clip,elapsed){
  $('#deck').textContent=state==='playing'&&!match.free&&match.walls.length?(r.floor===9?'UPPER':r.floor?'RAMP':'LOWER')+'  /  RING '+(target.floor?'↑ UPPER':'↓ LOWER'):''
  $('#arrow').hidden=match.free||state!=='playing'
  $('#arrow').style.transform='rotate('+(Math.atan2(target.x-x,z-target.z)-angle)+'rad)'
- $('#score').textContent=state==='ready'?'SINGLE PLAYER':match.status+(match.trial||match.free||match.team?'':' · '+match.points+' PTS · '+match.player.score+(match.player.score===1?' RING':' RINGS'))
+ $('#score').textContent=state==='ready'?(landing?'':'SINGLE PLAYER'):match.status+(match.trial||match.free||match.team?'':' · '+match.points+' PTS · '+match.player.score+(match.player.score===1?' RING':' RINGS'))
 
  reflect()
  composite.uniforms.rush.value=state==='playing'&&r.boost?1:0
@@ -590,3 +676,23 @@ function renderRide(r,clip,elapsed){
 }
 requestAnimationFrame(draw)
 
+
+function showHome(){
+ landing=true;menu.hidden=true;$('#landing').hidden=false
+}
+function showSetup(){
+ landing=false;$('#landing').hidden=true;menu.hidden=false
+ preview()
+}
+$('#launch').onclick=showSetup
+$('#homeBack').onclick=showHome
+$('#network').onclick=()=>$('#multi').click()
+$('#workshop').onclick=()=>$('#customize').click()
+$('#preferences').onclick=()=>$('#settings').click()
+$('#full').onclick=async()=>{
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen()
+  else await document.documentElement.requestFullscreen()
+ }catch{$('#full').textContent='Use F11'}
+}
+document.onfullscreenchange=()=>$('#full').textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen'

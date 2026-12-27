@@ -143,7 +143,7 @@ function inspectSlot(){
 $('#customize').onclick=()=>{
  $('#slot').selectedIndex=profile.active
  inspectSlot()
- menu.hidden=true
+ menu.hidden=true;$('#landing').hidden=true
  studio.showModal()
 }
 $('#slot').onchange=inspectSlot
@@ -155,5 +155,5 @@ $('#applyBike').onclick=()=>{
  studio.close()
 }
 $('#cancelBike').onclick=()=>studio.close()
-studio.onclose=()=>{restoreBike();menu.hidden=false}
+studio.onclose=()=>{restoreBike();menu.hidden=landing;$('#landing').hidden=!landing}
 restoreBike()

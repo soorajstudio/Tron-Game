@@ -15,9 +15,9 @@ function begin(players,arena,index=0){
  for(const m of [rivals[0].wall.material,...rivals[0].accents])m.color.set(players[1].color)
  duel.reported=false
  state='versus';if(typeof quality==='function')quality(!stream)
- menu.hidden=true;lobby.close();board.hidden=false
+ $('#landing').hidden=true;menu.hidden=true;lobby.close();board.hidden=false
  frame.visible=bike.visible=true
- for(const m of [shield,shock,flare,ring,...sparks,...bursts.map(b=>b.pieces)])m.visible=false
+ for(const m of [wake,shield,shock,flare,ring,...sparks,...bursts.map(b=>b.pieces)])m.visible=false
  for(const id of ['abilities','instruments','cockpit','effects','arrow','replay','progress'])$('#'+id).hidden=true
  $('#deck').textContent=''
  platforms.forEach((g,i)=>g.visible=i===arena)
