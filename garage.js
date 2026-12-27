@@ -30,7 +30,7 @@ function recordResult(){
  if(match.free||(match.trial&&state!=='won'))return
  const key=[mode,arena,match.level].join('-')
  const list=profile.scores[key]||[]
- list.push({value:match.trial?r.time:match.points,won:state==='won',date:new Date().toLocaleDateString()})
+ list.push({rider:profile.bikes[profile.active].name,value:match.trial?r.time:match.points,won:state==='won',date:new Date().toLocaleDateString()})
  profile.scores[key]=list.sort((a,b)=>match.trial?a.value-b.value:b.value-a.value).slice(0,5)
  persist()
 }
@@ -49,7 +49,7 @@ function records(){
  const list=profile.scores[[mode,arena,level].join('-')]||[]
  line($('#mode').value,$('#arena').value,true)
  if(!list.length)line(mode===4?'Free Ride is unranked':'No runs recorded yet','')
- list.forEach((v,i)=>line((i+1)+'.  '+v.date+(v.won?'  WIN':''),mode===3?v.value.toFixed(2)+' s':v.value+' pts',v.won))
+ list.forEach((v,i)=>line((i+1)+'.  '+(v.rider||'Rider')+' · '+v.date+(v.won?'  WIN':''),mode===3?v.value.toFixed(2)+' s':v.value+' pts',v.won))
  line('ACHIEVEMENTS',Object.keys(profile.awards).length+' / '+awards.length,true)
  awards.forEach(([name,goal],i)=>line((profile.awards[i]?'✓ ':'○ ')+name,goal,profile.awards[i]))
 }
@@ -100,4 +100,59 @@ $('#quality').selectedIndex=profile.quality
 $('#quality').onchange=()=>{profile.quality=$('#quality').selectedIndex;quality();persist()}
 $('#settings').onclick=()=>{records();$('#garage').showModal()}
 const gameKey=onkeydown
-onkeydown=e=>{if(!$('#garage').open)gameKey(e)}
+onkeydown=e=>{if(!$('#garage').open&&!studio.open)gameKey(e)}
+
+const studio=$('#studio')
+profile.active??=0
+profile.bikes??=[
+ {name:'Flux',paint:0,neon:'#44ffff',beam:'#44ffff'},
+ {name:'Ember',paint:3,neon:'#ff963e',beam:'#ff6347'},
+ {name:'Ion',paint:1,neon:'#be86ff',beam:'#965aff'}
+]
+// The rivals were cloned from the bike. Isolate body materials for the preview.
+const panels=[]
+frame.traverse(part=>{
+ if(part.material?.color.getHex()===steel){
+  part.material=part.material.clone()
+  panels.push(part.material)
+ }
+})
+function finish(config){
+ for(const mat of panels)mat.color.setHex([steel,0x91acba,0x101620,0x984527][config.paint])
+ for(const mat of accents)mat.color.set(config.neon)
+ trail.material.color.set(config.beam)
+}
+function restoreBike(team=false){
+ const config=profile.bikes[profile.active]
+ finish(team?{...config,neon:'#44ffff',beam:'#44ffff'}:config)
+ $('#name1').value=config.name
+ $('#color1').value=config.neon
+}
+function draftBike(){
+ return {name:$('#alias').value.trim()||'Rider',paint:$('#paint').selectedIndex,neon:$('#neon').value,beam:$('#beam').value}
+}
+function inspectSlot(){
+ const config=profile.bikes[$('#slot').selectedIndex]
+ $('#alias').value=config.name
+ $('#paint').selectedIndex=config.paint
+ $('#neon').value=config.neon
+ $('#beam').value=config.beam
+ finish(config)
+}
+$('#customize').onclick=()=>{
+ $('#slot').selectedIndex=profile.active
+ inspectSlot()
+ menu.hidden=true
+ studio.showModal()
+}
+$('#slot').onchange=inspectSlot
+for(const id of ['paint','neon','beam'])$('#'+id).oninput=()=>finish(draftBike())
+$('#applyBike').onclick=()=>{
+ profile.active=$('#slot').selectedIndex
+ profile.bikes[profile.active]=draftBike()
+ persist()
+ studio.close()
+}
+$('#cancelBike').onclick=()=>studio.close()
+studio.onclose=()=>{restoreBike();menu.hidden=false}
+restoreBike()

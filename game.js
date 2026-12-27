@@ -392,6 +392,7 @@ function play(reset=false){
    const tint=match.team?(i===0?0x319aff:0xff7926):color
    for(const material of [wall.material,...accents,bursts[i].pieces.material])material.color.setHex(tint)
   })
+  if(typeof restoreBike==='function')restoreBike(match.team)
   tape.length=0;capture(true)
   bursts.forEach(b=>b.t=2)
  }
@@ -437,6 +438,7 @@ onkeydown=e=>{
   $('#replay').hidden=$('#progress').hidden=$('#cockpit').hidden=$('#instruments').hidden=true
   $('h1').innerHTML='NEON <em>RIFT</em>';$('#ride').textContent='RIDE ↵'
   r=new Ride();match=new Match(r,0,0);frame.visible=true
+  if(typeof restoreBike==='function')restoreBike(false)
   bursts.forEach(b=>b.t=2);preview()
   return
  }
@@ -494,7 +496,7 @@ function renderRide(r,clip,elapsed){
   $('#start').textContent=countdown>0?Math.ceil(countdown):'GO'
   $('#start').style.transform='translate(-50%,-50%) scale('+(1+.16*(countdown%1))+')'
  }
- ring.visible=!match.free
+ ring.visible=state!=='ready'&&!match.free
  ring.position.set(target.x,3+(target.floor||0),target.z);ring.lookAt(x,ring.position.y,z)
  r.trail.forEach((p,i)=>{pos.setXYZ(i*2,p.x,p.floor+.04,p.z);pos.setXYZ(i*2+1,p.x,p.floor+1.2,p.z)})
  pos.needsUpdate=true;drawLaser(r.trail)
@@ -510,7 +512,14 @@ function renderRide(r,clip,elapsed){
   if(p.visible){p.rotation.set(i*age,age*9,i);p.scale.set(.35*(1-age),.16*(1-age),.52*(1-age))}
   if(p.visible)p.position.set(x+Math.sin(i*4)*age*6,r.floor+height+1+age*(i%13)-10*age*age,z+Math.cos(i*4)*age*6)
  })
- if(state==='ready'){cam.position.set(3.7,1.75,3.1);cam.lookAt(0,1.1,0)
+ if(state==='ready'&&typeof studio!=='undefined'&&studio.open){
+  const a=Number($('#orbit').value)*Math.PI/180
+  cam.position.set(Math.sin(a)*4.2,1.7,Math.cos(a)*4.2)
+  cam.lookAt(0,1,0)
+  if(innerWidth>760)cam.rotateY(.28)
+  else cam.rotateX(.21)
+ }
+ else if(state==='ready'){cam.position.set(3.7,1.75,3.1);cam.lookAt(0,1.1,0)
  if(innerWidth>900)cam.rotateY(.28)}
  else if(state==='playing'&&countdown>0){
   const sweep=countdown/3

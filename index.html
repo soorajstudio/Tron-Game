@@ -22,8 +22,19 @@ main{top:11%;background:linear-gradient(transparent,#090720cc 45%,#09072099 85%,
 <div id="deck" style="position:absolute;top:6%;width:100%;text-align:center;color:#74ffff"></div><div id="arrow">▲</div>
 <div hidden id="replay"></div><div hidden id="progress"></div><main class="home"><small>02 &nbsp; / &nbsp; SURVIVAL</small><h1>NEON <em>RIFT</em></h1><p>Survive 60 seconds. Dodge rivals and jump over trails.<br>+10 per second · +100 per gold ring</p>
 <div id="options"><label>MODE<select id="mode"><option>Survival</option><option selected>Last Rider Standing</option><option>Team Battle</option><option>Time Trial</option><option>Free Ride</option><option>Survival Waves</option></select></label><label>CHALLENGE<select id="level"><option>Solo practice</option><option>Easy · 1 rival</option><option selected>Normal · 2 rivals</option><option>Hard · 4 rivals</option></select></label>
-<label>ARENA<select id="arena"><option>Skyline</option><option>Split Circuit</option><option>Twin Bridges</option></select></label></div><button id="ride">RIDE &nbsp; ↵</button><button id="multi">MULTIPLAYER</button><button id="settings">Settings &amp; records</button></main>
+<label>ARENA<select id="arena"><option>Skyline</option><option>Split Circuit</option><option>Twin Bridges</option></select></label></div><button id="ride">RIDE &nbsp; ↵</button><button id="multi">MULTIPLAYER</button><div id="extras"><button id="customize">Bike garage</button><button id="settings">Settings &amp; records</button></div></main>
 <div hidden id="toast" role="status"></div>
+<dialog id="studio" aria-labelledby="studioTitle">
+<small>RIDER PROFILE</small><h2 id="studioTitle">Bike garage</h2>
+<label>Profile<select id="slot"><option>01 · Flux</option><option>02 · Ember</option><option>03 · Ion</option></select></label>
+<label>Rider name<input id="alias" maxlength="14" autocomplete="off"></label>
+<label>Body finish<select id="paint"><option>Midnight</option><option>Silver</option><option>Carbon</option><option>Copper</option></select></label>
+<label>Bike lights<input type="color" id="neon"></label>
+<label>Laser trail<input type="color" id="beam"></label>
+<label>View angle<input type="range" min="-180" max="180" value="55" id="orbit"></label>
+<p>Multiplayer uses your name and light color. Team colors apply in Team Battle.</p>
+<button id="applyBike">Save profile</button> <button id="cancelBike">Cancel</button>
+</dialog>
 <dialog id="garage">
 <form method="dialog"><h2>Settings &amp; records</h2><button aria-label="Close settings">×</button></form>
 <label>Graphics<select id="quality"><option>Performance</option><option>Balanced</option><option>High</option></select></label>
