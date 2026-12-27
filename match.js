@@ -32,7 +32,9 @@ function near(x,z,p,radius){
  return (x-p.x)**2+(z-p.z)**2<radius**2
 }
 class Match{
- constructor(player,level,arena){
+ constructor(player,level,arena,lastRider=false){
+  this.duel=lastRider&&level>0
+  this.debris=[]
   this.player=player;this.level=level;this.walls=layouts[arena]
   player.layout=this.walls;player.floor=arena===1?topY:0
   player.target={x:0,z:arena===1?-65:-38,floor:0}
@@ -78,17 +80,22 @@ class Match{
   }
   for(const b of this.bots){
    if(b.down){
-    if(p.time<b.down)continue
+    if(this.duel||p.time<b.down)continue
     const x=Math.random()*130-65,z=Math.random()*130-65
     if(blocked(x,z,this.walls,9)||this.all.some(o=>near(x,z,o,25)||o.trail.some(t=>near(x,z,t,6))))continue
     Object.assign(b,new Ride(),{x,z,angle:Math.atan2(-x,z),layout:this.walls,down:0,next:0})
    }
    if(p.time>=b.next)this.steer(b)
    const crash=b.step(dt,b.input,12+this.level*3)
-   if(p.height<1.2&&(contact(p,b,1.65)||b.trail.some(t=>contact(p,t,1))))return 'Rival '+(b.id+1)
+   if(p.height<1.2&&(contact(p,b,1.65)||(!p.shield&&b.trail.some(t=>contact(p,t,1)))))return 'Rival '+(b.id+1)
    if(crash||this.all.some(o=>o!==b&&o.trail.some(t=>contact(b,t,1)))){
-    b.down=p.time+3;b.trail=[]
+    this.debris.push({x:b.x,y:b.floor+b.height,z:b.z,id:b.id})
+    b.down=this.duel?Infinity:p.time+3;b.trail=[]
    }
+  }
+  if(this.duel){
+   if(this.bots.every(b=>b.down))return 'Last rider standing'
+   return
   }
   if(this.level&&p.time>=60)return 'Survived'
  }

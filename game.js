@@ -180,26 +180,66 @@ function follow(dt){
  $('#charge').style.width=r.energy+'%'
  $('#instruments').hidden=state!=='playing'
 }
+const shield=mesh(bike,new T.SphereGeometry(1,16,10),cyan,0,.9,0)
+shield.scale.set(1.1,1.25,1.95)
+Object.assign(shield.material,{wireframe:true,transparent:true,opacity:.22,depthWrite:false})
+const bursts=rivals.map(({wall})=>{
+ const pieces=new T.InstancedMesh(cube,new T.MeshBasicMaterial({color:wall.material.color}),32)
+ pieces.frustumCulled=false;pieces.visible=false;scene.add(pieces)
+ return {pieces,t:2}
+})
+const shard=new T.Object3D()
+function shatter(dt){
+ for(const event of match.debris.splice(0))Object.assign(bursts[event.id],event,{t:0})
+ for(const burst of bursts){
+  const {pieces,x,y,z}=burst,t=burst.t+=dt
+  pieces.visible=t<1
+  if(!pieces.visible)continue
+  for(let i=0;i<32;i++){
+   shard.position.set(x+Math.sin(i*7)*t*6,y+1+t*(i%11)-10*t*t,z+Math.cos(i*7)*t*6)
+   shard.rotation.set(t*i,i,t*6);shard.scale.set(.3*(1-t),.16*(1-t),.55*(1-t))
+   shard.updateMatrix();pieces.setMatrixAt(i,shard.matrix)
+  }
+  pieces.instanceMatrix.needsUpdate=true
+ }
+}
+function drawLaser(points){
+ let count=0
+ for(let i=1;i<points.length;i++){
+  if(points[i].segment!==points[i-1].segment)continue
+  const j=2*i
+  for(const v of [j-2,j-1,j,j,j-1,j+1])ribbon.index.array[count++]=v
+ }
+ ribbon.index.needsUpdate=true
+ ribbon.setDrawRange(0,count)
+}
 let match=new Match(r,0,0)
 function preview(){
  const level=$('#level').selectedIndex||0
+ $('#mode').disabled=!level
+ if(level&&$('#mode').selectedIndex===1){
+  $('small').textContent='03 / LAST RIDER STANDING'
+  $('p').innerHTML='Trap every rival with your trail. No respawns or time limit.<br>Shield costs 40 boost · Accelerate uphill to launch'
+  return
+ }
  $('small').textContent=level?'02 / SURVIVAL':'01 / PRACTICE'
  $('p').innerHTML=(level?'Survive 60 seconds. Dodge rivals and jump over trails.':'Unlimited solo run. Avoid walls and jump over your trail.')+'<br>+10 per second · +100 per gold ring'
 }
-$('#level').onchange=preview
+$('#mode').onchange=$('#level').onchange=preview
 preview()
 function play(reset=false){
  if(reset||state!=='paused'){
   r=new Ride()
-  match=new Match(r,$('#level').selectedIndex||0,$('#arena').selectedIndex||0)
+  match=new Match(r,$('#level').selectedIndex||0,$('#arena').selectedIndex||0,$('#mode').selectedIndex===1)
+  bursts.forEach(b=>b.t=2)
  }
  document.activeElement?.blur()
  state='playing';menu.hidden=true;keys={}
 }
 function stop(reason){
- state=reason==='Survived'?'won':reason?'crashed':'paused';age=0;menu.hidden=false
+ state=(reason==='Survived'||reason==='Last rider standing')?'won':reason?'crashed':'paused';age=0;menu.hidden=false
  $('#options').hidden=!reason
- $('h1').textContent=state==='won'?'SURVIVED':reason?'CRASHED':'PAUSED'
+ $('h1').textContent=state==='won'?(match.duel?'VICTORY':'SURVIVED'):reason?'CRASHED':'PAUSED'
  $('p').textContent=reason?reason+' · '+match.points+' points · '+r.score+' rings':'Your ride is on hold'
  $('button').textContent=reason?'RETRY ↵':'RESUME ↵'
 }
@@ -209,7 +249,8 @@ onkeydown=e=>{
  if(e.code==='Enter')e.preventDefault?.()
  if(e.code.startsWith('Arrow'))e.preventDefault()
  if(e.repeat)return
- if(e.code==='KeyC')cockpit=!cockpit
+ if(e.code==='KeyL'&&state==='playing'){r.laser=!r.laser;r.segment++}
+ else if(e.code==='KeyC')cockpit=!cockpit
  else if(e.code==='KeyR')play(true)
  else if(e.code==='Enter'&&state!=='playing')play()
  else if(e.code==='Escape'){if(state==='playing')stop();else if(state==='paused')play()}
@@ -226,13 +267,19 @@ function draw(now){
  }
  platforms.forEach((group,i)=>group.visible=match.walls===layouts[i])
  updateRivals()
+ shatter(elapsed)
+ shield.visible=r.shield>0
+ $('#effects').hidden=state!=='playing'||!r.boost
+ $('#abilities').hidden=state!=='playing'
+ $('#abilities').textContent='L  LASER '+(r.laser?'ON':'OFF')+'  ·  E  SHIELD '+(r.shield?r.shield.toFixed(1)+'s':r.energy>=40?'READY':'CHARGING')+(r.drift?'  ·  DRIFT':'')
  const {x,z,height,angle,target}=r,s=Math.sin(angle),f=Math.cos(angle)
- bike.visible=state!=='crashed';bike.position.set(x,r.floor+height,z);bike.rotation.y=-angle;frame.rotation.z=-r.turn*.38;bike.rotation.x=pitch(r)
+ bike.visible=state!=='crashed';bike.position.set(x,r.floor+height,z);bike.rotation.y=-angle;frame.rotation.z=-r.turn*(r.drift?.62:.38);bike.rotation.x=pitch(r)
  ring.position.set(target.x,3+(target.floor||0),target.z);ring.lookAt(x,ring.position.y,z)
  r.trail.forEach((p,i)=>{pos.setXYZ(i*2,p.x,p.floor+.04,p.z);pos.setXYZ(i*2+1,p.x,p.floor+1.2,p.z)})
- pos.needsUpdate=true;ribbon.setDrawRange(0,Math.max(0,r.trail.length-3)*6)
+ pos.needsUpdate=true;drawLaser(r.trail)
  sparks.forEach((p,i)=>{
   p.visible=!bike.visible&&age<1
+  if(p.visible){p.rotation.set(i*age,age*9,i);p.scale.set(.35*(1-age),.16*(1-age),.52*(1-age))}
   if(p.visible)p.position.set(x+Math.sin(i*4)*age*6,r.floor+1+age*(i%13)-10*age*age,z+Math.cos(i*4)*age*6)
  })
  if(state==='ready'){cam.position.set(3,2.1,5);cam.lookAt(0,1.95,0)}
@@ -240,7 +287,7 @@ function draw(now){
  $('#deck').textContent=state==='playing'&&match.walls.length?(r.floor===9?'UPPER':r.floor?'RAMP':'LOWER')+'  /  RING '+(target.floor?'↑ UPPER':'↓ LOWER'):''
  $('#arrow').hidden=state!=='playing'
  $('#arrow').style.transform='rotate('+(Math.atan2(target.x-x,z-target.z)-angle)+'rad)'
- $('#score').textContent=state==='ready'?'SINGLE PLAYER':(match.level?Math.max(0,60-Math.floor(r.time))+'s':'SOLO')+' · '+match.points+' PTS · '+r.score+' RINGS'
+ $('#score').textContent=state==='ready'?'SINGLE PLAYER':(match.duel?(1+match.bots.filter(b=>!b.down).length)+' RIDERS':match.level?Math.max(0,60-Math.floor(r.time))+'s':'SOLO')+' · '+match.points+' PTS · '+r.score+' RINGS'
  $('#speed').textContent=state==='ready'?'SECTOR 01':Math.round(r.speed*3.6)+' KM/H · BOOST '+Math.round(r.energy)+'%'
  reflect()
  renderer.render(scene,cam);requestAnimationFrame(draw)

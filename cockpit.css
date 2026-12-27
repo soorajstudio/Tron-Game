@@ -10,3 +10,10 @@ header{font-size:clamp(10px,1.2vw,15px)}
 main{background:linear-gradient(transparent,#041324ba 45%,#04132499 85%,transparent)}
 select{background:#071927}
 @media(max-width:950px){#deck{top:10%!important}header b{font-size:17px}}
+#abilities{position:fixed;bottom:18%;left:0;width:100%;text-align:center;font-size:12px;text-shadow:0 1px 5px #000;color:#adffff;pointer-events:none}
+#effects{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 8vw #16ceff80;background:repeating-conic-gradient(from 15deg,transparent 0 5deg,#9effff88 5.05deg 5.18deg,transparent 5.2deg 9deg);mask-image:radial-gradient(ellipse,transparent 54%,black 104%);animation:thrust .42s infinite linear}
+@keyframes thrust{from{transform:scale(.96);opacity:.4}to{transform:scale(1.18);opacity:1}}
+@media(prefers-reduced-motion:reduce){#effects{animation:none}}
+footer{font-size:clamp(10px,.94vw,14px);flex-wrap:wrap;justify-content:center}
+#options{flex-wrap:wrap}
+@media(max-width:720px){select{font-size:12px;padding:6px}#options{gap:6px}footer{bottom:1%;gap:4px}}

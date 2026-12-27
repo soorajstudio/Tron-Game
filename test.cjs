@@ -59,7 +59,45 @@ for(const direction of [-1,1]){
  assert(!contact(rider,{x:rider.x,z:rider.z,floor:0},1))
 }
 assert.equal(surface(layouts[1],12,0,0),0)
-console.log('Scene and ride tests passed')
+const player=new Ride(),battle=new Match(player,2,0,true)
+player.time=61
+battle.bots[0].x=79.8
+assert(!battle.step(.005,{}))
+assert.equal(battle.bots[0].down,Infinity)
+player.time+=4;player.trail=[]
+battle.bots[1].z=-79.8
+assert.equal(battle.step(.005,{}),'Last rider standing')
+assert.equal(battle.debris.length,2)
+match=battle;shatter(.01);assert(bursts[0].pieces.visible)
+const guard=new Ride(),contest=new Match(guard,1,0,true)
+contest.bots[0].trail.push({x:0,z:0,t:0,floor:0})
+assert(!contest.step(.005,{KeyE:true}))
+assert(guard.energy<61&&guard.shield>1)
+guard.x=79.5
+assert.equal(contest.step(.005,{}),'Arena boundary')
+guard.x=0;guard.z=0
+Object.assign(contest.bots[0],{x:0,z:0})
+assert.equal(contest.step(.005,{}),'Rival 1')
+const rampBike=new Ride()
+rampBike.layout=layouts[1];rampBike.z=59
+for(let i=0;i<150;i++)rampBike.step(1/120,{KeyW:true})
+assert(rampBike.floor===9&&rampBike.height>0)
+const slider=new Ride()
+slider.step(.1,{KeyF:true,KeyD:true})
+assert(slider.drift&&slider.slip>0)
+element.selectedIndex=0
+play(true)
+r.step(.05,{})
+onkeydown({code:'KeyL'})
+r.step(.2,{})
+assert.equal(r.trail.length,1)
+onkeydown({code:'KeyL'})
+r.step(.05,{})
+drawLaser(r.trail)
+assert.equal(ribbon.drawRange.count,0)
+r.step(.05,{})
+drawLaser(r.trail)
+assert.equal(ribbon.drawRange.count,6)
+console.log('Elimination, shield, drift, launch and laser tests passed')
+
 `)
-
-
