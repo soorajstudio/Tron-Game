@@ -4,13 +4,13 @@ const beauty=new T.WebGLRenderTarget(1,1,{samples:2})
 const post=new T.Scene(),screenCam=new T.OrthographicCamera(-1,1,1,-1,0,2)
 const pixel=new T.Vector2()
 const composite=new T.ShaderMaterial({
- uniforms:{sourceFrame:{value:beauty.texture},pixel:{value:pixel},rush:{value:0}},
+ uniforms:{bloom:{value:1},sourceFrame:{value:beauty.texture},pixel:{value:pixel},rush:{value:0}},
  vertexShader:`varying vec2 st;
  void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
  fragmentShader:`varying vec2 st;
  uniform sampler2D sourceFrame;
  uniform vec2 pixel;
- uniform float rush;
+ uniform float rush; uniform float bloom;
  vec3 bright(vec2 p){
   vec3 v=texture2D(sourceFrame,p).rgb;
   return v*smoothstep(.36,.94,max(v.r,max(v.g,v.b)));
@@ -18,7 +18,7 @@ const composite=new T.ShaderMaterial({
  void main(){
   vec3 base=texture2D(sourceFrame,st).rgb;
   vec3 halo=vec3(0.);
-  for(int i=0;i<8;i++){
+  if(bloom>0.)for(int i=0;i<8;i++){
    float a=float(i)*.785398;
    vec2 stepUV=vec2(cos(a),sin(a))*pixel;
    halo+=bright(st+stepUV*2.)*.055+bright(st+stepUV*6.)*.026;
@@ -30,7 +30,7 @@ const composite=new T.ShaderMaterial({
    for(int j=1;j<=5;j++)streak+=texture2D(sourceFrame,st-radial*float(j)*.008).rgb;
    base=mix(base,streak*.2,amount*.63);
   }
-  gl_FragColor=vec4(base+halo,1.);
+  gl_FragColor=vec4(base+halo*bloom,1.);
   #include <colorspace_fragment>
  }`
 })
@@ -380,6 +380,7 @@ function replayCamera(v){
 }
 let countdown=0
 function play(reset=false){
+ menu.classList?.remove('home')
  menu.className=''
  $('#replay').hidden=$('#progress').hidden=true
 
@@ -404,6 +405,10 @@ function stop(reason){
 
   $('#replay').hidden=$('#progress').hidden=false
  }
+ if(reason&&typeof recordResult==='function'){
+  recordResult()
+  cue(state==='won'?4:3)
+ }
  $('#options').hidden=!reason
  $('h1').textContent=state==='won'?(match.trial?'FINISHED':match.duel?'VICTORY':'SURVIVED'):reason?'CRASHED':'PAUSED'
  $('p').textContent=reason?reason+' · '+(match.trial?r.time.toFixed(2)+' seconds':match.points+' points · '+r.score+' rings'):'Your ride is on hold'
@@ -427,7 +432,7 @@ onkeydown=e=>{
  if(e.code.startsWith('Arrow'))e.preventDefault()
  if(e.repeat)return
  if(e.code==='KeyM'&&state!=='ready'){
-  state='ready';keys={};menu.className='';menu.hidden=false
+  state='ready';keys={};menu.className='home';menu.hidden=false
   $('#options').hidden=false
   $('#replay').hidden=$('#progress').hidden=$('#cockpit').hidden=$('#instruments').hidden=true
   $('h1').innerHTML='NEON <em>RIFT</em>';$('#ride').textContent='RIDE ↵'
@@ -452,12 +457,19 @@ function draw(now){
  if(state==='versus'){versus(elapsed);requestAnimationFrame(draw);return}
  if(state==='playing'&&!controls.open&&countdown>0){
   const used=Math.min(dt,countdown)
+  const digit=Math.ceil(countdown)
   countdown-=used;dt-=used
+  if(Math.ceil(countdown)!==digit&&typeof cue==='function')cue(0)
  }
+ const before=r.score,wasBoost=r.boost
  while(dt>0&&state==='playing'&&!controls.open){
   const step=Math.min(dt,1/120),hit=match.step(step,keys);dt-=step
   capture(!!hit)
   if(hit)stop(hit)
+ }
+ if(typeof cue==='function'&&state==='playing'){
+  if(r.score>before){cue(1);unlock(0);if(r.score>=5)unlock(1)}
+  if(r.boost&&!wasBoost)cue(2)
  }
  const clip=state==='crashed'?replay(age):null
  renderRide(clip?.player||r,clip,elapsed)
@@ -498,7 +510,8 @@ function renderRide(r,clip,elapsed){
   if(p.visible){p.rotation.set(i*age,age*9,i);p.scale.set(.35*(1-age),.16*(1-age),.52*(1-age))}
   if(p.visible)p.position.set(x+Math.sin(i*4)*age*6,r.floor+height+1+age*(i%13)-10*age*age,z+Math.cos(i*4)*age*6)
  })
- if(state==='ready'){cam.position.set(3.6,2.2,4.4);cam.lookAt(0,2.12,0)}
+ if(state==='ready'){cam.position.set(3.7,1.75,3.1);cam.lookAt(0,1.1,0)
+ if(innerWidth>900)cam.rotateY(.28)}
  else if(state==='playing'&&countdown>0){
   const sweep=countdown/3
   cam.fov=65;cam.updateProjectionMatrix()

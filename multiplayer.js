@@ -13,6 +13,7 @@ function begin(players,arena,index=0){
  if(players[0].color===players[1].color)players[1].color=players[0].color==='#ff7733'?'#44ffff':'#ff7733'
  for(const m of accents)m.color.set(players[0].color)
  for(const m of [rivals[0].wall.material,...rivals[0].accents])m.color.set(players[1].color)
+ duel.reported=false
  state='versus';menu.hidden=true;lobby.close();board.hidden=false
  frame.visible=bike.visible=true
  for(const m of [shield,shock,flare,ring,...sparks,...bursts.map(b=>b.pieces)])m.visible=false
@@ -147,6 +148,9 @@ function versus(dt){
   label.style.color=roster[i].color
  }
  const ended=duel.end!==null
+ if(ended&&!duel.reported&&typeof unlock==='function'){
+  duel.reported=true;unlock(5);cue(duel.end===seat?4:3)
+ }
  $('#verdict').textContent=ended?(duel.end<0?'Draw':roster[duel.end].name+' wins'):paused?'Paused':''
  $('#hint').textContent=ended?(paused&&stream?'Waiting for rematch':'Enter · Rematch')+'   /   M · Exit':stream?'M · Leave room':'Esc · Pause   /   M · Exit'
  $('#start').hidden=duel.tick>=0||paused

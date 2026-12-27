@@ -1,3 +1,6 @@
 node_modules/
 *.log
 .env*
+
+pulse.dat
+cues.dat
