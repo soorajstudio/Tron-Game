@@ -26,7 +26,7 @@ for(let i=0;i<4;i++){
  }
 }
 const ring=mesh(scene,new T.TorusGeometry(3,.13,10,64),gold,0,3,0)
-const bike=new T.Group();scene.add(bike)
+const bike=new T.Group();scene.add(bike);bike.rotation.order='YXZ'
 const frame=new T.Group();bike.add(frame)
 for(let z of [-1,1]){
  mesh(frame,new T.CylinderGeometry(.58,.58,.48,32),0x040412,0,.59,z).rotation.z=Math.PI/2
@@ -58,17 +58,33 @@ const sparks=Array.from({length:65},(_,i)=>box(scene,i%2?pink:cyan,0,-3,0,.14,.1
 const $=s=>document.querySelector(s),menu=$('main')
 let r=new Ride(),state='ready',keys={},last=0,age=0
 
-const obstacles=layouts.map((walls,index)=>{
+const platforms=layouts.map(layout=>{
  const group=new T.Group()
  scene.add(group)
- for(const [x,z,w,d] of walls){
-  box(group,0x211947,x,2,z,w,4,d)
-  for(const y of [.2,1.3,4])box(group,index===1?pink:0xa281ff,x,y,z,w+.1,.12,d+.1)
+ for(const {x,w,ramp} of layout){
+  const deck=box(group,0x16446b,x,topY-.12,0,w,.24,56)
+  Object.assign(deck.material,{transparent:true,opacity:.64,depthWrite:false})
+  for(let z=-28;z<=28;z+=4)box(group,0x398ba9,x,topY,z,w,.025,.045)
+  for(let u=-w/2;u<=w/2;u+=4)box(group,0x398ba9,x+u,topY,0,.045,.025,56)
+  for(const sign of [-1,1]){
+   box(group,cyan,x+sign*w/2,topY,0,.16,.14,56)
+   const slope=new T.Group()
+   group.add(slope);slope.position.set(x,4.5,sign*43);slope.rotation.x=sign*Math.atan(.3)
+   const length=Math.hypot(30,9)
+   const road=box(slope,0x275790,0,-.09,0,ramp,.18,length)
+   Object.assign(road.material,{transparent:true,opacity:.68,depthWrite:false})
+   for(const side of [-1,1]){
+    box(slope,cyan,side*ramp/2,0,0,.22,.12,length)
+    box(group,cyan,x+side*(w+ramp)/4,9,sign*28,(w-ramp)/2,.14,.16)
+    for(let z=-12;z<=12;z+=6)
+     box(slope,0x83fffd,side*1.4,.04,z,3.3,.04,.38).rotation.y=-sign*side*.48
+   }
+  }
  }
  return group
 })
 const rivals=[0xff4066,0x99ff32,0xcd72ff,0xff7633].map(color=>{
- const model=bike.clone()
+ const model=bike.clone();model.rotation.order='YXZ'
  model.traverse(m=>{
   if(m.material&&m.material.color.getHex()===cyan){
    m.material=m.material.clone();m.material.color.setHex(color)
@@ -85,10 +101,10 @@ function updateRivals(){
   const b=match.bots[i]
   model.visible=wall.visible=!!b&&!b.down
   if(!model.visible)return
-  model.position.set(b.x,0,b.z);model.rotation.y=-b.angle
+  model.position.set(b.x,b.floor+b.height,b.z);model.rotation.y=-b.angle;model.rotation.x=b.floor>0&&b.floor<9?.3*Math.sign(b.z)*Math.cos(b.angle):0
   const attr=wall.geometry.attributes.position
   b.trail.forEach((p,j)=>{
-   attr.setXYZ(j*2,p.x,.04,p.z);attr.setXYZ(j*2+1,p.x,1.2,p.z)
+   attr.setXYZ(j*2,p.x,p.floor+.04,p.z);attr.setXYZ(j*2+1,p.x,p.floor+1.2,p.z)
   })
   attr.needsUpdate=true
   wall.geometry.setDrawRange(0,Math.max(0,b.trail.length-1)*6)
@@ -136,19 +152,20 @@ function draw(now){
   const step=Math.min(dt,1/120),hit=match.step(step,keys);dt-=step
   if(hit)stop(hit)
  }
- obstacles.forEach((group,i)=>group.visible=match.walls===layouts[i])
+ platforms.forEach((group,i)=>group.visible=match.walls===layouts[i])
  updateRivals()
  const {x,z,height,angle,target}=r,s=Math.sin(angle),f=Math.cos(angle)
- bike.visible=state!=='crashed';bike.position.set(x,height,z);bike.rotation.y=-angle;frame.rotation.z=-r.turn*.38
- ring.position.set(target.x,3,target.z);ring.lookAt(x,3,z)
- r.trail.forEach((p,i)=>{pos.setXYZ(i*2,p.x,.04,p.z);pos.setXYZ(i*2+1,p.x,1.2,p.z)})
+ bike.visible=state!=='crashed';bike.position.set(x,r.floor+height,z);bike.rotation.y=-angle;frame.rotation.z=-r.turn*.38;bike.rotation.x=r.floor>0&&r.floor<9?.3*Math.sign(z)*f:0
+ ring.position.set(target.x,3+(target.floor||0),target.z);ring.lookAt(x,ring.position.y,z)
+ r.trail.forEach((p,i)=>{pos.setXYZ(i*2,p.x,p.floor+.04,p.z);pos.setXYZ(i*2+1,p.x,p.floor+1.2,p.z)})
  pos.needsUpdate=true;ribbon.setDrawRange(0,Math.max(0,r.trail.length-3)*6)
  sparks.forEach((p,i)=>{
   p.visible=!bike.visible&&age<1
-  if(p.visible)p.position.set(x+Math.sin(i*4)*age*6,1+age*(i%13)-10*age*age,z+Math.cos(i*4)*age*6)
+  if(p.visible)p.position.set(x+Math.sin(i*4)*age*6,r.floor+1+age*(i%13)-10*age*age,z+Math.cos(i*4)*age*6)
  })
  if(state==='ready'){cam.position.set(3,2.1,5);cam.lookAt(0,1.95,0)}
- else{cam.position.set(x-s*6,3.3+height*.6,z+f*6);cam.lookAt(x+s*6,.65+height*.45,z-f*6)}
+ else{cam.position.set(x-s*6,r.floor+3.3+height*.92,z+f*6);cam.lookAt(x+s*6,r.floor+.65+height*.85,z-f*6)}
+ $('#deck').textContent=state==='playing'&&match.walls.length?(r.floor===9?'UPPER':r.floor?'RAMP':'LOWER')+'  /  RING '+(target.floor?'↑ UPPER':'↓ LOWER'):''
  $('#arrow').hidden=state!=='playing'
  $('#arrow').style.transform='rotate('+(Math.atan2(target.x-x,z-target.z)-angle)+'rad)'
  $('#score').textContent=state==='ready'?'SINGLE PLAYER':(match.level?Math.max(0,60-Math.floor(r.time))+'s':'SOLO')+' · '+match.points+' PTS · '+r.score+' RINGS'

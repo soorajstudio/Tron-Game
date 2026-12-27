@@ -45,7 +45,20 @@ r=new Ride();match=new Match(r,1,0)
 match.bots[0].trail.push({x:0,z:0,t:0})
 assert.equal(match.step(.005,{}),'Rival 1')
 r=new Ride();match=new Match(r,0,1);r.x=28
-assert.equal(match.step(.005,{}),'Barrier')
+assert.equal(match.step(.005,{}),undefined)
+for(const direction of [-1,1]){
+ const rider=new Ride()
+ const race=new Match(rider,0,1)
+ rider.angle=direction===1?Math.PI:0
+ assert.equal(rider.floor,9)
+ for(let i=0;i<450;i++)assert(!race.step(1/120,{}))
+ assert.equal(rider.floor,0)
+ rider.trail=[];rider.angle+=Math.PI
+ for(let i=0;i<450;i++)assert(!race.step(1/120,{}))
+ assert.equal(rider.floor,9)
+ assert(!contact(rider,{x:rider.x,z:rider.z,floor:0},1))
+}
+assert.equal(surface(layouts[1],12,0,0),0)
 console.log('Scene and ride tests passed')
 `)
 
