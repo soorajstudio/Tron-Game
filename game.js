@@ -146,9 +146,9 @@ const rivals=[0xff4066,0x99ff32,0xcd72ff,0xff7633].map(color=>{
  scene.add(model)
  return {model,wall}
 })
-function updateRivals(){
+function updateRivals(bots=match.bots){
  rivals.forEach(({model,wall},i)=>{
-  const b=match.bots[i]
+  const b=bots[i]
   model.visible=wall.visible=!!b&&!b.down
   if(!model.visible)return
   model.position.set(b.x,b.floor+b.height,b.z);model.rotation.y=-b.angle;model.rotation.x=pitch(b);model.children[0].rotation.z=-b.turn*.38
@@ -227,10 +227,59 @@ function preview(){
 }
 $('#mode').onchange=$('#level').onchange=preview
 preview()
+// Snapshots share immutable trail points, never the mutable trail arrays.
+const tape=[]
+function capture(force=false){
+ if(!force&&tape.length&&r.time-tape.at(-1).time<1/40)return
+ tape.push({time:r.time,riders:match.all.map(b=>({
+  x:b.x,z:b.z,floor:b.floor,height:b.height,angle:b.angle,turn:b.turn,
+  drift:b.drift,shield:b.shield,down:b.down,time:b.time,trail:b.trail.slice()
+ })),target:{...r.target}})
+ while(tape.length>2&&tape[1].time<r.time-1.65)tape.shift()
+}
+const shots=['CHASE','TRACKSIDE','AERIAL']
+function replay(seconds){
+ const end=tape.at(-1).time,start=tape[0].time
+ const length=end-start+.78
+ const clock=seconds*.32
+ const shot=Math.floor(clock/length)%shots.length
+ const offset=clock%length
+ const time=Math.min(end,start+offset)
+ const i=tape.findLastIndex(v=>v.time<=time)
+ const a=tape[i],b=tape[i+1]||a
+ const mix=(time-a.time)/(b.time-a.time||1)
+ const riders=a.riders.map((v,j)=>{
+  const next=b.riders[j],out={...v}
+  if(v.down||next.down||next.time<v.time)return out
+  for(const key of ['x','z','floor','height','angle','turn'])out[key]+=(next[key]-v[key])*mix
+  return out
+ })
+ return {player:{...riders[0],target:a.target},bots:riders.slice(1),shot,impact:start+offset-end,progress:offset/length}
+}
+function replayCamera(v){
+ const p=v.player,y=p.floor+p.height
+ const [distance,lift,azimuth]=[
+  [6,3.1,p.angle+.34],
+  [7,1.9,r.angle-1.8+v.progress*.52],
+  [4,12,r.angle+.9+v.progress]
+ ][v.shot]
+ cam.position.set(p.x-Math.sin(azimuth)*distance,y+lift,p.z+Math.cos(azimuth)*distance)
+ if(y<5&&match.walls.length)cam.position.y=Math.min(cam.position.y,7.8)
+ cam.lookAt(p.x,y+.9,p.z)
+ cam.fov=55;cam.updateProjectionMatrix()
+ frame.visible=true
+ $('#cockpit').hidden=$('#instruments').hidden=true
+ $('#replay').textContent='● REPLAY   /   '+shots[v.shot]+'   ·   0.32×'
+ $('#progress').style.width=(100*v.progress)+'%'
+}
 function play(reset=false){
+ menu.className=''
+ $('#replay').hidden=$('#progress').hidden=true
+ $('footer').hidden=false
  if(reset||state!=='paused'){
   r=new Ride()
   match=new Match(r,$('#level').selectedIndex||0,$('#arena').selectedIndex||0,$('#mode').selectedIndex===1)
+  tape.length=0;capture(true)
   bursts.forEach(b=>b.t=2)
  }
  document.activeElement?.blur()
@@ -238,6 +287,11 @@ function play(reset=false){
 }
 function stop(reason){
  state=(reason==='Survived'||reason==='Last rider standing')?'won':reason?'crashed':'paused';age=0;menu.hidden=false
+ if(state==='crashed'){
+  menu.className='crash'
+  $('footer').hidden=true
+  $('#replay').hidden=$('#progress').hidden=false
+ }
  $('#options').hidden=!reason
  $('h1').textContent=state==='won'?(match.duel?'VICTORY':'SURVIVED'):reason?'CRASHED':'PAUSED'
  $('p').textContent=reason?reason+' · '+match.points+' points · '+r.score+' rings':'Your ride is on hold'
@@ -263,34 +317,44 @@ function draw(now){
  let dt=Math.min(.08,(now-last)/1000);last=now;age+=dt
  while(dt>0&&state==='playing'){
   const step=Math.min(dt,1/120),hit=match.step(step,keys);dt-=step
+  capture(!!hit)
   if(hit)stop(hit)
  }
+ const clip=state==='crashed'?replay(age):null
+ renderRide(clip?.player||r,clip,elapsed)
+ requestAnimationFrame(draw)
+}
+function renderRide(r,clip,elapsed){
+ const age=clip?.impact??-1
  platforms.forEach((group,i)=>group.visible=match.walls===layouts[i])
- updateRivals()
- shatter(elapsed)
+ updateRivals(clip?.bots)
+ if(clip)bursts.forEach(b=>b.pieces.visible=false)
+ else shatter(elapsed)
  shield.visible=r.shield>0
  $('#effects').hidden=state!=='playing'||!r.boost
  $('#abilities').hidden=state!=='playing'
  $('#abilities').textContent='L  LASER '+(r.laser?'ON':'OFF')+'  ·  E  SHIELD '+(r.shield?r.shield.toFixed(1)+'s':r.energy>=40?'READY':'CHARGING')+(r.drift?'  ·  DRIFT':'')
  const {x,z,height,angle,target}=r,s=Math.sin(angle),f=Math.cos(angle)
- bike.visible=state!=='crashed';bike.position.set(x,r.floor+height,z);bike.rotation.y=-angle;frame.rotation.z=-r.turn*(r.drift?.62:.38);bike.rotation.x=pitch(r)
+ bike.visible=age<0;bike.position.set(x,r.floor+height,z);bike.rotation.y=-angle;frame.rotation.z=-r.turn*(r.drift?.62:.38);bike.rotation.x=pitch(r)
  ring.position.set(target.x,3+(target.floor||0),target.z);ring.lookAt(x,ring.position.y,z)
  r.trail.forEach((p,i)=>{pos.setXYZ(i*2,p.x,p.floor+.04,p.z);pos.setXYZ(i*2+1,p.x,p.floor+1.2,p.z)})
  pos.needsUpdate=true;drawLaser(r.trail)
  sparks.forEach((p,i)=>{
   p.visible=!bike.visible&&age<1
   if(p.visible){p.rotation.set(i*age,age*9,i);p.scale.set(.35*(1-age),.16*(1-age),.52*(1-age))}
-  if(p.visible)p.position.set(x+Math.sin(i*4)*age*6,r.floor+1+age*(i%13)-10*age*age,z+Math.cos(i*4)*age*6)
+  if(p.visible)p.position.set(x+Math.sin(i*4)*age*6,r.floor+height+1+age*(i%13)-10*age*age,z+Math.cos(i*4)*age*6)
  })
  if(state==='ready'){cam.position.set(3,2.1,5);cam.lookAt(0,1.95,0)}
+ else if(clip)replayCamera(clip)
  else follow(elapsed)
  $('#deck').textContent=state==='playing'&&match.walls.length?(r.floor===9?'UPPER':r.floor?'RAMP':'LOWER')+'  /  RING '+(target.floor?'↑ UPPER':'↓ LOWER'):''
  $('#arrow').hidden=state!=='playing'
  $('#arrow').style.transform='rotate('+(Math.atan2(target.x-x,z-target.z)-angle)+'rad)'
- $('#score').textContent=state==='ready'?'SINGLE PLAYER':(match.duel?(1+match.bots.filter(b=>!b.down).length)+' RIDERS':match.level?Math.max(0,60-Math.floor(r.time))+'s':'SOLO')+' · '+match.points+' PTS · '+r.score+' RINGS'
+ const result=match.player
+ $('#score').textContent=state==='ready'?'SINGLE PLAYER':(match.duel?(1+match.bots.filter(b=>!b.down).length)+' RIDERS':match.level?Math.max(0,60-Math.floor(result.time))+'s':'SOLO')+' · '+match.points+' PTS · '+result.score+' RINGS'
  $('#speed').textContent=state==='ready'?'SECTOR 01':Math.round(r.speed*3.6)+' KM/H · BOOST '+Math.round(r.energy)+'%'
  reflect()
- renderer.render(scene,cam);requestAnimationFrame(draw)
+ renderer.render(scene,cam)
 }
 requestAnimationFrame(draw)
 

@@ -11,7 +11,27 @@ onkeydown({code:'Escape'});assert.equal(state,'paused')
 play();onkeydown({code:'Space'});draw(2400);assert(r.height>0)
 for(let i=151;i<320;i++)draw(i*16)
 assert.equal(state,'crashed')
-onkeydown({code:'KeyR'});assert.equal(r.score,0)
+const finalTime=r.time,points=match.points
+const span=finalTime-tape[0].time
+const cameras=[]
+for(let n=0;n<4;n++){
+ const base=n*(span+.78)
+ const lead=replay((base+.1)/.32)
+ assert.equal(lead.shot,n%3)
+ renderRide(lead.player,lead,.016)
+ assert(bike.visible&&lead.player.z>r.z)
+ const crash=replay((base+span+.2)/.32)
+ renderRide(crash.player,crash,.016)
+ cameras.push(cam.position.clone())
+ assert(!bike.visible&&sparks[0].visible)
+ assert.equal(crash.player.z,r.z)
+ assert.equal(match.points,points)
+ assert.equal(r.time,finalTime)
+}
+assert(cameras[0].distanceTo(cameras[1])>1&&cameras[1].distanceTo(cameras[2])>1)
+assert(cameras[0].distanceTo(cameras[3])<.001)
+onkeydown({code:'KeyR'});assert.equal(r.score,0);assert.equal(tape.length,1)
+console.log('Multi-angle crash replay and retry passed')
 keys.KeyD=true
 for(let i=320;i<550;i++)draw(i*16)
 assert.equal(state,'crashed')
