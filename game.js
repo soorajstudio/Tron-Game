@@ -1,6 +1,42 @@
 const T=THREE, scene=new T.Scene(), cam=new T.PerspectiveCamera(66,1,.08,500), renderer=new T.WebGLRenderer({antialias:true})
+// Composite a soft neon halo from bright pixels in the linear scene.
+const beauty=new T.WebGLRenderTarget(1,1,{samples:2})
+const post=new T.Scene(),screenCam=new T.OrthographicCamera(-1,1,1,-1,0,2)
+const pixel=new T.Vector2()
+const composite=new T.ShaderMaterial({
+ uniforms:{sourceFrame:{value:beauty.texture},pixel:{value:pixel},rush:{value:0}},
+ vertexShader:`varying vec2 st;
+ void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+ fragmentShader:`varying vec2 st;
+ uniform sampler2D sourceFrame;
+ uniform vec2 pixel;
+ uniform float rush;
+ vec3 bright(vec2 p){
+  vec3 v=texture2D(sourceFrame,p).rgb;
+  return v*smoothstep(.36,.94,max(v.r,max(v.g,v.b)));
+ }
+ void main(){
+  vec3 base=texture2D(sourceFrame,st).rgb;
+  vec3 halo=vec3(0.);
+  for(int i=0;i<8;i++){
+   float a=float(i)*.785398;
+   vec2 stepUV=vec2(cos(a),sin(a))*pixel;
+   halo+=bright(st+stepUV*2.)*.055+bright(st+stepUV*6.)*.026;
+  }
+  vec2 radial=st-.5;
+  float amount=rush*smoothstep(.18,.64,length(radial));
+  if(amount>.01){
+   vec3 streak=vec3(0.);
+   for(int j=1;j<=5;j++)streak+=texture2D(sourceFrame,st-radial*float(j)*.008).rgb;
+   base=mix(base,streak*.2,amount*.63);
+  }
+  gl_FragColor=vec4(base+halo,1.);
+  #include <colorspace_fragment>
+ }`
+})
+post.add(new T.Mesh(new T.PlaneGeometry(2,2),composite))
 document.body.append(renderer.domElement)
-onresize=()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+onresize=()=>{beauty.setSize(innerWidth,innerHeight);pixel.set(1/innerWidth,1/innerHeight);renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 onresize()
 scene.background=new T.Color(0x04121f)
 scene.fog=new T.FogExp2(0x174360,.009)
@@ -68,22 +104,69 @@ for(let i=0;i<4;i++){
   box(side,j%5?0x236381:0x91ebff,x+2,h*.65,z+3.55,.25,h*.68,.1)
  }
 }
+// Distant transit lights orbit outside the playable boundary.
+const skyline=new T.Group()
+scene.add(skyline)
+for(let i=0;i<28;i++){
+ const a=i*2.4
+ const light=box(skyline,i%4?0x75dfff:0xff9582,114*Math.sin(a),15+i%7*4,114*Math.cos(a),2+i%5,.16,.2)
+ light.rotation.y=a
+}
 const ring=mesh(scene,new T.TorusGeometry(3,.13,10,64),gold,0,3,0)
 const bike=new T.Group();scene.add(bike);bike.rotation.order='YXZ'
 const frame=new T.Group();bike.add(frame)
+scene.add(new T.HemisphereLight(0xc9f8ff,0x273656,1.7))
+const rimLight=new T.DirectionalLight(0xafdfff,2.2)
+rimLight.position.set(-4,7,3);scene.add(rimLight)
+const shell=new T.SphereGeometry(1,20,14)
+function armor(parent,color,x,y,z,w,h,d){
+ const part=new T.Mesh(shell,new T.MeshPhongMaterial({color,specular:0x92cddb,shininess:54}))
+ part.position.set(x,y,z);part.scale.set(w,h,d);parent.add(part)
+ return part
+}
 for(let z of [-1,1]){
  mesh(frame,new T.CylinderGeometry(.58,.58,.48,32),0x040412,0,.59,z).rotation.z=Math.PI/2
  for(let x of [-.245,.245])mesh(frame,new T.TorusGeometry(.43,.055,8,32),cyan,x,.59,z).rotation.y=Math.PI/2
 }
-for(let i of [-1,1]){
- box(frame,0x28457b,i*.36,.83,0,.26,.42,2.35).rotation.x=.13
- box(frame,cyan,i*.5,.91,0,.045,.08,2.42).rotation.x=.13
- box(frame,cyan,i*.31,.61,1,.07,.12,1.08)
+const graphite=0x0b1828,steel=0x23405b
+armor(frame,graphite,0,.82,0,.44,.32,1.25)
+armor(frame,steel,0,1.03,-.68,.45,.32,.86).rotation.x=.18
+armor(frame,steel,0,1.04,.94,.36,.16,.6)
+box(frame,pink,0,1.06,1.48,.46,.056,.09)
+const rider=new T.Group()
+rider.name='pilot';rider.position.set(0,1.08,.36);frame.add(rider)
+armor(rider,graphite,0,.08,0,.265,.2,.27)
+armor(rider,steel,0,.4,-.3,.29,.26,.53).rotation.x=.75
+armor(rider,graphite,0,.64,-.53,.36,.19,.23)
+box(rider,cyan,0,.59,-.15,.052,.055,.54).rotation.x=.75
+const head=new T.Group()
+head.name='helmet';head.position.set(0,.9,-.64);rider.add(head)
+armor(head,graphite,0,0,0,.232,.252,.268)
+mesh(head,shell,cyan,0,.025,-.075).scale.set(.24,.072,.233)
+box(head,cyan,0,0,.26,.12,.035,.025)
+for(const side of [-1,1]){
+ armor(frame,steel,side*.365,.72,0,.14,.205,1.32).rotation.x=.11
+ box(frame,cyan,side*.49,.72,0,.03,.047,2.24).rotation.x=.11
+ for(const z of [-1,1]){
+  mesh(frame,new T.TorusGeometry(.32,.021,8,32),cyan,side*.252,.59,z).rotation.y=Math.PI/2
+  armor(frame,graphite,side*.255,.59,z,.04,.25,.25)
+ }
+ // Bent legs, boot, shoulder, forearm and glove
+ armor(frame,graphite,side*.29,1.01,.08,.126,.14,.4).rotation.x=-.4
+ armor(frame,steel,side*.35,.77,.12,.105,.11,.39).rotation.x=.63
+ armor(frame,graphite,side*.36,.53,.34,.12,.09,.22)
+ armor(rider,graphite,side*.335,.48,-.48,.113,.264,.12).rotation.x=-.36
+ armor(rider,steel,side*.355,.27,-.7,.1,.105,.33).rotation.x=-.22
+ armor(rider,graphite,side*.355,.21,-.98,.105,.1,.12)
+ mesh(rider,shell,cyan,side*.36,.6,-.53).scale.set(.044,.058,.11)
 }
-box(frame,0x111536,0,1.03,-.1,.7,.33,2.2)
-box(frame,pink,0,1.1,1.04,.68,.12,.12)
-mesh(frame,new T.SphereGeometry(.43,24,16),0x48538d,0,1.32,-.42).scale.set(.85,.85,1.7)
-box(frame,cyan,0,1.65,-.45,.08,.06,.55)
+box(frame,graphite,0,1.27,-.63,.86,.06,.06)
+function pose(model,b){
+ const pilot=model.getObjectByName('pilot')
+ pilot.rotation.z=-b.turn*.15
+ pilot.rotation.x=(b.boost?-.15:0)+Math.sin(b.time*4)*.015
+ pilot.getObjectByName('helmet').rotation.y=-b.turn*.37
+}
 const glow=mesh(bike,new T.PlaneGeometry(3,5),cyan,0,.025,0)
 glow.rotation.x=-Math.PI/2
 const c=document.createElement('canvas');c.width=c.height=128
@@ -97,6 +180,11 @@ for(let i=0;i<2598;i+=2)indices.push(i,i+1,i+2,i+1,i+2,i+3)
 ribbon.setIndex(indices)
 const trail=mesh(scene,ribbon,cyan,0,0,0)
 trail.frustumCulled=false;Object.assign(trail.material,{side:T.DoubleSide,transparent:true,opacity:.72})
+const shock=mesh(scene,new T.RingGeometry(.94,1,80),cyan,0,0,0)
+shock.rotation.x=-Math.PI/2
+Object.assign(shock.material,{transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending})
+const flare=new T.Sprite(new T.SpriteMaterial({map:glow.material.map,color:0xadffff,blending:T.AdditiveBlending,depthWrite:false}))
+scene.add(flare)
 const sparks=Array.from({length:65},(_,i)=>box(scene,i%2?pink:cyan,0,-3,0,.14,.14,.14))
 const $=s=>document.querySelector(s),menu=$('main')
 let r=new Ride(),state='ready',keys={},last=0,age=0
@@ -154,6 +242,7 @@ function updateRivals(bots=match.bots){
   model.visible=wall.visible=!!b&&!b.down
   if(!model.visible)return
   model.position.set(b.x,b.floor+b.height,b.z);model.rotation.y=-b.angle;model.rotation.x=pitch(b);model.children[0].rotation.z=-b.turn*.38
+  pose(model,b)
   const attr=wall.geometry.attributes.position
   b.trail.forEach((p,j)=>{
    attr.setXYZ(j*2,p.x,p.floor+.04,p.z);attr.setXYZ(j*2+1,p.x,p.floor+1.2,p.z)
@@ -250,7 +339,7 @@ function capture(force=false){
  if(!force&&tape.length&&r.time-tape.at(-1).time<1/40)return
  tape.push({time:r.time,riders:match.all.map(b=>({
   x:b.x,z:b.z,floor:b.floor,height:b.height,angle:b.angle,turn:b.turn,
-  drift:b.drift,shield:b.shield,down:b.down,time:b.time,trail:b.trail.slice()
+  boost:b.boost,drift:b.drift,shield:b.shield,down:b.down,time:b.time,trail:b.trail.slice()
  })),target:{...r.target}})
  while(tape.length>2&&tape[1].time<r.time-1.65)tape.shift()
 }
@@ -289,11 +378,13 @@ function replayCamera(v){
  $('#replay').textContent='● REPLAY   /   '+shots[v.shot]+'   ·   0.32×'
  $('#progress').style.width=(100*v.progress)+'%'
 }
+let countdown=0
 function play(reset=false){
  menu.className=''
  $('#replay').hidden=$('#progress').hidden=true
 
  if(reset||state!=='paused'){
+  countdown=3;bank=0
   r=new Ride()
   match=new Match(r,$('#level').selectedIndex||0,$('#arena').selectedIndex||0,$('#mode').selectedIndex||0)
   rivals.forEach(({wall,color,accents},i)=>{
@@ -344,6 +435,7 @@ onkeydown=e=>{
   bursts.forEach(b=>b.t=2);preview()
   return
  }
+ if(state==='playing'&&countdown>0&&e.code==='Enter'){countdown=0;return}
  if(e.code==='KeyL'&&state==='playing'){r.laser=!r.laser;r.segment++}
  else if(e.code==='KeyC')cockpit=!cockpit
  else if(e.code==='KeyR')play(true)
@@ -354,8 +446,13 @@ onkeydown=e=>{
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{if(state==='playing')stop()}
 function draw(now){
+ skyline.rotation.y=now*.00011
  const elapsed=Math.min(.08,(now-last)/1000)
  let dt=Math.min(.08,(now-last)/1000);last=now;age+=dt
+ if(state==='playing'&&!controls.open&&countdown>0){
+  const used=Math.min(dt,countdown)
+  countdown-=used;dt-=used
+ }
  while(dt>0&&state==='playing'&&!controls.open){
   const step=Math.min(dt,1/120),hit=match.step(step,keys);dt-=step
   capture(!!hit)
@@ -377,16 +474,37 @@ function renderRide(r,clip,elapsed){
  if(!clip)$('#abilities').textContent='LASER '+(r.laser?'ON':'OFF')+'  ·  SHIELD '+(r.shield?r.shield.toFixed(1)+'s':r.energy>=40?'READY':'CHARGING')+(r.drift?'  ·  DRIFT':'')
  const {x,z,height,angle,target}=r,s=Math.sin(angle),f=Math.cos(angle)
  bike.visible=age<0;bike.position.set(x,r.floor+height,z);bike.rotation.y=-angle;frame.rotation.z=-r.turn*(r.drift?.62:.38);bike.rotation.x=pitch(r)
+ pose(bike,r)
+ const starting=state==='playing'&&(countdown>0||r.time<.45)
+ $('#start').hidden=!starting
+ if(starting){
+  $('#start').textContent=countdown>0?Math.ceil(countdown):'GO'
+  $('#start').style.transform='translate(-50%,-50%) scale('+(1+.16*(countdown%1))+')'
+ }
  ring.visible=!match.free
  ring.position.set(target.x,3+(target.floor||0),target.z);ring.lookAt(x,ring.position.y,z)
  r.trail.forEach((p,i)=>{pos.setXYZ(i*2,p.x,p.floor+.04,p.z);pos.setXYZ(i*2+1,p.x,p.floor+1.2,p.z)})
  pos.needsUpdate=true;drawLaser(r.trail)
+ shock.visible=flare.visible=age>=0&&age<.65
+ if(shock.visible){
+  shock.position.set(x,r.floor+.09,z);shock.scale.setScalar(.4+age*11)
+  shock.material.opacity=1-age/.65
+  flare.position.set(x,r.floor+height+1,z);flare.scale.setScalar(7+age*5)
+  flare.material.opacity=Math.exp(-age*8)
+ }
  sparks.forEach((p,i)=>{
   p.visible=!bike.visible&&age<1
   if(p.visible){p.rotation.set(i*age,age*9,i);p.scale.set(.35*(1-age),.16*(1-age),.52*(1-age))}
   if(p.visible)p.position.set(x+Math.sin(i*4)*age*6,r.floor+height+1+age*(i%13)-10*age*age,z+Math.cos(i*4)*age*6)
  })
- if(state==='ready'){cam.position.set(3,2.1,5);cam.lookAt(0,1.95,0)}
+ if(state==='ready'){cam.position.set(3.6,2.2,4.4);cam.lookAt(0,2.12,0)}
+ else if(state==='playing'&&countdown>0){
+  const sweep=countdown/3
+  cam.fov=65;cam.updateProjectionMatrix()
+  frame.visible=true
+  cam.position.set(x+5*Math.sin(sweep*2),r.floor+2.9,z+6*Math.cos(sweep*2))
+  cam.lookAt(x,r.floor+1.1,z)
+ }
  else if(clip)replayCamera(clip)
  else follow(elapsed)
  $('#deck').textContent=state==='playing'&&!match.free&&match.walls.length?(r.floor===9?'UPPER':r.floor?'RAMP':'LOWER')+'  /  RING '+(target.floor?'↑ UPPER':'↓ LOWER'):''
@@ -395,7 +513,11 @@ function renderRide(r,clip,elapsed){
  $('#score').textContent=state==='ready'?'SINGLE PLAYER':match.status+(match.trial||match.free||match.team?'':' · '+match.points+' PTS · '+match.player.score+' RINGS')
 
  reflect()
+ composite.uniforms.rush.value=state==='playing'&&r.boost?1:0
+ renderer.setRenderTarget(beauty)
  renderer.render(scene,cam)
+ renderer.setRenderTarget(null)
+ renderer.render(post,screenCam)
 }
 requestAnimationFrame(draw)
 

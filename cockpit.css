@@ -72,3 +72,4 @@ main.crash select{font-size:13px}
  main:not(.crash){top:64px;max-height:calc(100dvh - 64px);overflow:auto;box-sizing:border-box}
  #replay{top:64px}
 }
+#start{position:fixed;top:36%;left:50%;font:italic 1000 clamp(80px,11vw,170px) Arial;color:white;text-shadow:0 0 18px #51faff,0 0 58px #08c7ff;pointer-events:none}
