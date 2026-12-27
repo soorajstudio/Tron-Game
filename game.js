@@ -144,7 +144,9 @@ const rivals=[0xff4066,0x99ff32,0xcd72ff,0xff7633].map(color=>{
  wall.frustumCulled=false
  Object.assign(wall.material,{transparent:true,opacity:.8,side:T.DoubleSide})
  scene.add(model)
- return {model,wall}
+ const accents=[]
+ model.traverse(m=>{if(m.material?.color.getHex()===color)accents.push(m.material)})
+ return {model,wall,color,accents}
 })
 function updateRivals(bots=match.bots){
  rivals.forEach(({model,wall},i)=>{
@@ -214,9 +216,24 @@ function drawLaser(points){
  ribbon.setDrawRange(0,count)
 }
 let match=new Match(r,0,0)
+const events=[
+ ['SURVIVAL','Survive 60 seconds. Dodge rivals and jump over trails.'],
+ ['LAST RIDER STANDING','Trap every rival with your trail. No respawns or time limit.'],
+ ['TEAM BATTLE','Ride with a blue ally against two orange rivals. Stay alive to win.<br>Friendly trails are safe. Your own trail is dangerous.'],
+ ['TIME TRIAL','Clear eight checkpoints as fast as possible. The clock starts when you ride.'],
+ ['FREE RIDE','Explore without rivals, crashes or a timer. Turn back automatically at the edge.'],
+ ['SURVIVAL WAVES','Survive four 20-second waves. Each wave adds a faster rival.']
+]
 function preview(){
+ const mode=$('#mode').selectedIndex||0
+ $('#level').disabled=mode>=2
+ if(mode>=2){
+  $('small').textContent=events[mode][0]
+  $('p').innerHTML=events[mode][1]
+  return
+ }
  const level=$('#level').selectedIndex||0
- $('#mode').disabled=!level
+ $('#mode').disabled=false
  if(level&&$('#mode').selectedIndex===1){
   $('small').textContent='03 / LAST RIDER STANDING'
   $('p').innerHTML='Trap every rival with your trail. No respawns or time limit.<br>Shield costs 40 boost · Accelerate uphill to launch'
@@ -278,7 +295,11 @@ function play(reset=false){
  $('footer').hidden=false
  if(reset||state!=='paused'){
   r=new Ride()
-  match=new Match(r,$('#level').selectedIndex||0,$('#arena').selectedIndex||0,$('#mode').selectedIndex===1)
+  match=new Match(r,$('#level').selectedIndex||0,$('#arena').selectedIndex||0,$('#mode').selectedIndex||0)
+  rivals.forEach(({wall,color,accents},i)=>{
+   const tint=match.team?(i===0?0x319aff:0xff7926):color
+   for(const material of [wall.material,...accents,bursts[i].pieces.material])material.color.setHex(tint)
+  })
   tape.length=0;capture(true)
   bursts.forEach(b=>b.t=2)
  }
@@ -286,15 +307,15 @@ function play(reset=false){
  state='playing';menu.hidden=true;keys={}
 }
 function stop(reason){
- state=(reason==='Survived'||reason==='Last rider standing')?'won':reason?'crashed':'paused';age=0;menu.hidden=false
+ state=['Survived','Last rider standing','Blue team wins','Course complete','Waves cleared'].includes(reason)?'won':reason?'crashed':'paused';age=0;menu.hidden=false
  if(state==='crashed'){
   menu.className='crash'
   $('footer').hidden=true
   $('#replay').hidden=$('#progress').hidden=false
  }
  $('#options').hidden=!reason
- $('h1').textContent=state==='won'?(match.duel?'VICTORY':'SURVIVED'):reason?'CRASHED':'PAUSED'
- $('p').textContent=reason?reason+' · '+match.points+' points · '+r.score+' rings':'Your ride is on hold'
+ $('h1').textContent=state==='won'?(match.trial?'FINISHED':match.duel?'VICTORY':'SURVIVED'):reason?'CRASHED':'PAUSED'
+ $('p').textContent=reason?reason+' · '+(match.trial?r.time.toFixed(2)+' seconds':match.points+' points · '+r.score+' rings'):'Your ride is on hold'
  $('button').textContent=reason?'RETRY ↵':'RESUME ↵'
 }
 $('button').onclick=()=>play()
@@ -303,6 +324,15 @@ onkeydown=e=>{
  if(e.code==='Enter')e.preventDefault?.()
  if(e.code.startsWith('Arrow'))e.preventDefault()
  if(e.repeat)return
+ if(e.code==='KeyM'&&state!=='ready'){
+  state='ready';keys={};menu.className='';menu.hidden=false
+  $('#options').hidden=$('footer').hidden=false
+  $('#replay').hidden=$('#progress').hidden=$('#cockpit').hidden=$('#instruments').hidden=true
+  $('h1').innerHTML='NEON <em>RIFT</em>';$('button').textContent='RIDE ↵'
+  r=new Ride();match=new Match(r,0,0);frame.visible=true
+  bursts.forEach(b=>b.t=2);preview()
+  return
+ }
  if(e.code==='KeyL'&&state==='playing'){r.laser=!r.laser;r.segment++}
  else if(e.code==='KeyC')cockpit=!cockpit
  else if(e.code==='KeyR')play(true)
@@ -336,6 +366,7 @@ function renderRide(r,clip,elapsed){
  $('#abilities').textContent='L  LASER '+(r.laser?'ON':'OFF')+'  ·  E  SHIELD '+(r.shield?r.shield.toFixed(1)+'s':r.energy>=40?'READY':'CHARGING')+(r.drift?'  ·  DRIFT':'')
  const {x,z,height,angle,target}=r,s=Math.sin(angle),f=Math.cos(angle)
  bike.visible=age<0;bike.position.set(x,r.floor+height,z);bike.rotation.y=-angle;frame.rotation.z=-r.turn*(r.drift?.62:.38);bike.rotation.x=pitch(r)
+ ring.visible=!match.free
  ring.position.set(target.x,3+(target.floor||0),target.z);ring.lookAt(x,ring.position.y,z)
  r.trail.forEach((p,i)=>{pos.setXYZ(i*2,p.x,p.floor+.04,p.z);pos.setXYZ(i*2+1,p.x,p.floor+1.2,p.z)})
  pos.needsUpdate=true;drawLaser(r.trail)
@@ -347,11 +378,10 @@ function renderRide(r,clip,elapsed){
  if(state==='ready'){cam.position.set(3,2.1,5);cam.lookAt(0,1.95,0)}
  else if(clip)replayCamera(clip)
  else follow(elapsed)
- $('#deck').textContent=state==='playing'&&match.walls.length?(r.floor===9?'UPPER':r.floor?'RAMP':'LOWER')+'  /  RING '+(target.floor?'↑ UPPER':'↓ LOWER'):''
- $('#arrow').hidden=state!=='playing'
+ $('#deck').textContent=state==='playing'&&!match.free&&match.walls.length?(r.floor===9?'UPPER':r.floor?'RAMP':'LOWER')+'  /  RING '+(target.floor?'↑ UPPER':'↓ LOWER'):''
+ $('#arrow').hidden=match.free||state!=='playing'
  $('#arrow').style.transform='rotate('+(Math.atan2(target.x-x,z-target.z)-angle)+'rad)'
- const result=match.player
- $('#score').textContent=state==='ready'?'SINGLE PLAYER':(match.duel?(1+match.bots.filter(b=>!b.down).length)+' RIDERS':match.level?Math.max(0,60-Math.floor(result.time))+'s':'SOLO')+' · '+match.points+' PTS · '+result.score+' RINGS'
+ $('#score').textContent=state==='ready'?'SINGLE PLAYER':match.status+(match.trial||match.free||match.team?'':' · '+match.points+' PTS · '+match.player.score+' RINGS')
  $('#speed').textContent=state==='ready'?'SECTOR 01':Math.round(r.speed*3.6)+' KM/H · BOOST '+Math.round(r.energy)+'%'
  reflect()
  renderer.render(scene,cam)

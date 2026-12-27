@@ -33,23 +33,47 @@ function near(x,z,p,radius){
 }
 class Match{
  constructor(player,level,arena,lastRider=false){
-  this.duel=lastRider&&level>0
+  this.mode=Number(lastRider)
+  this.team=this.mode===2
+  this.trial=this.mode===3
+  this.free=this.mode===4
+  this.waves=this.mode===5
+  this.wave=1
+  if(this.trial||this.free)level=0
+  if(this.team||this.waves)level=2
+  this.duel=(this.mode===1&&level>0)||this.team
+  this.course=[[0,-65],[52,-56],[64,0],[52,56],[0,65],[-52,56],[-64,0],[-52,-56]]
+  if(this.free)player.free=true
   this.debris=[]
   this.player=player;this.level=level;this.walls=layouts[arena]
   player.layout=this.walls;player.floor=arena===1?topY:0
   player.target={x:0,z:arena===1?-65:-38,floor:0}
-  this.bots=Array.from({length:[0,1,2,4][level]},(_,i)=>{
+  if(this.trial)player.target={x:0,z:-65,floor:0}
+  const count=this.team?3:this.waves?4:[0,1,2,4][level]
+  this.bots=Array.from({length:count},(_,i)=>{
    const b=new Ride()
    b.layout=this.walls
+   if(this.waves&&i>0)b.down=i*20
    b.x=i%2?48:-48;b.z=i<2?-22:48
    b.angle=Math.atan2(-b.x,b.z);b.next=0;b.id=i
    return b
   })
   this.all=[player,...this.bots]
  }
+ friendly(a,b){
+  return this.team&&a!==b&&((a===this.player||a.id===0)===(b===this.player||b.id===0))
+ }
+ get status(){
+  const p=this.player
+  if(this.free)return 'FREE RIDE'
+  if(this.trial)return p.time.toFixed(2)+'s · '+p.score+'/8'
+  if(this.team)return 'BLUE '+(this.bots[0].down?1:2)+' · ORANGE '+this.bots.slice(1).filter(b=>!b.down).length
+  if(this.waves)return 'WAVE '+this.wave+'/4 · '+Math.max(0,80-Math.floor(p.time))+'s'
+  return this.duel?(1+this.bots.filter(b=>!b.down).length)+' RIDERS':this.level?Math.max(0,60-Math.floor(p.time))+'s':'SOLO'
+ }
  get points(){return Math.floor(this.player.time)*10+this.player.score*100}
  steer(b){
-  const p=this.player
+  const p=this.team&&b.id===0?this.bots.slice(1).find(o=>!o.down)||this.player:this.player
   const aim=Math.atan2(p.x+Math.sin(p.angle)*10-b.x,b.z-p.z+Math.cos(p.angle)*10)
   let best=-Infinity
   for(const turn of [0,-1,1]){
@@ -58,7 +82,7 @@ class Match{
     if(i<6)a+=turn*.18
     x+=Math.sin(a)*b.speed*.085;z-=Math.cos(a)*b.speed*.085
     y=surface(this.walls,x,z,y)
-    if(Math.max(Math.abs(x),Math.abs(z))>77||this.all.some(o=>o.trail.some(t=>Math.abs(y-(t.floor||0))<1.2&&near(x,z,t,1.8)&&(o!==b||b.time-t.t>.4))))break
+    if(Math.max(Math.abs(x),Math.abs(z))>77||this.all.some(o=>!this.friendly(b,o)&&o.trail.some(t=>Math.abs(y-(t.floor||0))<1.2&&near(x,z,t,1.8)&&(o!==b||b.time-t.t>.4))))break
     value++
    }
    value+=Math.cos(a-aim)*this.level*.7+Math.random()*.32
@@ -71,7 +95,12 @@ class Match{
   const hit=p.step(dt,keys)
   if(hit)return hit
 
-  if(old!==p.score){
+  if(this.waves)this.wave=Math.min(4,1+Math.floor(p.time/20))
+  if(this.trial&&old!==p.score){
+   if(p.score===this.course.length)return 'Course complete'
+   const [x,z]=this.course[p.score]
+   p.target={x,z,floor:0}
+  }else if(old!==p.score){
    while(blocked(p.target.x,p.target.z,this.walls,6)||near(p.x,p.z,p.target,35)){
     p.target={x:Math.random()*114-57,z:Math.random()*114-57}
    }
@@ -86,13 +115,15 @@ class Match{
     Object.assign(b,new Ride(),{x,z,angle:Math.atan2(-x,z),layout:this.walls,down:0,next:0})
    }
    if(p.time>=b.next)this.steer(b)
-   const crash=b.step(dt,b.input,12+this.level*3)
-   if(p.height<1.2&&(contact(p,b,1.65)||(!p.shield&&b.trail.some(t=>contact(p,t,1)))))return 'Rival '+(b.id+1)
-   if(crash||this.all.some(o=>o!==b&&o.trail.some(t=>contact(b,t,1)))){
+   const crash=b.step(dt,b.input,this.waves?13+this.wave*2:12+this.level*3)
+   if(!this.friendly(p,b)&&p.height<1.2&&(contact(p,b,1.65)||(!p.shield&&b.trail.some(t=>contact(p,t,1)))))return 'Rival '+(b.id+1)
+   if(crash||this.all.some(o=>o!==b&&!this.friendly(o,b)&&o.trail.some(t=>contact(b,t,1)))){
     this.debris.push({x:b.x,y:b.floor+b.height,z:b.z,id:b.id})
     b.down=this.duel?Infinity:p.time+3;b.trail=[]
    }
   }
+  if(this.waves)return p.time>=80?'Waves cleared':undefined
+  if(this.team)return this.bots.slice(1).every(b=>b.down)?'Blue team wins':undefined
   if(this.duel){
    if(this.bots.every(b=>b.down))return 'Last rider standing'
    return

@@ -21,6 +21,11 @@ class Ride {
   this.vy-=26*dt; this.height=Math.max(0,this.height+this.vy*dt)
   this.x+=Math.sin(this.angle-this.slip)*this.speed*dt
   this.z-=Math.cos(this.angle-this.slip)*this.speed*dt
+  if(this.free&&Math.max(Math.abs(this.x),Math.abs(this.z))>=79){
+   this.x=Math.max(-78.9,Math.min(78.9,this.x))
+   this.z=Math.max(-78.9,Math.min(78.9,this.z))
+   this.angle=Math.atan2(-this.x,this.z);this.slip=0
+  }
   const y=surface(this.layout,this.x,this.z,this.floor)
   if(this.floor-y>.8){this.height+=this.floor-y;this.vy=Math.max(0,this.vy)}
   if(y===topY&&this.floor>0&&this.floor<topY&&this.speed>25&&!this.height){
@@ -29,10 +34,10 @@ class Ride {
   this.floor=y
   const dist=p=>Math.hypot(this.x-p.x,this.z-p.z)
   if(Math.max(Math.abs(this.x),Math.abs(this.z))>=79)return 'Arena boundary'
-  if(!this.shield&&this.height<1.2&&this.trail.some(p=>this.time-p.t>.35&&contact(this,p,.95)))return 'Energy trail'
+  if(!this.free&&!this.shield&&this.height<1.2&&this.trail.some(p=>this.time-p.t>.35&&contact(this,p,.95)))return 'Energy trail'
   if(this.laser&&(!this.trail.length||this.trail.at(-1).segment!==this.segment||dist(this.trail.at(-1))>.45))this.trail.push({segment:this.segment,x:this.x,z:this.z,floor:this.floor,t:this.time})
   while(this.trail.length&&this.time-this.trail[0].t>10)this.trail.shift()
-  if(!pace&&Math.abs(this.floor-(this.target.floor||0))<2&&dist(this.target)<4){
+  if(!this.free&&!pace&&Math.abs(this.floor-(this.target.floor||0))<2&&dist(this.target)<4){
    this.score++
    do{this.target={x:Math.random()*114-57,z:Math.random()*114-57}}while(dist(this.target)<35)
   }

@@ -118,6 +118,31 @@ assert.equal(ribbon.drawRange.count,0)
 r.step(.05,{})
 drawLaser(r.trail)
 assert.equal(ribbon.drawRange.count,6)
+for(let arena=0;arena<3;arena++){
+ const team=new Match(new Ride(),2,arena,2)
+ team.bots[0].trail.push({x:0,z:0,floor:team.player.floor,t:0})
+ assert(!team.step(.005,{}))
+ team.bots[1].down=Infinity;team.bots[2].down=Infinity
+ assert.equal(team.step(.005,{}),'Blue team wins')
+ const trial=new Match(new Ride(),2,arena,3)
+ for(let i=0;i<8;i++){
+  Object.assign(trial.player,trial.player.target)
+  assert.equal(trial.step(.005,{}),i===7?'Course complete':undefined)
+ }
+ const free=new Match(new Ride(),3,arena,4)
+ for(let i=0;i<1300;i++)assert(!free.step(.01,{KeyW:true}))
+ assert.equal(free.player.score,0)
+ const waves=new Match(new Ride(),2,arena,5)
+ for(let i=0;i<4;i++){
+  waves.player.time=i*20;waves.player.trail=[]
+  assert(!waves.step(.005,{}))
+  assert.equal(waves.wave,i+1)
+ }
+ waves.player.time=80;waves.player.trail=[]
+ assert.equal(waves.step(.005,{}),'Waves cleared')
+}
+onkeydown({code:'KeyM'});assert.equal(state,'ready')
+console.log('Team Battle, Time Trial, Free Ride, Survival Waves and menu passed')
 console.log('Elimination, shield, drift, launch and laser tests passed')
 
 `)
