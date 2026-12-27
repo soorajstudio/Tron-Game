@@ -1,7 +1,9 @@
 const THREE=require('./three.min.js'),fs=require('fs'),assert=require('assert')
 const innerWidth=1280,innerHeight=720,requestAnimationFrame=()=>{}
 const element={style:{},getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})}
-const document={body:{append(){}},createElement:()=>element,querySelector:()=>element}
+const help={blur(){}}
+const dialog={open:false,showModal(){this.open=true},close(){this.open=false;this.onclose()}}
+const document={body:{append(){}},createElement:()=>element,querySelector:q=>q==='#help'?help:q==='#controls'?dialog:element}
 THREE.WebGLRenderer=class {setRenderTarget(){} setSize(){} render(scene,camera){scene.updateMatrixWorld();camera.updateMatrixWorld()}}
 eval(fs.readFileSync('ride.js','utf8')+fs.readFileSync('match.js','utf8')+fs.readFileSync('game.js','utf8')+`
 draw(0);play();onkeydown({code:'KeyC'});draw(0);assert(!frame.visible);onkeydown({code:'KeyC'});draw(0);assert(frame.visible)
@@ -142,6 +144,17 @@ for(let arena=0;arena<3;arena++){
  assert.equal(waves.step(.005,{}),'Waves cleared')
 }
 onkeydown({code:'KeyM'});assert.equal(state,'ready')
+play(true)
+help.onclick()
+assert(dialog.open)
+draw(last+50)
+assert.equal(r.time,0)
+onkeydown({code:'KeyM'})
+assert.equal(state,'playing')
+dialog.close()
+draw(last+50)
+assert(r.time>0)
+console.log('Controls dialog pause and resume passed')
 console.log('Team Battle, Time Trial, Free Ride, Survival Waves and menu passed')
 console.log('Elimination, shield, drift, launch and laser tests passed')
 

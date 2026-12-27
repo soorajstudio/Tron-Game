@@ -1,9 +1,9 @@
-<!doctype html><meta charset=utf-8><title>Neon Rift • Survival</title>
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neon Rift • Survival</title>
 <style>
 body{margin:0;background:#08061c;color:white;font: bold 15px monospace;letter-spacing:2px;overflow:hidden}
 canvas{position:absolute;inset:0;z-index:-1}
-header,footer{position:absolute;left:4%;right:4%;display:flex;justify-content:space-between;align-items:center}
-header{top:5%}footer{bottom:5%;font-size:13px;text-shadow:0 1px 4px black}
+header{position:absolute;left:4%;right:4%;display:flex;justify-content:space-between;align-items:center}
+header{top:5%}
 b,h1{font:italic 1000 26px Arial;letter-spacing:-1px}em{color:#54fffb}
 main{position:absolute;top:16%;width:100%;text-align:center;text-shadow:0 3px 15px #10042c}
 h1{font-size:clamp(48px,8vw,125px);letter-spacing:-.06em;margin:0}
@@ -13,14 +13,30 @@ select{background:#141331;color:white;border:1px solid #60d6ff88;padding:10px;fo
 #options{margin:18px auto;display:flex;gap:16px;justify-content:center}
 label{display:grid;gap:7px;text-align:left;color:#9dfafa;font-size:12px}
 main{top:11%;background:linear-gradient(transparent,#090720cc 45%,#09072099 85%,transparent);padding-bottom:30px}
-footer{font-size:clamp(10px,1vw,14px);letter-spacing:1px;gap:20px}
+
 #options[hidden]{display:none}
 @media(max-height:640px){main{top:6%}h1{font-size:48px}}
-</style><link rel="stylesheet" href="cockpit.css"><div id="cockpit" hidden></div><div id="instruments" hidden><span id="meter"></span> KM/H<div id="track"><div id="charge"></div></div>BOOST · C VIEW · M MENU</div>
-<div id="effects" hidden></div><div id="abilities" hidden></div><header><b>NEON <em>RIFT</em></b><span id="score"></span></header>
+</style><link rel="stylesheet" href="cockpit.css"><div id="cockpit" hidden></div><div id="instruments" hidden><span id="meter"></span> KM/H<div id="track"><div id="charge"></div></div>BOOST</div>
+<div id="effects" hidden></div><div id="abilities" hidden></div><header><b>NEON <em>RIFT</em></b><span id="score"></span>
+<button id="help" aria-label="Keyboard controls" aria-haspopup="dialog" aria-controls="controls" title="Keyboard controls"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22 M2 12H22 M2 19H22" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></header>
 <div id="deck" style="position:absolute;top:6%;width:100%;text-align:center;color:#74ffff"></div><div id="arrow">▲</div>
 <div hidden id="replay"></div><div hidden id="progress"></div><main><small>02 &nbsp; / &nbsp; SURVIVAL</small><h1>NEON <em>RIFT</em></h1><p>Survive 60 seconds. Dodge rivals and jump over trails.<br>+10 per second · +100 per gold ring</p>
 <div id="options"><label>MODE<select id="mode"><option>Survival</option><option selected>Last Rider Standing</option><option>Team Battle</option><option>Time Trial</option><option>Free Ride</option><option>Survival Waves</option></select></label><label>CHALLENGE<select id="level"><option>Solo practice</option><option>Easy · 1 rival</option><option selected>Normal · 2 rivals</option><option>Hard · 4 rivals</option></select></label>
-<label>ARENA<select id="arena"><option>Skyline</option><option>Split Circuit</option><option>Twin Bridges</option></select></label></div><button>RIDE &nbsp; ↵</button></main>
-<footer><span id="speed"></span><span>← → / A D  Steer · ↑ ↓ / W S  Speed · F Drift · L Laser · E Shield · Shift  Boost · Space  Jump · C  Camera · Esc  Pause · R Restart · M Menu</span></footer>
+<label>ARENA<select id="arena"><option>Skyline</option><option>Split Circuit</option><option>Twin Bridges</option></select></label></div><button id="ride">RIDE &nbsp; ↵</button></main>
+<dialog id="controls" aria-labelledby="helpTitle">
+<form method="dialog"><h2 id="helpTitle">Controls</h2><button aria-label="Close controls" autofocus>×</button></form>
+<dl>
+<dt>Steer</dt><dd>← → / A D</dd>
+<dt>Accelerate / brake</dt><dd>↑ ↓ / W S</dd>
+<dt>Drift while steering</dt><dd>Hold F</dd>
+<dt>Boost</dt><dd>Hold Shift</dd>
+<dt>Jump</dt><dd>Space</dd>
+<dt>Toggle laser</dt><dd>L</dd>
+<dt>Shield · 40 boost</dt><dd>E</dd>
+<dt>Switch camera</dt><dd>C</dd>
+<dt>Pause / resume</dt><dd>Esc</dd>
+<dt>Restart</dt><dd>R</dd>
+<dt>Ride / retry / resume</dt><dd>Enter</dd>
+<dt>Main menu</dt><dd>M</dd>
+</dl></dialog>
 <script src="three.min.js"></script><script src="ride.js"></script><script src="match.js"></script><script src="game.js"></script>

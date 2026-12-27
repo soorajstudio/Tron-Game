@@ -292,7 +292,7 @@ function replayCamera(v){
 function play(reset=false){
  menu.className=''
  $('#replay').hidden=$('#progress').hidden=true
- $('footer').hidden=false
+
  if(reset||state!=='paused'){
   r=new Ride()
   match=new Match(r,$('#level').selectedIndex||0,$('#arena').selectedIndex||0,$('#mode').selectedIndex||0)
@@ -310,25 +310,36 @@ function stop(reason){
  state=['Survived','Last rider standing','Blue team wins','Course complete','Waves cleared'].includes(reason)?'won':reason?'crashed':'paused';age=0;menu.hidden=false
  if(state==='crashed'){
   menu.className='crash'
-  $('footer').hidden=true
+
   $('#replay').hidden=$('#progress').hidden=false
  }
  $('#options').hidden=!reason
  $('h1').textContent=state==='won'?(match.trial?'FINISHED':match.duel?'VICTORY':'SURVIVED'):reason?'CRASHED':'PAUSED'
  $('p').textContent=reason?reason+' · '+(match.trial?r.time.toFixed(2)+' seconds':match.points+' points · '+r.score+' rings'):'Your ride is on hold'
- $('button').textContent=reason?'RETRY ↵':'RESUME ↵'
+ $('#ride').textContent=reason?'RETRY ↵':'RESUME ↵'
 }
-$('button').onclick=()=>play()
+$('#ride').onclick=()=>play()
+const controls=$('#controls')
+$('#help').onclick=()=>{
+ keys={}
+ controls.showModal()
+}
+controls.onclick=e=>{
+ if(e.target===controls)controls.close()
+}
+controls.onclose=()=>$('#help').blur()
 onkeydown=e=>{
+ if(controls.open)return
+ if(e.target?.tagName==='BUTTON'&&(e.code==='Enter'||e.code==='Space'))return
  if(e.target?.tagName==='SELECT'&&e.code!=='Enter')return
  if(e.code==='Enter')e.preventDefault?.()
  if(e.code.startsWith('Arrow'))e.preventDefault()
  if(e.repeat)return
  if(e.code==='KeyM'&&state!=='ready'){
   state='ready';keys={};menu.className='';menu.hidden=false
-  $('#options').hidden=$('footer').hidden=false
+  $('#options').hidden=false
   $('#replay').hidden=$('#progress').hidden=$('#cockpit').hidden=$('#instruments').hidden=true
-  $('h1').innerHTML='NEON <em>RIFT</em>';$('button').textContent='RIDE ↵'
+  $('h1').innerHTML='NEON <em>RIFT</em>';$('#ride').textContent='RIDE ↵'
   r=new Ride();match=new Match(r,0,0);frame.visible=true
   bursts.forEach(b=>b.t=2);preview()
   return
@@ -345,7 +356,7 @@ onblur=()=>{if(state==='playing')stop()}
 function draw(now){
  const elapsed=Math.min(.08,(now-last)/1000)
  let dt=Math.min(.08,(now-last)/1000);last=now;age+=dt
- while(dt>0&&state==='playing'){
+ while(dt>0&&state==='playing'&&!controls.open){
   const step=Math.min(dt,1/120),hit=match.step(step,keys);dt-=step
   capture(!!hit)
   if(hit)stop(hit)
@@ -363,7 +374,7 @@ function renderRide(r,clip,elapsed){
  shield.visible=r.shield>0
  $('#effects').hidden=state!=='playing'||!r.boost
  $('#abilities').hidden=state!=='playing'
- $('#abilities').textContent='L  LASER '+(r.laser?'ON':'OFF')+'  ·  E  SHIELD '+(r.shield?r.shield.toFixed(1)+'s':r.energy>=40?'READY':'CHARGING')+(r.drift?'  ·  DRIFT':'')
+ if(!clip)$('#abilities').textContent='LASER '+(r.laser?'ON':'OFF')+'  ·  SHIELD '+(r.shield?r.shield.toFixed(1)+'s':r.energy>=40?'READY':'CHARGING')+(r.drift?'  ·  DRIFT':'')
  const {x,z,height,angle,target}=r,s=Math.sin(angle),f=Math.cos(angle)
  bike.visible=age<0;bike.position.set(x,r.floor+height,z);bike.rotation.y=-angle;frame.rotation.z=-r.turn*(r.drift?.62:.38);bike.rotation.x=pitch(r)
  ring.visible=!match.free
@@ -382,7 +393,7 @@ function renderRide(r,clip,elapsed){
  $('#arrow').hidden=match.free||state!=='playing'
  $('#arrow').style.transform='rotate('+(Math.atan2(target.x-x,z-target.z)-angle)+'rad)'
  $('#score').textContent=state==='ready'?'SINGLE PLAYER':match.status+(match.trial||match.free||match.team?'':' · '+match.points+' PTS · '+match.player.score+' RINGS')
- $('#speed').textContent=state==='ready'?'SECTOR 01':Math.round(r.speed*3.6)+' KM/H · BOOST '+Math.round(r.energy)+'%'
+
  reflect()
  renderer.render(scene,cam)
 }
