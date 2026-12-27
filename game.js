@@ -1,0 +1,159 @@
+const T=THREE, scene=new T.Scene(), cam=new T.PerspectiveCamera(66,1,.08,500), renderer=new T.WebGLRenderer({antialias:true})
+document.body.append(renderer.domElement)
+onresize=()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+onresize()
+scene.background=new T.Color(0x100923)
+scene.fog=new T.FogExp2(0x371660,.008)
+const cyan=0x44ffff,pink=0xff358f,gold=0xffbf28
+function mesh(parent,geo,color,x,y,z){
+ const m=new T.Mesh(geo,new T.MeshBasicMaterial({color}))
+ m.position.set(x,y,z);parent.add(m);return m
+}
+const cube=new T.BoxGeometry()
+function box(parent,color,x,y,z,w,h,d){
+ const m=mesh(parent,cube,color,x,y,z);m.scale.set(w,h,d);return m
+}
+box(scene,0x090d24,0,-.11,0,160,.2,160)
+scene.add(new T.GridHelper(160,40,0x255981,0x255981))
+for(let i=0;i<4;i++){
+ const side=new T.Group();scene.add(side);side.rotation.y=i*Math.PI/2
+ for(let y of [.1,1.4,2])box(side,pink,0,y,-80,160,.1,.15)
+ for(let j=-80;j<=80;j+=8)box(side,pink,j,1,-80,.15,2,.15)
+ for(let j=0;j<76;j++){
+  const x=Math.random()*300-150,z=-90-Math.random()*60,h=5+Math.random()**2*62
+  box(side,0x100d30,x,h/2,z,6,h,7)
+  box(side,j%3?0x6860ff:pink,x+2,h*.65,z+3.55,.25,h*.68,.1)
+ }
+}
+const ring=mesh(scene,new T.TorusGeometry(3,.13,10,64),gold,0,3,0)
+const bike=new T.Group();scene.add(bike)
+const frame=new T.Group();bike.add(frame)
+for(let z of [-1,1]){
+ mesh(frame,new T.CylinderGeometry(.58,.58,.48,32),0x040412,0,.59,z).rotation.z=Math.PI/2
+ for(let x of [-.245,.245])mesh(frame,new T.TorusGeometry(.43,.055,8,32),cyan,x,.59,z).rotation.y=Math.PI/2
+}
+for(let i of [-1,1]){
+ box(frame,0x28457b,i*.36,.83,0,.26,.42,2.35).rotation.x=.13
+ box(frame,cyan,i*.5,.91,0,.045,.08,2.42).rotation.x=.13
+ box(frame,cyan,i*.31,.61,1,.07,.12,1.08)
+}
+box(frame,0x111536,0,1.03,-.1,.7,.33,2.2)
+box(frame,pink,0,1.1,1.04,.68,.12,.12)
+mesh(frame,new T.SphereGeometry(.43,24,16),0x48538d,0,1.32,-.42).scale.set(.85,.85,1.7)
+box(frame,cyan,0,1.65,-.45,.08,.06,.55)
+const glow=mesh(bike,new T.PlaneGeometry(3,5),cyan,0,.025,0)
+glow.rotation.x=-Math.PI/2
+const c=document.createElement('canvas');c.width=c.height=128
+const ctx=c.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64)
+g.addColorStop(0,'white');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(0,0,128,128)
+Object.assign(glow.material,{map:new T.CanvasTexture(c),transparent:true,opacity:.52,depthWrite:false})
+const ribbon=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(1300*6),3)
+ribbon.setAttribute('position',pos)
+const indices=[]
+for(let i=0;i<2598;i+=2)indices.push(i,i+1,i+2,i+1,i+2,i+3)
+ribbon.setIndex(indices)
+const trail=mesh(scene,ribbon,cyan,0,0,0)
+trail.frustumCulled=false;Object.assign(trail.material,{side:T.DoubleSide,transparent:true,opacity:.72})
+const sparks=Array.from({length:65},(_,i)=>box(scene,i%2?pink:cyan,0,-3,0,.14,.14,.14))
+const $=s=>document.querySelector(s),menu=$('main')
+let r=new Ride(),state='ready',keys={},last=0,age=0
+
+const obstacles=layouts.map((walls,index)=>{
+ const group=new T.Group()
+ scene.add(group)
+ for(const [x,z,w,d] of walls){
+  box(group,0x211947,x,2,z,w,4,d)
+  for(const y of [.2,1.3,4])box(group,index===1?pink:0xa281ff,x,y,z,w+.1,.12,d+.1)
+ }
+ return group
+})
+const rivals=[0xff4066,0x99ff32,0xcd72ff,0xff7633].map(color=>{
+ const model=bike.clone()
+ model.traverse(m=>{
+  if(m.material&&m.material.color.getHex()===cyan){
+   m.material=m.material.clone();m.material.color.setHex(color)
+  }
+ })
+ const wall=mesh(scene,ribbon.clone(),color,0,0,0)
+ wall.frustumCulled=false
+ Object.assign(wall.material,{transparent:true,opacity:.8,side:T.DoubleSide})
+ scene.add(model)
+ return {model,wall}
+})
+function updateRivals(){
+ rivals.forEach(({model,wall},i)=>{
+  const b=match.bots[i]
+  model.visible=wall.visible=!!b&&!b.down
+  if(!model.visible)return
+  model.position.set(b.x,0,b.z);model.rotation.y=-b.angle
+  const attr=wall.geometry.attributes.position
+  b.trail.forEach((p,j)=>{
+   attr.setXYZ(j*2,p.x,.04,p.z);attr.setXYZ(j*2+1,p.x,1.2,p.z)
+  })
+  attr.needsUpdate=true
+  wall.geometry.setDrawRange(0,Math.max(0,b.trail.length-1)*6)
+ })
+}
+let match=new Match(r,0,0)
+function preview(){
+ const level=$('#level').selectedIndex||0
+ $('small').textContent=level?'02 / SURVIVAL':'01 / PRACTICE'
+ $('p').innerHTML=(level?'Survive 60 seconds. Dodge rivals and jump over trails.':'Unlimited solo run. Avoid walls and jump over your trail.')+'<br>+10 per second · +100 per gold ring'
+}
+$('#level').onchange=preview
+preview()
+function play(reset=false){
+ if(reset||state!=='paused'){
+  r=new Ride()
+  match=new Match(r,$('#level').selectedIndex||0,$('#arena').selectedIndex||0)
+ }
+ document.activeElement?.blur()
+ state='playing';menu.hidden=true;keys={}
+}
+function stop(reason){
+ state=reason==='Survived'?'won':reason?'crashed':'paused';age=0;menu.hidden=false
+ $('#options').hidden=!reason
+ $('h1').textContent=state==='won'?'SURVIVED':reason?'CRASHED':'PAUSED'
+ $('p').textContent=reason?reason+' · '+match.points+' points · '+r.score+' rings':'Your ride is on hold'
+ $('button').textContent=reason?'RETRY ↵':'RESUME ↵'
+}
+$('button').onclick=()=>play()
+onkeydown=e=>{
+ if(e.target?.tagName==='SELECT'&&e.code!=='Enter')return
+ if(e.code==='Enter')e.preventDefault?.()
+ if(e.code.startsWith('Arrow'))e.preventDefault()
+ if(e.repeat)return
+ if(e.code==='KeyR')play(true)
+ else if(e.code==='Enter'&&state!=='playing')play()
+ else if(e.code==='Escape'){if(state==='playing')stop();else if(state==='paused')play()}
+ else keys[e.code]=true
+}
+onkeyup=e=>keys[e.code]=false
+onblur=()=>{if(state==='playing')stop()}
+function draw(now){
+ let dt=Math.min(.08,(now-last)/1000);last=now;age+=dt
+ while(dt>0&&state==='playing'){
+  const step=Math.min(dt,1/120),hit=match.step(step,keys);dt-=step
+  if(hit)stop(hit)
+ }
+ obstacles.forEach((group,i)=>group.visible=match.walls===layouts[i])
+ updateRivals()
+ const {x,z,height,angle,target}=r,s=Math.sin(angle),f=Math.cos(angle)
+ bike.visible=state!=='crashed';bike.position.set(x,height,z);bike.rotation.y=-angle;frame.rotation.z=-r.turn*.38
+ ring.position.set(target.x,3,target.z);ring.lookAt(x,3,z)
+ r.trail.forEach((p,i)=>{pos.setXYZ(i*2,p.x,.04,p.z);pos.setXYZ(i*2+1,p.x,1.2,p.z)})
+ pos.needsUpdate=true;ribbon.setDrawRange(0,Math.max(0,r.trail.length-3)*6)
+ sparks.forEach((p,i)=>{
+  p.visible=!bike.visible&&age<1
+  if(p.visible)p.position.set(x+Math.sin(i*4)*age*6,1+age*(i%13)-10*age*age,z+Math.cos(i*4)*age*6)
+ })
+ if(state==='ready'){cam.position.set(3,2.1,5);cam.lookAt(0,1.95,0)}
+ else{cam.position.set(x-s*6,3.3+height*.6,z+f*6);cam.lookAt(x+s*6,.65+height*.45,z-f*6)}
+ $('#arrow').hidden=state!=='playing'
+ $('#arrow').style.transform='rotate('+(Math.atan2(target.x-x,z-target.z)-angle)+'rad)'
+ $('#score').textContent=state==='ready'?'SINGLE PLAYER':(match.level?Math.max(0,60-Math.floor(r.time))+'s':'SOLO')+' · '+match.points+' PTS · '+r.score+' RINGS'
+ $('#speed').textContent=state==='ready'?'SECTOR 01':Math.round(r.speed*3.6)+' KM/H · BOOST '+Math.round(r.energy)+'%'
+ renderer.render(scene,cam);requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw)
+

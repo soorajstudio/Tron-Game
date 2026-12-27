@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><title>Neon Rift • Survival</title>
+<style>
+body{margin:0;background:#08061c;color:white;font: bold 15px monospace;letter-spacing:2px;overflow:hidden}
+canvas{position:absolute;inset:0;z-index:-1}
+header,footer{position:absolute;left:4%;right:4%;display:flex;justify-content:space-between;align-items:center}
+header{top:5%}footer{bottom:5%;font-size:13px;text-shadow:0 1px 4px black}
+b,h1{font:italic 1000 26px Arial;letter-spacing:-1px}em{color:#54fffb}
+main{position:absolute;top:16%;width:100%;text-align:center;text-shadow:0 3px 15px #10042c}
+h1{font-size:clamp(48px,8vw,125px);letter-spacing:-.06em;margin:0}
+button{background:#5ffff9;border:none;padding:16px 40px;cursor:pointer;font:bold 17px monospace;letter-spacing:2px;transform:skew(-10deg);box-shadow:0 0 30px #00fff955}
+button:hover{background:white}p{line-height:1.6}#arrow{position:absolute;top:12%;left:49%;color:#ffcb50;font-size:40px}
+select{background:#141331;color:white;border:1px solid #60d6ff88;padding:10px;font:bold 15px monospace}
+#options{margin:18px auto;display:flex;gap:16px;justify-content:center}
+label{display:grid;gap:7px;text-align:left;color:#9dfafa;font-size:12px}
+main{top:11%;background:linear-gradient(transparent,#090720cc 45%,#09072099 85%,transparent);padding-bottom:30px}
+footer{font-size:clamp(10px,1vw,14px);letter-spacing:1px;gap:20px}
+#options[hidden]{display:none}
+@media(max-height:640px){main{top:6%}h1{font-size:48px}}
+</style>
+<header><b>NEON <em>RIFT</em></b><span id="score"></span></header>
+<div id="arrow">▲</div>
+<main><small>02 &nbsp; / &nbsp; SURVIVAL</small><h1>NEON <em>RIFT</em></h1><p>Survive 60 seconds. Dodge rivals and jump over trails.<br>+10 per second · +100 per gold ring</p>
+<div id="options"><label>CHALLENGE<select id="level"><option>Solo practice</option><option>Easy · 1 rival</option><option selected>Normal · 2 rivals</option><option>Hard · 4 rivals</option></select></label>
+<label>ARENA<select id="arena"><option>Skyline</option><option>Split Circuit</option><option>Pulse Towers</option></select></label></div><button>RIDE &nbsp; ↵</button></main>
+<footer><span id="speed"></span><span>← → / A D  Steer · ↑ ↓ / W S  Speed · Shift  Boost · Space  Jump · Esc  Pause · R  Restart</span></footer>
+<script src="three.min.js"></script><script src="ride.js"></script><script src="match.js"></script><script src="game.js"></script>
+
+

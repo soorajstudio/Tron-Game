@@ -1,0 +1,52 @@
+const THREE=require('./three.min.js'),fs=require('fs'),assert=require('assert')
+const innerWidth=1280,innerHeight=720,requestAnimationFrame=()=>{}
+const element={style:{},getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})}
+const document={body:{append(){}},createElement:()=>element,querySelector:()=>element}
+THREE.WebGLRenderer=class {setSize(){} render(scene,camera){scene.updateMatrixWorld();camera.updateMatrixWorld()}}
+eval(fs.readFileSync('ride.js','utf8')+fs.readFileSync('match.js','utf8')+fs.readFileSync('game.js','utf8')+`
+draw(0);play()
+for(let i=1;i<150;i++)draw(i*16)
+assert.equal(r.score,1)
+onkeydown({code:'Escape'});assert.equal(state,'paused')
+play();onkeydown({code:'Space'});draw(2400);assert(r.height>0)
+for(let i=151;i<320;i++)draw(i*16)
+assert.equal(state,'crashed')
+onkeydown({code:'KeyR'});assert.equal(r.score,0)
+keys.KeyD=true
+for(let i=320;i<550;i++)draw(i*16)
+assert.equal(state,'crashed')
+for(const [arrow,key] of [['Left','A'],['Right','D'],['Up','W'],['Down','S']]){
+ play(true)
+ let blocked=false
+ const event={code:'Arrow'+arrow,preventDefault(){blocked=true}}
+ onkeydown(event)
+ assert(blocked)
+ r.step(.008,keys)
+ const ref=new Ride()
+ ref.step(.008,{['Key'+key]:true})
+ assert.deepStrictEqual(r,ref)
+ onkeyup(event)
+ assert(!keys[event.code])
+}
+for(let arena=0;arena<3;arena++)for(let level=0;level<4;level++){
+ element.selectedIndex=level
+ play(true)
+ match=new Match(r,level,arena)
+ assert.equal(match.bots.length,[0,1,2,4][level])
+ for(let j=0;j<120;j++)assert(!match.step(1/120,{}))
+ updateRivals()
+ if(level){
+  r.trail=[];r.time=59.999
+  assert.equal(match.step(.005,{}),'Survived')
+  assert.equal(match.points,600)
+ }
+}
+r=new Ride();match=new Match(r,1,0)
+match.bots[0].trail.push({x:0,z:0,t:0})
+assert.equal(match.step(.005,{}),'Rival 1')
+r=new Ride();match=new Match(r,0,1);r.x=28
+assert.equal(match.step(.005,{}),'Barrier')
+console.log('Scene and ride tests passed')
+`)
+
+
