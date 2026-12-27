@@ -1,0 +1,154 @@
+const lobby=$('#lobby'),notice=$('#notice'),board=$('#board')
+let duel=null,stream=null,seat=0,roster=[],pending=0,roomCode='',token='',held={},paused=false
+const accents=[trail.material]
+frame.traverse(m=>{if(m.material?.color.getHex()===cyan)accents.push(m.material)})
+accents.push(glow.material)
+function playerInfo(n){
+ return {name:$('#name'+n).value.trim()||'Rider '+n,color:$('#color'+n).value}
+}
+function begin(players,arena,index=0){
+ seat=index;roster=players;pending=0;held={};paused=false
+ if(!duel)duel=new Duel(arena)
+ else duel.reset()
+ if(players[0].color===players[1].color)players[1].color=players[0].color==='#ff7733'?'#44ffff':'#ff7733'
+ for(const m of accents)m.color.set(players[0].color)
+ for(const m of [rivals[0].wall.material,...rivals[0].accents])m.color.set(players[1].color)
+ state='versus';menu.hidden=true;lobby.close();board.hidden=false
+ frame.visible=bike.visible=true
+ for(const m of [shield,shock,flare,ring,...sparks,...bursts.map(b=>b.pieces)])m.visible=false
+ for(const id of ['abilities','instruments','cockpit','effects','arrow','replay','progress'])$('#'+id).hidden=true
+ $('#deck').textContent=''
+ platforms.forEach((g,i)=>g.visible=i===arena)
+ $('#score').textContent=stream?'ROOM '+roomCode:'SPLIT SCREEN'
+}
+function leave(message=''){
+ stream?.close();stream=null;token='';roomCode=''
+ $('#connect').disabled=$('#local').disabled=false
+ notice.textContent=message
+ if(duel){
+  duel=null;board.hidden=true
+  for(const m of accents)m.color.setHex(cyan)
+  cam.aspect=innerWidth/innerHeight;cam.fov=66;cam.updateProjectionMatrix()
+  soloKey({code:'KeyM'})
+ }
+ if(message&&!lobby.open)lobby.showModal()
+}
+$('#multi').onclick=()=>{
+ notice.textContent=''
+ lobby.showModal()
+}
+lobby.oncancel=()=>leave()
+$('#back').onclick=()=>{leave();lobby.close()}
+$('#local').onclick=()=>begin([playerInfo(1),playerInfo(2)],$('#arena').selectedIndex)
+$('#connect').onclick=()=>{
+ if(!/^https?:$/.test(location.protocol)){
+  notice.textContent='Online rooms need the game server. Run node server.cjs and open http://127.0.0.1:8080.'
+  return
+ }
+ const q=new URLSearchParams({...playerInfo(1),arena:$('#arena').selectedIndex,code:$('#code').value.trim().toUpperCase()})
+ $('#connect').disabled=$('#local').disabled=true
+ notice.textContent='Connecting…'
+ const source=stream=new EventSource('/events?'+q)
+ source.onerror=()=>{if(stream===source)leave('Connection closed. Check the game server.')}
+ source.onmessage=e=>{
+  if(stream!==source)return
+  const msg=JSON.parse(e.data)
+  if(msg.error||msg.left)return leave(msg.error||'Other rider disconnected.')
+  if(msg.token){
+   token=msg.token;roomCode=msg.code
+   notice.textContent='Share room code '+roomCode+' · Waiting for a rider…'
+  }
+  if(msg.start)begin(msg.roster,msg.arena,msg.index)
+  if(msg.inputs&&duel){
+   duel.advance(msg.inputs)
+   duel.end=msg.end;duel.scores=msg.scores
+  }
+ }
+}
+let chain=Promise.resolve()
+function publish(again=false){
+ const current=stream
+ if(!current||!token)return
+ const query=again?'again=1':'mask='+mask(0)
+ chain=chain.then(async()=>{
+  if(current!==stream)return
+  const response=await fetch('/input?code='+roomCode+'&'+query,{method:'POST',headers:{Authorization:token}})
+  if(!response.ok)throw Error()
+ }).catch(()=>{if(stream===current)leave('Lost connection to room.')})
+}
+const bindings=[['KeyA','KeyD','KeyW','KeyS','ShiftLeft','Space','KeyF'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftRight','Slash','Period']]
+function mask(i){
+ const bits=row=>row.reduce((v,k,j)=>held[k]?v|(1<<j):v,0)
+ return bits(bindings[i])|(stream?bits(bindings[1]):0)
+}
+const soloKey=onkeydown,soloUp=onkeyup,soloBlur=onblur
+onkeydown=e=>{
+ if(lobby.open)return
+ if(!duel)return soloKey(e)
+ if(controls.open||e.repeat)return
+ if(e.code==='KeyM')return leave()
+ if(e.code==='Escape'&&!stream){paused=!paused;return}
+ if(e.code==='Enter'&&duel.end!==null){
+  e.preventDefault()
+  if(stream){publish(true);paused=true}
+  else begin(roster,duel.arena)
+  return
+ }
+ if(bindings.some(row=>row.includes(e.code))){
+  e.preventDefault();held[e.code]=true;publish()
+ }
+}
+onkeyup=e=>{
+ if(!duel)return soloUp(e)
+ if(held[e.code]){held[e.code]=false;publish()}
+}
+onblur=()=>{
+ if(!duel)return soloBlur()
+ held={};publish()
+ if(!stream)paused=true
+}
+$('#help').addEventListener('click',()=>{held={};publish()})
+function versus(dt){
+ if(!stream&&!paused&&!controls.open&&duel.end===null){
+  pending+=dt
+  while(pending>=1/30){duel.advance([mask(0),mask(1)]);pending-=1/30}
+ }
+ const [p,q]=duel.riders
+ updateRivals([q])
+ bike.position.set(p.x,p.floor+p.height,p.z)
+ bike.rotation.y=-p.angle;bike.rotation.x=pitch(p);frame.rotation.z=-p.turn*.38;pose(bike,p)
+ p.trail.forEach((v,i)=>{pos.setXYZ(i*2,v.x,v.floor+.04,v.z);pos.setXYZ(i*2+1,v.x,v.floor+1.2,v.z)})
+ pos.needsUpdate=true;drawLaser(p.trail)
+ const count=stream?1:2
+ const w=innerWidth/count
+ cam.aspect=w/innerHeight;cam.fov=count===1?66:76;cam.updateProjectionMatrix()
+ composite.uniforms.rush.value=0
+ renderer.clear()
+ for(let i=0;i<count;i++){
+  const b=duel.riders[stream?seat:i],y=b.floor+b.height
+  const dx=Math.sin(b.angle),dz=-Math.cos(b.angle)
+  cam.position.set(b.x-dx*6,y+3.6,b.z-dz*6)
+  cam.lookAt(b.x+dx*5,y+.8,b.z+dz*5)
+  reflect()
+  renderer.setRenderTarget(beauty)
+  renderer.render(scene,cam)
+  renderer.setRenderTarget(null)
+  renderer.setViewport(i*w,0,w,innerHeight)
+  renderer.setScissor(i*w,0,w,innerHeight)
+  renderer.setScissorTest(true)
+  renderer.render(post,screenCam)
+  renderer.setScissorTest(false)
+ }
+ renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.autoClear=true
+ board.className=stream?'online':'split'
+ for(let i=0;i<2;i++){
+  const label=$('#rider'+i)
+  label.textContent=roster[i].name+' · '+duel.scores[i]+(stream&&seat===i?' (YOU)':'')
+  label.style.color=roster[i].color
+ }
+ const ended=duel.end!==null
+ $('#verdict').textContent=ended?(duel.end<0?'Draw':roster[duel.end].name+' wins'):paused?'Paused':''
+ $('#hint').textContent=ended?(paused&&stream?'Waiting for rematch':'Enter · Rematch')+'   /   M · Exit':stream?'M · Leave room':'Esc · Pause   /   M · Exit'
+ $('#start').hidden=duel.tick>=0||paused
+ $('#start').textContent=Math.ceil(-duel.tick/30)
+}

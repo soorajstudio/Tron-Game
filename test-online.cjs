@@ -1,0 +1,49 @@
+const assert=require('node:assert/strict')
+const server=require('./server.cjs')
+const {once}=require('node:events')
+const {setTimeout:delay}=require('node:timers/promises')
+async function run(){
+ server.listen(0,'127.0.0.1')
+ await once(server,'listening')
+ const base='http://127.0.0.1:'+server.address().port
+ assert.equal((await fetch(base+'/recovery.log')).status,404)
+ assert.equal((await fetch(base+'/multiplayer.js')).status,200)
+ async function join(code=''){
+  const controller=new AbortController()
+  const response=await fetch(base+'/events?name=Test&arena=1&code='+code,{signal:controller.signal})
+  const reader=response.body.pipeThrough(new TextDecoderStream()).getReader()
+  let rest=''
+  async function next(){
+   while(!rest.includes('\n\n')){
+    const {value,done}=await reader.read()
+    assert(!done)
+    rest+=value
+   }
+   const idx=rest.indexOf('\n\n'),msg=JSON.parse(rest.slice(6,idx))
+   rest=rest.slice(idx+2)
+   return msg
+  }
+  const info=await next()
+  return {...info,next,controller,send:arg=>fetch(base+'/input?code='+info.code+'&'+arg,{method:'POST',headers:{Authorization:info.token}})}
+ }
+ const a=await join(),b=await join(a.code)
+ assert.equal((await a.next()).index,0)
+ assert.equal((await b.next()).index,1)
+ assert((await join(a.code)).error)
+ assert.equal((await a.send('mask=16')).status,204)
+ let result
+ do{
+  result=await a.next()
+  assert.deepEqual(result,await b.next())
+ }while(result.end===null)
+ assert.equal(result.end,1)
+ assert.deepEqual(result.scores,[0,1])
+ await a.send('again=1');await b.send('again=1')
+ assert((await a.next()).start&&(await b.next()).start)
+ b.controller.abort()
+ while(!(await a.next()).left)await delay(1)
+ a.controller.abort()
+ console.log('Private room, capacity, input, winner, rematch and departure passed')
+}
+const timer=setTimeout(()=>process.exit(1),18000)
+run().then(()=>{clearTimeout(timer);server.close();server.closeAllConnections()}).catch(e=>{console.error(e);process.exit(1)})

@@ -449,6 +449,7 @@ function draw(now){
  skyline.rotation.y=now*.00011
  const elapsed=Math.min(.08,(now-last)/1000)
  let dt=Math.min(.08,(now-last)/1000);last=now;age+=dt
+ if(state==='versus'){versus(elapsed);requestAnimationFrame(draw);return}
  if(state==='playing'&&!controls.open&&countdown>0){
   const used=Math.min(dt,countdown)
   countdown-=used;dt-=used
