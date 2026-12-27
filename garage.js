@@ -53,15 +53,16 @@ function records(){
  line('ACHIEVEMENTS',Object.keys(profile.awards).length+' / '+awards.length,true)
  awards.forEach(([name,goal],i)=>line((profile.awards[i]?'✓ ':'○ ')+name,goal,profile.awards[i]))
 }
-function quality(){
+function quality(split=false){
+ floor.material.uniforms.strength.value=profile.quality===0?0:.33
  const scale=[.6,.82,1][profile.quality]
- beauty.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale))
+ beauty.setSize(Math.max(1,Math.round(innerWidth*scale/(split?2:1))),Math.round(innerHeight*scale))
  pixel.set(1/beauty.width,1/beauty.height)
  reflection.setSize(...[[256,144],[512,288],[800,450]][profile.quality])
  composite.uniforms.bloom.value=[0,.72,1][profile.quality]
 }
 const oldResize=onresize
-onresize=()=>{oldResize();quality()}
+onresize=()=>{oldResize();quality(state==='versus'&&!stream)}
 quality()
 const soundtrack=new Audio('pulse.wav')
 soundtrack.loop=true

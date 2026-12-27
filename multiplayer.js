@@ -14,7 +14,8 @@ function begin(players,arena,index=0){
  for(const m of accents)m.color.set(players[0].color)
  for(const m of [rivals[0].wall.material,...rivals[0].accents])m.color.set(players[1].color)
  duel.reported=false
- state='versus';menu.hidden=true;lobby.close();board.hidden=false
+ state='versus';if(typeof quality==='function')quality(!stream)
+ menu.hidden=true;lobby.close();board.hidden=false
  frame.visible=bike.visible=true
  for(const m of [shield,shock,flare,ring,...sparks,...bursts.map(b=>b.pieces)])m.visible=false
  for(const id of ['abilities','instruments','cockpit','effects','arrow','replay','progress'])$('#'+id).hidden=true
@@ -29,6 +30,7 @@ function leave(message=''){
  if(duel){
   duel=null;board.hidden=true
   for(const m of accents)m.color.setHex(cyan)
+  if(typeof quality==='function')quality()
   cam.aspect=innerWidth/innerHeight;cam.fov=66;cam.updateProjectionMatrix()
   soloKey({code:'KeyM'})
  }

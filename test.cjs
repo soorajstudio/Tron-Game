@@ -167,6 +167,23 @@ assert.equal(composite.uniforms.rush.value,1)
 console.log('Countdown, rider pose and boost passed')
 console.log('Controls dialog pause and resume passed')
 console.log('Team Battle, Time Trial, Free Ride, Survival Waves and menu passed')
+r=new Ride();match=new Match(r,0,0,4);tape.length=0
+for(let i=0;i<4800;i++){
+ match.step(1/120,{KeyW:true})
+ capture()
+}
+assert(tape.length<70)
+assert(tape.at(-1).riders[0].history.points.length<1100)
+for(const item of tape){
+ const rider=item.riders[0],path=trailAt(rider)
+ assert.equal(path.at(-1).t,rider.tail)
+ assert.equal(path[0].t,rider.head)
+}
+const oldFrame=tape.at(-1).riders[0]
+r.trail=[];capture(true)
+assert(trailAt(oldFrame).length>0)
+assert.equal(trailAt(tape.at(-1).riders[0]).length,0)
+console.log('40-second replay history, expiry and respawn passed')
 console.log('Elimination, shield, drift, launch and laser tests passed')
 
 `)

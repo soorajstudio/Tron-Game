@@ -8,6 +8,14 @@ async function run(){
  const base='http://127.0.0.1:'+server.address().port
  assert.equal((await fetch(base+'/recovery.log')).status,404)
  assert.equal((await fetch(base+'/multiplayer.js')).status,200)
+ for(const asset of ['pulse.wav','cues.wav']){
+  const response=await fetch(base+'/'+asset)
+  assert.equal(response.headers.get('content-type'),'audio/wav')
+  const data=Buffer.from(await response.arrayBuffer())
+  assert.equal(data.toString('ascii',0,4),'RIFF')
+  assert.equal(data.toString('ascii',8,12),'WAVE')
+  assert(data.subarray(44).some(x=>x!==0))
+ }
  async function join(code=''){
   const controller=new AbortController()
   const response=await fetch(base+'/events?name=Test&arena=1&code='+code,{signal:controller.signal})

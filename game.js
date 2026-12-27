@@ -53,7 +53,7 @@ function box(parent,color,x,y,z,w,h,d){
 const mirror=new T.PerspectiveCamera(),reflection=new T.WebGLRenderTarget(640,360)
 const projection=new T.Matrix4()
 const floor=new T.Mesh(new T.PlaneGeometry(160,160),new T.ShaderMaterial({
- uniforms:{image:{value:reflection.texture},projector:{value:projection}},
+ uniforms:{strength:{value:.33},image:{value:reflection.texture},projector:{value:projection}},
  vertexShader:`uniform mat4 projector;
  varying vec4 reflected;
  varying vec2 world;
@@ -63,7 +63,7 @@ const floor=new T.Mesh(new T.PlaneGeometry(160,160),new T.ShaderMaterial({
   world=p.xz;
   gl_Position=projectionMatrix*viewMatrix*p;
  }`,
- fragmentShader:`uniform sampler2D image;
+ fragmentShader:`uniform sampler2D image; uniform float strength;
  varying vec4 reflected;
  varying vec2 world;
  void main(){
@@ -71,7 +71,7 @@ const floor=new T.Mesh(new T.PlaneGeometry(160,160),new T.ShaderMaterial({
   vec2 cell=abs(fract(world/8.+.5)-.5)/max(fwidth(world/8.),vec2(.0001));
   float line=1.-smoothstep(.1,1.,min(cell.x,cell.y));
   vec3 color=vec3(.002,.009,.016)+line*vec3(.012,.068,.093);
-  color+=texture2D(image,uv).rgb*.33;
+  if(strength>0.)color+=texture2D(image,uv).rgb*strength;
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
  }`
@@ -79,6 +79,7 @@ const floor=new T.Mesh(new T.PlaneGeometry(160,160),new T.ShaderMaterial({
 floor.rotation.x=-Math.PI/2
 scene.add(floor)
 function reflect(){
+ if(floor.material.uniforms.strength.value===0)return
  mirror.copy(cam)
  mirror.position.y*=-1
  const forward=cam.getWorldDirection(new T.Vector3())
@@ -94,6 +95,24 @@ function reflect(){
  renderer.setRenderTarget(null)
  floor.visible=true
 }
+// Keep transparent decks separate for depth sorting. Static opaque boxes
+// share one geometry and use per-instance color in their group's space.
+function batchScenery(group){
+ const parts=[]
+ group.updateWorldMatrix(true,true)
+ group.traverse(m=>{if(m.geometry===cube&&!m.material.transparent)parts.push(m)})
+ if(!parts.length)return
+ const inverse=group.matrixWorld.clone().invert()
+ const batch=new T.InstancedMesh(cube,new T.MeshBasicMaterial(),parts.length)
+ parts.forEach((part,i)=>{
+  batch.setMatrixAt(i,new T.Matrix4().multiplyMatrices(inverse,part.matrixWorld))
+  batch.setColorAt(i,part.material.color)
+  part.removeFromParent()
+  part.material.dispose()
+ })
+ batch.computeBoundingSphere()
+ group.add(batch)
+}
 for(let i=0;i<4;i++){
  const side=new T.Group();scene.add(side);side.rotation.y=i*Math.PI/2
  for(let y of [.1,1.4,2])box(side,pink,0,y,-80,160,.1,.15)
@@ -103,6 +122,7 @@ for(let i=0;i<4;i++){
   box(side,0x051220,x,h/2,z,6,h,7)
   box(side,j%5?0x236381:0x91ebff,x+2,h*.65,z+3.55,.25,h*.68,.1)
  }
+ batchScenery(side)
 }
 // Distant transit lights orbit outside the playable boundary.
 const skyline=new T.Group()
@@ -112,6 +132,7 @@ for(let i=0;i<28;i++){
  const light=box(skyline,i%4?0x75dfff:0xff9582,114*Math.sin(a),15+i%7*4,114*Math.cos(a),2+i%5,.16,.2)
  light.rotation.y=a
 }
+batchScenery(skyline)
 const ring=mesh(scene,new T.TorusGeometry(3,.13,10,64),gold,0,3,0)
 const bike=new T.Group();scene.add(bike);bike.rotation.order='YXZ'
 const frame=new T.Group();bike.add(frame)
@@ -219,6 +240,7 @@ const platforms=layouts.map(layout=>{
    }
   }
  }
+ batchScenery(group)
  return group
 })
 const rivals=[0xff4066,0x99ff32,0xcd72ff,0xff7633].map(color=>{
@@ -299,7 +321,9 @@ function drawLaser(points){
  for(let i=1;i<points.length;i++){
   if(points[i].segment!==points[i-1].segment)continue
   const j=2*i
-  for(const v of [j-2,j-1,j,j,j-1,j+1])ribbon.index.array[count++]=v
+  const values=ribbon.index.array
+  values[count++]=j-2;values[count++]=j-1;values[count++]=j
+  values[count++]=j;values[count++]=j-1;values[count++]=j+1
  }
  ribbon.index.needsUpdate=true
  ribbon.setDrawRange(0,count)
@@ -316,6 +340,7 @@ const events=[
 function preview(){
  const mode=$('#mode').selectedIndex||0
  $('#level').disabled=mode>=2
+ if(state==='crashed'||state==='won')return
  if(mode>=2){
   $('small').textContent=events[mode][0]
   $('p').innerHTML=events[mode][1]
@@ -335,11 +360,31 @@ $('#mode').onchange=$('#level').onchange=preview
 preview()
 // Snapshots share immutable trail points, never the mutable trail arrays.
 const tape=[]
+// Retain a single timeline per trail generation. A respawn starts a new
+// array, so earlier replay frames still reference the eliminated bike.
+const histories=new WeakMap()
+function trailFrame(b){
+ let h=histories.get(b.trail)
+ if(!h){h={points:[],last:-1};histories.set(b.trail,h)}
+ let first=b.trail.length
+ while(first&&b.trail[first-1].t>h.last)first--
+ for(let i=first;i<b.trail.length;i++)h.points.push(b.trail[i])
+ if(b.trail.length)h.last=b.trail.at(-1).t
+ if(h.points.length&&h.points[0].t<b.time-13)h.points=h.points.filter(p=>p.t>=b.time-12)
+ return {history:h,head:b.trail[0]?.t,tail:b.trail.at(-1)?.t}
+}
+function trailAt(v){
+ if(v.head===undefined)return []
+ const points=v.history.points
+ let end=points.length
+ while(end&&points[end-1].t>v.tail)end--
+ return points.slice(points.findIndex(p=>p.t>=v.head),end)
+}
 function capture(force=false){
  if(!force&&tape.length&&r.time-tape.at(-1).time<1/40)return
  tape.push({time:r.time,riders:match.all.map(b=>({
   x:b.x,z:b.z,floor:b.floor,height:b.height,angle:b.angle,turn:b.turn,
-  boost:b.boost,drift:b.drift,shield:b.shield,down:b.down,time:b.time,trail:b.trail.slice()
+  boost:b.boost,drift:b.drift,shield:b.shield,down:b.down,time:b.time,...trailFrame(b)
  })),target:{...r.target}})
  while(tape.length>2&&tape[1].time<r.time-1.65)tape.shift()
 }
@@ -355,7 +400,7 @@ function replay(seconds){
  const a=tape[i],b=tape[i+1]||a
  const mix=(time-a.time)/(b.time-a.time||1)
  const riders=a.riders.map((v,j)=>{
-  const next=b.riders[j],out={...v}
+  const next=b.riders[j],out={...v,trail:trailAt(v)}
   if(v.down||next.down||next.time<v.time)return out
   for(const key of ['x','z','floor','height','angle','turn'])out[key]+=(next[key]-v[key])*mix
   return out
@@ -412,7 +457,7 @@ function stop(reason){
  }
  $('#options').hidden=!reason
  $('h1').textContent=state==='won'?(match.trial?'FINISHED':match.duel?'VICTORY':'SURVIVED'):reason?'CRASHED':'PAUSED'
- $('p').textContent=reason?reason+' · '+(match.trial?r.time.toFixed(2)+' seconds':match.points+' points · '+r.score+' rings'):'Your ride is on hold'
+ $('p').textContent=reason?reason+' · '+(match.trial?r.time.toFixed(2)+' seconds':match.points+' points · '+r.score+(r.score===1?' ring':' rings')):'Your ride is on hold'
  $('#ride').textContent=reason?'RETRY ↵':'RESUME ↵'
 }
 $('#ride').onclick=()=>play()
@@ -433,6 +478,7 @@ onkeydown=e=>{
  if(e.code.startsWith('Arrow'))e.preventDefault()
  if(e.repeat)return
  if(e.code==='KeyM'&&state!=='ready'){
+  tape.length=0;countdown=0
   state='ready';keys={};menu.className='home';menu.hidden=false
   $('#options').hidden=false
   $('#replay').hidden=$('#progress').hidden=$('#cockpit').hidden=$('#instruments').hidden=true
@@ -533,7 +579,7 @@ function renderRide(r,clip,elapsed){
  $('#deck').textContent=state==='playing'&&!match.free&&match.walls.length?(r.floor===9?'UPPER':r.floor?'RAMP':'LOWER')+'  /  RING '+(target.floor?'↑ UPPER':'↓ LOWER'):''
  $('#arrow').hidden=match.free||state!=='playing'
  $('#arrow').style.transform='rotate('+(Math.atan2(target.x-x,z-target.z)-angle)+'rad)'
- $('#score').textContent=state==='ready'?'SINGLE PLAYER':match.status+(match.trial||match.free||match.team?'':' · '+match.points+' PTS · '+match.player.score+' RINGS')
+ $('#score').textContent=state==='ready'?'SINGLE PLAYER':match.status+(match.trial||match.free||match.team?'':' · '+match.points+' PTS · '+match.player.score+(match.player.score===1?' RING':' RINGS'))
 
  reflect()
  composite.uniforms.rush.value=state==='playing'&&r.boost?1:0
