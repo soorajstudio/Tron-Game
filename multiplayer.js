@@ -158,3 +158,89 @@ function versus(dt){
  $('#start').hidden=duel.tick>=0||paused
  $('#start').textContent=Math.ceil(-duel.tick/30)
 }
+
+// Pointer ownership lets two thumbs steer and boost independently.
+function makeTouchPad(root){
+ const pointers=new Map(),jumpTimers=new Map()
+ function release(id){
+  const button=pointers.get(id)
+  if(!button)return
+  pointers.delete(id)
+  if([...pointers.values()].includes(button))return
+  button.classList.remove('pressed')
+  const code=button.dataset.hold
+  // A tap can begin and end between two physics ticks.
+  if(!jumpTimers.has(code))onkeyup({code})
+ }
+ function clear(){
+  for(const id of pointers.keys())release(id)
+  for(const [code,timer] of jumpTimers){clearTimeout(timer);onkeyup({code})}
+  jumpTimers.clear()
+ }
+ root.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-hold]')
+  if(!b||e.button!==0)return
+  e.preventDefault()
+  b.setPointerCapture(e.pointerId)
+  pointers.set(e.pointerId,b)
+  b.classList.add('pressed')
+  const code=b.dataset.hold
+  onkeydown({code,preventDefault(){}})
+  if(code==='Space'||code==='Slash'){
+   clearTimeout(jumpTimers.get(code))
+   jumpTimers.set(code,setTimeout(()=>{
+    jumpTimers.delete(code)
+    if(![...pointers.values()].includes(b))onkeyup({code})
+   },100))
+  }
+ })
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])
+  root.addEventListener(event,e=>release(e.pointerId))
+ root.addEventListener('contextmenu',e=>e.preventDefault())
+ root.addEventListener('click',e=>{
+  const cmd=e.target.closest('[data-cmd]')?.dataset.cmd
+  if(!cmd)return
+  if(['KeyM','Escape','Enter'].includes(cmd))clear()
+  onkeydown({code:cmd,preventDefault(){}})
+  if(cmd==='KeyE')setTimeout(()=>onkeyup({code:cmd}),120)
+  e.target.blur()
+ })
+ return clear
+}
+let syncPad
+if(typeof window!=='undefined'){
+ const root=$('#pad'),mode=$('#touchMode')
+ const clear=makeTouchPad(root)
+ const coarse=matchMedia('(any-pointer: coarse), (max-width: 900px)')
+ try{mode.selectedIndex=Number(localStorage.getItem('tron-touch'))||0}catch{}
+ mode.onchange=()=>{try{localStorage.setItem('tron-touch',mode.selectedIndex)}catch{}}
+ const hold=(code,label,name=label)=>'<button data-hold="'+code+'" aria-label="'+name+'">'+label+'</button>'
+ $('#pads').innerHTML=bindings.map(([left,right,gas,brake,boost,jump,drift],i)=>
+  '<div class="hands" aria-label="Player '+(i+1)+'"><div class="hand steer">'+
+  hold(brake,'Brake')+hold(gas,'Gas')+hold(left,'◀','Turn left')+hold(right,'▶','Turn right')+
+  '</div><div class="hand action">'+hold(drift,'Drift')+
+  '<button class="single" data-cmd="KeyL">Laser</button>'+
+  hold(boost,'Boost')+hold(jump,'Jump')+'</div></div>').join('')+
+  '<button class="single" id="shieldTouch" data-cmd="KeyE">Shield</button>'
+ window.addEventListener('blur',clear)
+ document.addEventListener('visibilitychange',clear)
+ let previous=''
+ syncPad=()=>{
+  const enabled=mode.selectedIndex===1||(mode.selectedIndex===0&&coarse.matches)
+  const visible=enabled&&!controls.open&&state!=='ready'
+  const split=!!duel&&!stream
+  const ended=!!duel&&duel.end!==null
+  const active=state==='playing'||(!!duel&&!ended&&(!paused||!!stream))
+  const signature=[visible,split,ended,active,state,paused,!!stream].join('/')
+  if(signature===previous)return
+  previous=signature
+  clear()
+  root.hidden=!visible
+  root.className=duel?(split?'dual':'remote'):'solo'
+  $('#pads').hidden=!active
+  $('#pauseTouch').hidden=!!stream||ended||(!duel&&state!=='playing')
+  $('#pauseTouch').textContent=paused&&duel?'Resume':'Pause'
+  $('#againTouch').hidden=!ended||!!(stream&&paused)
+  root.querySelector('[data-cmd="KeyC"]').hidden=!active||!!duel
+ }
+}

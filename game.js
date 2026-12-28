@@ -574,6 +574,7 @@ onkeydown=e=>{
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{if(state==='playing')stop()}
 function draw(now){
+ if(typeof syncPad==='function')syncPad()
  skyline.rotation.y=now*.00011
  const elapsed=Math.min(.08,(now-last)/1000)
  let dt=Math.min(.08,(now-last)/1000);last=now;age+=dt

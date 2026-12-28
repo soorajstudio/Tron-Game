@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tron 333 • Survival</title>
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tron 333 • Survival</title>
 <style>
 body{margin:0;background:#08061c;color:white;font: bold 15px monospace;letter-spacing:2px;overflow:hidden}
 canvas{position:absolute;inset:0;z-index:-1}
@@ -56,9 +56,13 @@ main{top:11%;background:linear-gradient(transparent,#090720cc 45%,#09072099 85%,
 <label>Effects<input id="effectsLevel" type="range" min="0" max="100"></label>
 <h3>Local top five</h3><div id="results"></div><small id="storage">Saved in this browser</small>
 </dialog>
+<div id="pad" hidden>
+ <div class="padTools"><button data-cmd="KeyM">Home</button><button data-cmd="Escape" id="pauseTouch">Pause</button><button data-cmd="KeyC" class="single">View</button><button data-cmd="Enter" id="againTouch">Rematch</button></div>
+ <div id="pads"></div>
+</div>
 <dialog id="controls" aria-labelledby="helpTitle">
 <form method="dialog"><h2 id="helpTitle">Controls</h2><button aria-label="Close controls" autofocus>×</button></form>
-<dl>
+<label>Touch controls<select id="touchMode"><option>Auto</option><option>On</option><option>Off</option></select></label><dl>
 <dt>Steer</dt><dd>← → / A D</dd>
 <dt>Accelerate / brake</dt><dd>↑ ↓ / W S</dd>
 <dt>Drift while steering</dt><dd>Hold F</dd>
