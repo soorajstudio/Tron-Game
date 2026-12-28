@@ -581,7 +581,7 @@ function draw(now){
  if(state==='ready'&&typeof studio!=='undefined'&&studio.open){
   last=now;drawStudio();requestAnimationFrame(draw);return
  }
- if(state==='ready'&&landing){last=now;requestAnimationFrame(draw);return}
+ if(state==='ready'&&landing&&$('#standby').open){last=now;requestAnimationFrame(draw);return}
  skyline.rotation.y=now*.00011
  const elapsed=Math.min(.08,(now-last)/1000)
  let dt=Math.min(.08,(now-last)/1000);last=now;age+=dt
@@ -643,7 +643,17 @@ function renderRide(r,clip,elapsed){
   if(p.visible){p.rotation.set(i*age,age*9,i);p.scale.set(.35*(1-age),.16*(1-age),.52*(1-age))}
   if(p.visible)p.position.set(x+Math.sin(i*4)*age*6,r.floor+height+1+age*(i%13)-10*age*age,z+Math.cos(i*4)*age*6)
  })
- if(state==='ready'){cam.fov=46;cam.updateProjectionMatrix();cam.position.set(4.35,1.68,-3.48);cam.lookAt(0,1.1,0)
+ if(state==='ready'&&landing){
+  const narrow=cam.aspect<=1.12
+  const distance=narrow?Math.max(7.3,5.3/cam.aspect):Math.max(4.5,8.5/cam.aspect)
+  cam.fov=44
+  cam.updateProjectionMatrix()
+  cam.position.set(distance*.83,1+distance*.145,-distance*.558)
+  cam.lookAt(0,.91,0)
+  if(narrow)cam.rotateX(-.16)
+  else {cam.rotateY(-Math.atan(.164*cam.aspect));cam.rotateX(.065)}
+ }
+ else if(state==='ready'){cam.fov=46;cam.updateProjectionMatrix();cam.position.set(4.35,1.68,-3.48);cam.lookAt(0,1.1,0)
  if(innerWidth>900)cam.rotateY(.28)}
  else if(state==='playing'&&countdown>0){
   const sweep=countdown/3

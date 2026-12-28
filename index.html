@@ -21,7 +21,22 @@ main{top:11%;background:linear-gradient(transparent,#090720cc 45%,#09072099 85%,
 <button id="help" aria-label="Keyboard controls" aria-haspopup="dialog" aria-controls="controls" title="Keyboard controls"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22 M2 12H22 M2 19H22" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></header>
 <div id="deck" style="position:absolute;top:6%;width:100%;text-align:center;color:#74ffff"></div><div id="arrow">▲</div>
 <div hidden id="replay"></div><div hidden id="progress"></div><section id="landing" aria-label="Tron 333 home">
-<div id="titleArt" role="img" aria-label="Tron 333 · Light Cycle Arena"></div>
+<div id="titleArt" role="img" aria-label="Tron 333 · Light Cycle Arena">
+<svg viewBox="0 0 826 78" aria-hidden="true">
+ <defs>
+  <linearGradient id="chrome" x2="0" y2="1">
+   <stop stop-color="#fff"/><stop offset=".43" stop-color="#91bdce"/><stop offset=".51" stop-color="#e5ffff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#36efff"/>
+  </linearGradient>
+  <path id="three" d="M0 17 12 3H87Q112 3 109 22Q108 33 98 38Q110 43 108 56Q106 74 85 74H0L10 59H80Q90 59 90 52Q90 46 81 46H22L32 31H82Q91 31 91 24Q91 17 82 17Z"/>
+ </defs>
+ <g transform="translate(22 0) skewX(-17)" fill="url(#chrome)" stroke="#bbffff" stroke-width="1.4">
+  <path d="M0 19 12 3H103L93 19H60V74H42V19Z M108 74V3H185Q211 3 211 24Q211 47 187 47H175L207 74H181L136 32H184Q193 32 193 25Q193 18 184 18H126V74Z"/>
+  <rect x="225" y="11" width="88" height="55" rx="19" fill="none" stroke="url(#chrome)" stroke-width="17"/>
+  <path d="M333 74V3H350L418 51V3H435V74H418L350 26V74Z"/>
+  <use href="#three" x="461"/><use href="#three" x="576"/><use href="#three" x="691"/>
+ </g>
+</svg>
+<span>Light Cycle Arena</span></div>
 <button id="titleHelp" aria-label="Controls">☰</button><nav aria-label="Game menu">
 <button id="launch">Play</button>
 <button id="network">Multiplayer</button>
@@ -30,7 +45,7 @@ main{top:11%;background:linear-gradient(transparent,#090720cc 45%,#09072099 85%,
 <button id="preferences">Settings</button>
 <button id="quit">Exit</button>
 </nav></section>
-<dialog id="standby"><h2>TRON 333</h2><p>Game closed. You can close this tab.</p><form method="dialog"><button>Return to game</button></form></dialog>
+<dialog id="standby"><h2>TRON 333</h2><div>Game closed. You can close this tab.</div><form method="dialog"><button>Return to game</button></form></dialog>
 <main class="home" hidden><button id="homeBack">← Home</button><small>02 &nbsp; / &nbsp; SURVIVAL</small><h1>TRON <em>333</em></h1><p>Survive 60 seconds. Dodge rivals and jump over trails.<br>+10 per second · +100 per gold ring</p>
 <div id="options"><label>MODE<select id="mode"><option>Survival</option><option selected>Last Rider Standing</option><option>Team Battle</option><option>Time Trial</option><option>Free Ride</option><option>Survival Waves</option></select></label><label>CHALLENGE<select id="level"><option>Solo practice</option><option>Easy · 1 rival</option><option selected>Normal · 2 rivals</option><option>Hard · 4 rivals</option></select></label>
 <label>ARENA<select id="arena"><option>Skyline</option><option>Split Circuit</option><option>Twin Bridges</option></select></label></div><button id="ride">RIDE &nbsp; ↵</button><button id="multi">MULTIPLAYER</button><div id="extras"><button id="customize">Bike garage</button><button id="settings">Settings &amp; records</button></div></main>

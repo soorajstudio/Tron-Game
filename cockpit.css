@@ -181,12 +181,22 @@ body:has(#pad:not([hidden])) #abilities{right:50%;transform:translateX(50%);bott
  #pad.dual .hands:nth-child(2) button{border-color:#ffaa55}
 }
 body:has(#landing:not([hidden]),#studio[open]) :is(header,#effects,#abilities,#deck,#arrow,#start,#instruments,#replay,#progress){display:none}
-#landing{position:fixed;inset:0;background:#000c12;z-index:5}
-#titleArt{position:absolute;inset:0;background:url(title.png) center/100% 100% no-repeat}
-#landing nav{position:absolute;left:61.3%;width:33.6%;top:26.8%;height:62%;display:grid;grid-template-rows:repeat(6,1fr);gap:2.8%}
-#landing button,#studio button{transform:none;padding:0;box-shadow:none;background:transparent;color:transparent;clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%);text-transform:uppercase}
-#landing #titleHelp{position:absolute;top:3%;right:1.6%;width:5.6%;height:11%}
-#landing button:is(:hover,:focus-visible,:active){background:#baffff26;box-shadow:inset 0 0 20px #53ffff}
+#landing{position:fixed;inset:0;z-index:5;background:linear-gradient(#000c17c9,transparent 32%,transparent 77%,#000912a6),linear-gradient(90deg,transparent 43%,#00101ac9 79%,#000912a8)}
+#titleArt{position:absolute;top:5%;left:50%;transform:translateX(-50%);width:min(54vw,104vh);text-align:center;filter:drop-shadow(0 0 7px #19dfff88)}
+#titleArt svg{display:block;width:100%}
+#titleArt span{display:flex;align-items:center;justify-content:center;gap:1em;margin-top:.75em;font:600 min(1.28vw,2.5vh) Arial;letter-spacing:.68em;text-transform:uppercase;color:#e5ffff}
+#titleArt span:before,#titleArt span:after{content:"";width:17%;height:2px;background:linear-gradient(90deg,transparent,#81ffff)}
+#titleArt span:after{transform:rotate(180deg)}
+#landing nav{position:absolute;right:6%;width:34%;top:28%;height:61%;display:grid;grid-template-rows:repeat(6,1fr);gap:3%;filter:drop-shadow(0 0 7px #00deff66)}
+#landing button,#studio button{transform:none;padding:0;box-shadow:none;clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%);text-transform:uppercase}
+#landing button{position:relative;isolation:isolate;background:linear-gradient(110deg,#3adfff,#e2ffff 42%,#18c7ea);color:#ecffff;font:italic 700 min(1.55vw,3.2vh) Arial;letter-spacing:.26em;text-indent:.26em;transition:transform .15s}
+#landing button:before{content:"";position:absolute;inset:2px 3px;clip-path:inherit;z-index:-1;background:linear-gradient(130deg,#18cfff55 10%,transparent 10.5% 87%,#00bcff38 87.5%),linear-gradient(#08374a,#020f19 44%,#031822 76%,#08627c)}
+#landing #launch,#landing button:is(:hover,:focus-visible){color:#031825}
+#landing #launch:before,#landing button:is(:hover,:focus-visible):before{background:linear-gradient(130deg,#ffffff48 19%,transparent 19.5% 80%,#008ac744 80.5%),linear-gradient(#afffff,#00edff 41%,#00c1eb 73%,#69ffff)}
+#landing nav button:is(:hover,:focus-visible){transform:scale(1.045);background:white}
+#landing button:active{filter:brightness(.8)}
+#landing #titleHelp{position:absolute;top:4%;right:2.5%;width:clamp(38px,5vw,70px);aspect-ratio:1;clip-path:none;border-radius:18%;font-style:normal;letter-spacing:0;text-indent:0;font-size:clamp(22px,3vw,42px)}
+#titleHelp:before{border-radius:inherit}
 #standby{background:#061521;color:white;border:1px solid cyan;text-align:center}
 #standby::backdrop{background:#000f18}
 body:has(#studio[open]) canvas{background:#010913 url(workshop.png) center/100% 100% no-repeat}
@@ -217,12 +227,12 @@ body:has(#studio[open]) canvas{background:#010913 url(workshop.png) center/100% 
 #studio button:is(:hover,:focus-visible){filter:brightness(1.55);outline:2px solid white;outline-offset:-4px}
 #studio #applyBike,#bayTabs button[aria-pressed=true]{background:linear-gradient(#baffff,#00eaff 43%,#009bbc);color:#001828}
 @media(max-aspect-ratio:112/100){
- #titleArt{height:17vw;background-size:170% auto;background-position:center top}
- #titleArt:after{content:"";position:absolute;top:17vw;width:100%;height:54vw;background:url(title.png) left 74%/170% auto;mask-image:linear-gradient(transparent,#000 12%,#000 75%,transparent)}
- #landing nav{inset:auto 10% 3%;width:auto;height:51%}
- #landing button{font:italic bold min(4vw,3vh) Arial;letter-spacing:.22em;color:white;background:linear-gradient(#01bbd4,#042435 8%,#00101c 87%,#00bddd);border-block:1px solid cyan}
- #landing #launch{background:linear-gradient(white,#21faff 30%,#00aace);color:#031829}
- #landing #titleHelp{width:10%;height:9vw;top:2vw;right:1%}
+ #landing{background:linear-gradient(#00111b99,transparent 26%,transparent 39%,#00111bd9 60%,#000812)}
+ #titleArt{width:min(74%,56vh);top:4%;left:46%}
+ #titleArt span{font-size:min(1.9vw,1.5vh)}
+ #landing nav{inset:auto 13% 3%;width:auto;height:49%}
+ #landing button{font-size:min(4vw,2.55vh)}
+ #landing #titleHelp{top:3%;right:2%}
  body:has(#studio[open]) canvas{background-size:auto 60%;background-position:center top}
  #studio{font-size:min(3.4vw,1.85vh)}
  #bayTabs{top:7%;left:2%;width:96%;height:6%;grid-template:1fr/repeat(4,1fr);padding:0;gap:0;font-size:.84em}
