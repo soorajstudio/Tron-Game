@@ -202,7 +202,6 @@ function makeTouchPad(root){
   if(!cmd)return
   if(['KeyM','Escape','Enter'].includes(cmd))clear()
   onkeydown({code:cmd,preventDefault(){}})
-  if(cmd==='KeyE')setTimeout(()=>onkeyup({code:cmd}),120)
   e.target.blur()
  })
  return clear
@@ -214,14 +213,29 @@ if(typeof window!=='undefined'){
  const coarse=matchMedia('(any-pointer: coarse), (max-width: 900px)')
  try{mode.selectedIndex=Number(localStorage.getItem('tron-touch'))||0}catch{}
  mode.onchange=()=>{try{localStorage.setItem('tron-touch',mode.selectedIndex)}catch{}}
- const hold=(code,label,name=label)=>'<button data-hold="'+code+'" aria-label="'+name+'">'+label+'</button>'
- $('#pads').innerHTML=bindings.map(([left,right,gas,brake,boost,jump,drift],i)=>
+ const icons={
+  Home:'M3 11 12 3l9 8v10h-6v-7H9v7H3Z',
+  Pause:'M8 5v14M16 5v14',
+  Resume:'M6 4l13 8-13 8Z',
+  View:'M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  Rematch:'M4 10a8 8 0 1 1 1 7M4 4v6h6',
+  Left:'M19 12H5m7-7-7 7 7 7',
+  Right:'M5 12h14m-7-7 7 7-7 7',
+  Brake:'M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0M12 9v3m0 3h.01',
+  Accelerate:'M5 19l7-7 7 7M5 11l7-7 7 7',
+  Boost:'M14 2 4 14h7l-1 8 10-13h-7Z',
+  Jump:'M12 16V3m-7 7 7-7 7 7M4 21h16'
+ }
+ const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[name]+'"/></svg>'
+ const button=(attr,name)=>'<button '+attr+' aria-label="'+name+'">'+icon(name)+'</button>'
+ root.querySelector('.padTools').innerHTML=button('data-cmd="KeyM"','Home')+
+  button('data-cmd="Escape" id="pauseTouch"','Pause')+button('data-cmd="KeyC" class="single"','View')+
+  button('data-cmd="Enter" id="againTouch"','Rematch')
+ const hold=(code,name)=>button('data-hold="'+code+'"',name)
+ $('#pads').innerHTML=bindings.map(([left,right,gas,brake,boost,jump],i)=>
   '<div class="hands" aria-label="Player '+(i+1)+'"><div class="hand steer">'+
-  hold(brake,'Brake')+hold(gas,'Gas')+hold(left,'◀','Turn left')+hold(right,'▶','Turn right')+
-  '</div><div class="hand action">'+hold(drift,'Drift')+
-  '<button class="single" data-cmd="KeyL">Laser</button>'+
-  hold(boost,'Boost')+hold(jump,'Jump')+'</div></div>').join('')+
-  '<button class="single" id="shieldTouch" data-cmd="KeyE">Shield</button>'
+  hold(left,'Left')+hold(right,'Right')+'</div><div class="hand action">'+
+  hold(boost,'Boost')+hold(jump,'Jump')+hold(brake,'Brake')+hold(gas,'Accelerate')+'</div></div>').join('')
  window.addEventListener('blur',clear)
  document.addEventListener('visibilitychange',clear)
  let previous=''
@@ -239,7 +253,9 @@ if(typeof window!=='undefined'){
   root.className=duel?(split?'dual':'remote'):'solo'
   $('#pads').hidden=!active
   $('#pauseTouch').hidden=!!stream||ended||(!duel&&state!=='playing')
-  $('#pauseTouch').textContent=paused&&duel?'Resume':'Pause'
+  const label=paused&&duel?'Resume':'Pause'
+  $('#pauseTouch').setAttribute('aria-label',label)
+  $('#pauseTouch').innerHTML=icon(label)
   $('#againTouch').hidden=!ended||!!(stream&&paused)
   root.querySelector('[data-cmd="KeyC"]').hidden=!active||!!duel
  }

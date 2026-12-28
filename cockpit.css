@@ -142,17 +142,17 @@ main.home{inset:0;box-sizing:border-box;padding:12vh 5vw 5vh;text-align:left;ove
 #pad button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transform:none;box-shadow:inset 0 0 13px #36ffff12;background:#031823cc;border:1px solid #89fbff94;color:#e3ffff;font:bold 12px Arial;letter-spacing:.3px;border-radius:15px;padding:0;width:var(--unit);height:var(--unit)}
 #pad button.pressed,#pad button:active{background:#6dffff;color:#031320;box-shadow:0 0 16px #44ffff8c}
 #pad .padTools{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;gap:5px}
-#pad .padTools button,#pad #shieldTouch{height:42px;width:auto;padding:0 12px;border-radius:10px}
+#pad .padTools button{width:44px;height:44px;border-radius:12px}
+#pad svg{display:block;margin:auto;width:54%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#pad .steer button{height:calc(var(--unit) * 1.16);border-radius:40%}
+#pad [aria-label="Boost"] svg{fill:currentColor}
 .hands{position:absolute;inset:0}
 .hand{position:absolute;bottom:var(--edge);display:grid;grid-template-columns:repeat(2,var(--unit));gap:var(--gap)}
 .steer{left:max(12px,env(safe-area-inset-left))}
 .action{right:max(12px,env(safe-area-inset-right))}
-#pad .steer button:nth-child(n+3){font-size:22px}
 #pad .action button:nth-child(n+3){background-color:#064258c9;border-color:#53faff}
 #pad .action button.pressed{background:#6dffff}
-#pad #shieldTouch{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(var(--edge) + 2 * var(--unit) + 2 * var(--gap));width:calc(2 * var(--unit) + var(--gap))}
 #pad:not(.dual) .hands:nth-child(2),#pad:not(.solo) .single{display:none}
-#pad:not(.solo) .action button:first-child{grid-column:span 2;width:100%;height:42px}
 #pad.dual{--unit:clamp(33px,8vw,60px);--gap:4px}
 .dual .hands:first-child{right:50%}
 .dual .hands:nth-child(2){left:50%}
@@ -167,15 +167,13 @@ body:has(#pad:not([hidden])) #arrow{top:70px;font-size:24px}
 body:has(#pad:not([hidden])) #instruments{bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:5px 12px;font-size:9px}
 body:has(#pad:not([hidden])) #meter{font-size:20px}
 body:has(#pad:not([hidden])) #track{width:75px}
-body:has(#pad:not([hidden])) #abilities{right:50%;transform:translateX(50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 65px);font-size:9px;letter-spacing:0;padding:3px 6px}
+body:has(#pad:not([hidden])) #abilities{display:none}
 @media(max-width:600px){
- #pad{--unit:clamp(45px,14vw,63px);--gap:5px}
- #pad .padTools button{padding:0 8px;font-size:11px}
+ #pad{--unit:clamp(44px,13vw,63px);--gap:5px}
  body:has(#pad:not([hidden])) #score{max-width:36%;font-size:9px}
  body:has(#pad:not([hidden])) #instruments{padding:4px;width:64px}
  body:has(#pad:not([hidden])) #track{width:54px}
- body:has(#pad:not([hidden])) #abilities{max-width:19%;width:19%}
- #pad.dual .hands:first-child{right:0;bottom:26%}
+ #pad.dual .hands:first-child{right:0;bottom:calc(2 * var(--unit) + 16px)}
  #pad.dual .hands:nth-child(2){left:0}
  #pad.dual .hands:first-child button{border-color:#48ffff}
  #pad.dual .hands:nth-child(2) button{border-color:#ffaa55}
