@@ -64,4 +64,4 @@ const server=http.createServer((req,res)=>{
  res.end(fs.readFileSync(path.join(__dirname,file)))
 })
 module.exports=server
-if(require.main===module)server.listen(Number(process.env.PORT||8080),process.env.HOST||'127.0.0.1',()=>console.log('Neon Rift listening on',server.address()))
+if(require.main===module)server.listen(Number(process.env.PORT||8080),process.env.HOST||'127.0.0.1',()=>console.log('Tron 333 listening on',server.address()))

@@ -1,4 +1,4 @@
-# Neon Rift multiplayer
+# Tron 333 multiplayer
 
 Open index.html and select an arena, then Multiplayer. Choose rider names and colors and select Split screen. The last rider moving wins. Each win adds a point. Enter starts a rematch and M leaves the match.
 

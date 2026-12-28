@@ -557,7 +557,7 @@ onkeydown=e=>{
   state='ready';keys={};menu.className='home';menu.hidden=true;landing=true;$('#landing').hidden=false
   $('#options').hidden=false
   $('#replay').hidden=$('#progress').hidden=$('#cockpit').hidden=$('#instruments').hidden=true
-  $('h1').innerHTML='NEON <em>RIFT</em>';$('#ride').textContent='RIDE ↵'
+  $('h1').innerHTML='TRON <em>333</em>';$('#ride').textContent='RIDE ↵'
   r=new Ride();match=new Match(r,0,0);frame.visible=true
   if(typeof restoreBike==='function')restoreBike(false)
   bursts.forEach(b=>b.t=2);preview()

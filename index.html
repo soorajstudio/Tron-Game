@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neon Rift • Survival</title>
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tron 333 • Survival</title>
 <style>
 body{margin:0;background:#08061c;color:white;font: bold 15px monospace;letter-spacing:2px;overflow:hidden}
 canvas{position:absolute;inset:0;z-index:-1}
@@ -17,12 +17,12 @@ main{top:11%;background:linear-gradient(transparent,#090720cc 45%,#09072099 85%,
 #options[hidden]{display:none}
 @media(max-height:640px){main{top:6%}h1{font-size:48px}}
 </style><link rel="stylesheet" href="cockpit.css"><div id="cockpit" hidden></div><div id="instruments" hidden><span id="meter"></span> KM/H<div id="track"><div id="charge"></div></div>BOOST</div>
-<div id="effects" hidden></div><div id="abilities" hidden></div><div id="start" hidden></div><header><b>NEON <em>RIFT</em></b><span id="score"></span>
+<div id="effects" hidden></div><div id="abilities" hidden></div><div id="start" hidden></div><header><b>TRON <em>333</em></b><span id="score"></span>
 <button id="help" aria-label="Keyboard controls" aria-haspopup="dialog" aria-controls="controls" title="Keyboard controls"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22 M2 12H22 M2 19H22" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></header>
 <div id="deck" style="position:absolute;top:6%;width:100%;text-align:center;color:#74ffff"></div><div id="arrow">▲</div>
-<div hidden id="replay"></div><div hidden id="progress"></div><section id="landing" aria-label="Neon Rift home">
-<svg id="wordmark" viewBox="-12 -12 781 113" role="img" aria-label="Neon Rift">
-<defs><path id="letters" d="M0 88V0H20L67 58V0H85V88H65L18 30V88Z M182 0H101V88H182V71H120V52H174V36H120V17H182Z M242 0A44 44 0 1 0 242 88A44 44 0 1 0 242 0 M242 18A26 26 0 1 1 242 70A26 26 0 1 1 242 18 M302 88V0H322L369 58V0H387V88H367L320 30V88Z M439 88V0H493Q526 0 526 28Q526 50 501 55L530 88H506L463 39H493Q507 39 507 28Q507 17 493 17H458V88Z M546 0H565V88H546Z M584 88V0H660V17H603V37H651V54H603V88Z M674 0H757V17H725V88H706V17H674Z"/></defs>
+<div hidden id="replay"></div><div hidden id="progress"></div><section id="landing" aria-label="Tron 333 home">
+<svg id="wordmark" viewBox="-12 -12 767 113" role="img" aria-label="Tron 333">
+<defs><path id="letters" d="M0 0H86V18H53V88H33V18H0Z M101 88V0H155Q188 0 188 28Q188 50 163 55L192 88H168L125 39H155Q169 39 169 28Q169 17 155 17H120V88Z M251 0A44 44 0 1 0 251 88A44 44 0 1 0 251 0 M251 18A26 26 0 1 1 251 70A26 26 0 1 1 251 18 M311 88V0H331L378 58V0H396V88H376L329 30V88Z M449 0h65l17 16v19l-10 9 10 9v19l-17 16h-65V71h57l6-6v-7l-6-6h-40V36h40l6-6v-7l-6-6h-57Z M555 0h65l17 16v19l-10 9 10 9v19l-17 16h-65V71h57l6-6v-7l-6-6h-40V36h40l6-6v-7l-6-6h-57Z M661 0h65l17 16v19l-10 9 10 9v19l-17 16h-65V71h57l6-6v-7l-6-6h-40V36h40l6-6v-7l-6-6h-57Z"/></defs>
 <use href="#letters" stroke="#00cfff" stroke-width="7" fill="#00293b" fill-rule="evenodd" opacity=".5"/>
 <use href="#letters" stroke="#b4fcff" stroke-width="2.6" fill="#041b27" fill-rule="evenodd"/>
 </svg>
@@ -34,7 +34,7 @@ main{top:11%;background:linear-gradient(transparent,#090720cc 45%,#09072099 85%,
 <button id="preferences">Settings &amp; records</button>
 <button id="full">Fullscreen</button>
 </nav></section>
-<main class="home" hidden><button id="homeBack">← Home</button><small>02 &nbsp; / &nbsp; SURVIVAL</small><h1>NEON <em>RIFT</em></h1><p>Survive 60 seconds. Dodge rivals and jump over trails.<br>+10 per second · +100 per gold ring</p>
+<main class="home" hidden><button id="homeBack">← Home</button><small>02 &nbsp; / &nbsp; SURVIVAL</small><h1>TRON <em>333</em></h1><p>Survive 60 seconds. Dodge rivals and jump over trails.<br>+10 per second · +100 per gold ring</p>
 <div id="options"><label>MODE<select id="mode"><option>Survival</option><option selected>Last Rider Standing</option><option>Team Battle</option><option>Time Trial</option><option>Free Ride</option><option>Survival Waves</option></select></label><label>CHALLENGE<select id="level"><option>Solo practice</option><option>Easy · 1 rival</option><option selected>Normal · 2 rivals</option><option>Hard · 4 rivals</option></select></label>
 <label>ARENA<select id="arena"><option>Skyline</option><option>Split Circuit</option><option>Twin Bridges</option></select></label></div><button id="ride">RIDE &nbsp; ↵</button><button id="multi">MULTIPLAYER</button><div id="extras"><button id="customize">Bike garage</button><button id="settings">Settings &amp; records</button></div></main>
 <div hidden id="toast" role="status"></div>
