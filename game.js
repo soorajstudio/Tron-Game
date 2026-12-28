@@ -76,7 +76,17 @@ const floor=new T.Mesh(new T.PlaneGeometry(160,160),new T.ShaderMaterial({
   float tile=mod(dot(floor(world/8.),vec2(1.)),2.);
   vec3 color=vec3(.001,.004,.008)*(1.+tile*.42)+line*vec3(.013,.064,.092);
   color+=lane*dash*vec3(.38,.084,.025);
-  if(strength>0.)color+=texture2D(image,uv).rgb*strength;
+  float grain=fract(52.982*fract(dot(floor(world*vec2(39.,112.)),vec2(.06711,.00584))));
+  float roughness=.002+.004*smoothstep(0.,24.,distance(cameraPosition.xz,world));
+  vec2 offset=vec2(.12,1.)*roughness*(grain-.5);
+  if(strength>0.){
+   vec3 gloss=texture2D(image,uv+offset).rgb*.56;
+   gloss+=texture2D(image,uv+offset*2.4).rgb*.22+texture2D(image,uv-offset*2.4).rgb*.22;
+   color+=gloss*strength*(.49+grain*.36)*(.45+.55*smoothstep(.04,.38,max(gloss.r,max(gloss.g,gloss.b))));
+  }
+  float check=mod(floor(world.x*2.)+floor(world.y*2.),2.);
+  if(abs(world.y+6.)<.5&&abs(world.x)<16.)color=mix(color,vec3(check*.57),.68);
+  color+=vec3(.12,.27,.42)*smoothstep(.96,1.,line)*step(.88,fract((world.x+world.y)/6.));
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
  }`
@@ -121,31 +131,43 @@ function batchScenery(group){
 /* Shared grandstand geometry. Local +Z faces the track on each side. */
 const stadiumTime={value:0}
 function spectators(){
- // Each fan uses one mesh. The last vertex component controls arm motion.
- const points=[],faces=[],weights=[],light=[]
- function panel(vertices,brightness){
-  const start=weights.length
-  for(const [x,y,w=0] of vertices){
-   points.push(x,y,0);weights.push(w);light.push(brightness)
-  }
-  for(let i=2;i<vertices.length;i++)faces.push(start,start+i-1,start+i)
+ // Tapered elliptical rings form a shared 3D body. Arm weights run
+ // from the fixed shoulder to the moving wrist and light stick.
+ const points=[],faces=[],weights=[],parts=[]
+ function shape(rings,part,n=5){
+  let start=parts.length
+  rings.forEach(([x,y,z,w,d,motion=0],row)=>{
+   for(let i=0;i<n;i++){
+    const a=i*Math.PI*2/n
+    points.push(x+w*Math.cos(a),y,z+d*Math.sin(a))
+    weights.push(motion);parts.push(part)
+    if(row){
+     const k=start+i,l=start+(i+1)%n
+     faces.push(k-n,k,l,l,l-n,k-n)
+    }
+   }
+   start+=n
+  })
  }
- panel([[-.24,0],[.24,0],[.32,.72],[.16,.87],[-.16,.87],[-.32,.72]],.11)
- panel([[-.14,.86],[.14,.86],[.17,1.1],[.1,1.19],[-.1,1.19],[-.17,1.1]],.035)
- panel([[-.15,1],[.15,1],[.15,1.045],[-.15,1.045]],.48)
+ shape([[0,.55,0,.17,.12],[0,1.12,0,.255,.15],[0,1.24,0,.105,.09]],0,7)
+ shape([[0,1.21,.04,.08,.09],[0,1.39,.04,.135,.14],[0,1.49,.03,.112,.11]],1,7)
+ shape([[0,1.39,0,.142,.155],[0,1.51,0,.125,.135],[0,1.57,0,.01,.01]],2,7)
  for(const s of [-1,1]){
-  panel([[s*.2,.63],[s*.31,.65],[s*.49,1.33,1],[s*.39,1.34,1]],.16)
-  panel([[s*.37,1.24,.86],[s*.49,1.24,.86],[s*.51,1.38,1],[s*.4,1.38,1]],1)
+  shape([[s*.14,0,.03,.072,.08],[s*.115,.36,.065,.087,.082],[s*.1,.68,0,.113,.113]],2,4)
+  shape([[s*.19,1.06,0,.079,.085],[s*.36,1.34,.115,.066,.067,s*.45],[s*.39,1.63,.21,.045,.046,s]],0)
+  shape([[s*.39,1.58,.21,.054,.055,s],[s*.39,1.7,.21,.055,.052,s]],1,4)
+  shape([[s*.39,1.67,.21,.03,.03,s],[s*.41,2.05,.24,.026,.026,s*1.24]],3,4)
  }
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
  geo.setAttribute('wave',new T.Float32BufferAttribute(weights,1))
- geo.setAttribute('lightLevel',new T.Float32BufferAttribute(light,1))
+ geo.setAttribute('part',new T.Float32BufferAttribute(parts,1))
  geo.setIndex(faces)
+ geo.computeVertexNormals()
  const material=new T.ShaderMaterial({
   side:T.DoubleSide,uniforms:{clock:stadiumTime},
   vertexShader:`uniform float clock;
-  attribute float wave,lightLevel;
+  attribute float wave,part;
   varying vec3 tint;
   void main(){
    vec3 p=position;
@@ -153,11 +175,24 @@ function spectators(){
    float phase=origin.x*9.74+origin.z*3.13;
    float cheer=sin(clock*3.6+phase);
    float pulse=smoothstep(.38,1.,sin(clock*2.-origin.x*.22));
-   p.y+=.07*cheer+.14*pulse+wave*(.25*cheer+.32*pulse-.31);
-   p.x+=wave*.13*sin(clock*4.+phase);
+   float seed=fract(phase*.37+sign(wave)*.31);
+   float angle=(1.-pulse)*seed*2.55+.32*sin(clock*4.+phase+sign(wave));
+   float reach=abs(wave)*.59;
+   p.y+=.055*cheer+.14*pulse+reach*(cos(angle)-1.);
+   p.z+=reach*sin(angle);
+   p.x+=abs(wave)*.115*sin(clock*3.+phase)+.055*p.y*cheer;
    vec4 eye=modelViewMatrix*instanceMatrix*vec4(p,1.);
-   float fade=exp(-.008*length(eye.xyz));
-   tint=mix(vec3(.004,.016,.03),instanceColor*lightLevel*(.72+.28*cheer+.55*pulse),fade);
+   float fade=exp(-.009*length(eye.xyz));
+   float key=max(0.,dot(normal,normalize(vec3(-.45,.8,.35))));
+   vec3 fabric=mix(vec3(.015,.026,.047),instanceColor*.32,fract(phase*.71));
+   vec3 skin=mix(vec3(.13,.05,.033),vec3(.86,.49,.31),fract(phase*.83));
+   vec3 color=part<.5?fabric:part<1.5?skin:vec3(.012,.017,.032);
+   color=color*(.19+key)+vec3(.13,.29,.49)*pow(key,4.);
+   if(part>2.5){
+    if(seed>.31){gl_Position=vec4(2.,2.,2.,1.);return;}
+    color=instanceColor*(1.6+cheer*.6+pulse);
+   }
+   tint=mix(vec3(.004,.011,.023),color,fade);
    gl_Position=projectionMatrix*eye;
   }`,
   fragmentShader:`varying vec3 tint;
@@ -167,20 +202,60 @@ function spectators(){
   }`
  })
  const matrices=[],colors=[]
- const palette=[0x67eeff,0x349afa,0x82efff,0xff8645,0xe3faff,0xbb79ff,0x24acff]
- for(let row=0;row<10;row++){
-  for(let col=0;col<144;col++){
-   if(col%18<2||Math.random()<.07)continue
-   const height=.85+Math.random()*.36
-   const matrix=new T.Matrix4().makeScale(.86,height,1)
-   matrix.setPosition((col-72)*1.08+Math.random()*.18,2.5+row*.91,-83-row*1.25)
+ const palette=[0x43dfff,0xff327b,0x86bdff,0xff8734,0xe3faff,0xbd79ff,0x24acff]
+ for(let row=0;row<12;row++){
+  const tier=row%2,step=Math.floor(row/2)
+  for(let slot=0;slot<192;slot++){
+   const col=(slot*73)%192
+   if(col%24<3||Math.random()<.05)continue
+   const matrix=new T.Matrix4().makeRotationY(Math.random()*.7-.35)
+   matrix.scale(new T.Vector3(.82+Math.random()*.23,.91+Math.random()*.2,1))
+   matrix.setPosition((col-97)*.81+Math.random()*.11,2.6+tier*5.6+step*.73,-83-tier*8-step*1.17)
    matrices.push(matrix)
-   colors.push(new T.Color(palette[Math.floor(Math.random()*palette.length)]).multiplyScalar(.25+Math.random()*.85))
+   colors.push(new T.Color(palette[Math.floor(Math.random()*palette.length)]))
   }
  }
  const crowd=new T.InstancedMesh(geo,material,matrices.length)
- matrices.forEach((m,i)=>{crowd.setMatrixAt(i,m);crowd.setColorAt(i,colors[i])})
+ // Interleave rows so reducing instance count keeps both tiers populated.
+ matrices.forEach((m,i)=>{
+  const slot=(i%12)*Math.floor(matrices.length/12)+Math.floor(i/12)
+  const index=i<matrices.length-matrices.length%12?slot:i
+  crowd.setMatrixAt(index,m);crowd.setColorAt(index,colors[i])
+ })
+ crowd.name='audience'
  return crowd
+}
+function stadiumScreen(){
+ const canvas=document.createElement('canvas')
+ canvas.width=1024;canvas.height=224
+ const pen=canvas.getContext('2d')
+ if(!pen.beginPath)return null
+ pen.fillStyle='#020618';pen.fillRect(0,0,1024,224)
+ pen.lineWidth=6;pen.lineJoin='round'
+ function trace(color,...pts){
+  pen.strokeStyle=pen.shadowColor=color;pen.shadowBlur=14
+  pen.beginPath()
+  for(let i=0;i<pts.length;i+=2)pen.lineTo(pts[i],pts[i+1])
+  pen.stroke()
+ }
+ for(const s of [-1,1]){
+  pen.save();pen.translate(512,0);pen.scale(s,1)
+  trace('#ff247f',40,12,504,12,437,206,90,206)
+  for(let i=0;i<4;i++)trace('#2565ae',313+i*32,78,291+i*32,110,313+i*32,142)
+  pen.restore()
+ }
+ for(const x of [388,635]){
+  pen.strokeStyle=pen.shadowColor='#59f4ff'
+  pen.beginPath();pen.arc(x,145,49,0,Math.PI*2);pen.stroke()
+ }
+ trace('#4edcff',320,136,361,88,416,83,486,124,549,87,622,77,687,114)
+ trace('#ecfcff',388,145,473,143,511,179,561,172,599,105,641,145)
+ trace('#ff48b6',458,102,477,68,529,34,562,38,581,63,564,80,543,68,544,48)
+ trace('#91eaff',527,56,498,92,533,108,506,143,467,143)
+ pen.shadowBlur=0;pen.fillStyle='#01081766'
+ for(let y=0;y<224;y+=5)pen.fillRect(0,y,1024,1)
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
+ return new T.MeshBasicMaterial({map,fog:false})
 }
 function grandstand(){
  const side=new T.Group()
@@ -197,22 +272,101 @@ function grandstand(){
  for(let y=5;y<=20;y+=5){
   box(side,0x198bb4,87,y,-87,12.1,.13,12.1)
  }
- for(let row=0;row<10;row++){
-  box(side,0x071324,0,1.95+row*.91,-83-row*1.25,160,1,1.27)
-  for(let j=-4;j<4;j++)box(side,0x499ac4,j*19.44+1.4,2.46+row*.91,-82.43-row*1.25,1.5,.085,.14)
+ for(let tier=0;tier<2;tier++){
+  const y=2.6+tier*5.6,z=-83-tier*8
+  for(let row=0;row<6;row++){
+   box(side,0x050c19,0,y-.42+row*.73,z-row*1.17,160,.84,1.18)
+   for(let j=-4;j<4;j++)for(let k=0;k<2;k++){
+    box(side,0x7adfff,j*19.44,y+row*.73-k*.365,z-row*1.17+.55+k*.58,1.96,.062,.11)
+   }
+  }
+  box(side,0x101d33,0,y-.37,z+.97,160,.75,1.25)
+  box(side,0x397282,0,y+.82,z+1.56,160,.065,.07)
+  for(let x=-80;x<=80;x+=2)box(side,0x344763,x,y+.4,z+1.56,.051,.86,.051)
  }
+ // Animated vapor is drawn on instanced cards outside the rideable area.
+ const jets=new T.InstancedMesh(new T.PlaneGeometry(4.2,5.8),new T.ShaderMaterial({
+  uniforms:{clock:stadiumTime},transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+  vertexShader:`varying vec2 v;varying float phase;
+  void main(){
+   v=uv;phase=instanceMatrix[3].x;
+   gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+  }`,
+  fragmentShader:`varying vec2 v;varying float phase;uniform float clock;
+  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float noise(vec2 p){
+   vec2 f=fract(p),q=floor(p);f=f*f*(3.-2.*f);
+   return mix(mix(hash(q),hash(q+vec2(1,0)),f.x),mix(hash(q+vec2(0,1)),hash(q+1.),f.x),f.y);
+  }
+  void main(){
+   float t=clock*1.6+phase;
+   vec2 p=v*vec2(6.,8.)-vec2(0.,t*2.);
+   float n=noise(p)*.66+noise(p*2.4)*.34;
+   float h=v.y;
+   float x=v.x-.5+h*(n-.5)*.47;
+   float fog=exp(-pow(abs(x)/(.025+.32*h),2.))*(1.-smoothstep(.38,.99,h))*(.16+n);
+   float hot=exp(-abs(x)*52.-h*7.);
+   vec3 rgb=mix(vec3(1.,.085,.17),vec3(.38,.23,.41),smoothstep(.08,.62,h));
+   gl_FragColor=vec4(rgb*fog+hot*vec3(4.,2.2,1.7),.87+.13*sin(t));
+  }`
+ }),8)
+ jets.name='vapor'
+ for(let i=0;i<8;i++){
+  const x=(i-3.5)*19.44+4.75
+  jets.setMatrixAt(i,new T.Matrix4().makeTranslation(x,3.94,-80.24))
+  box(side,0x1c263b,x,.54,-80.49,.84,1.08,.85)
+  box(side,0xff427c,x,.61,-80.04,.11,.82,.04)
+ }
+ side.add(jets)
+ const screen=stadiumScreen()
+ const beams=new T.InstancedMesh(new T.PlaneGeometry(8,16),new T.ShaderMaterial({
+  transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,
+  vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 v;void main(){
+   float d=abs(v.x-.5)/(.52-.465*v.y);
+   float shaft=exp(-4.*d*d)*v.y*v.y;
+   gl_FragColor=vec4(.16,.49,1.,shaft*.54);
+  }`
+ }),8)
+ beams.name='spotlights'
+ side.add(beams)
+ box(side,0x030813,0,16,-98,160,9,1)
+ box(side,0x050d18,0,20.6,-90,160,.4,26)
+ for(let k=0;k<9;k++)box(side,0x1b324a,0,20.26,-78-k*2.7,160,.24,.21)
  for(let j=-4;j<4;j++){
   const x=(j+.5)*19.44
-  box(side,0x10283b,x,14,-96,1.8,9,2)
-  box(side,0x113249,x,16.7,-92,18.9,.8,10)
-  box(side,0x52eaff,x,16.34,-86.95,17,.16,.13)
-  box(side,0x307eab,x,15.8,-91,.48,1,9)
-  for(let k=-3;k<=3;k++)box(side,0xc5faff,x+k*.86,15.32,-86.9,.68,.42,.24)
-  for(const s of [-1,1]){
-   box(side,0xff964e,x+s*8.8,16.87,-86.9,.87,.22,.22)
-   box(side,0x2875a2,x+s*8.4,13.6,-95,.28,4.7,.32)
+  box(side,0x142434,x,14,-97,1.8,12,1)
+  box(side,0x52eaff,x,7.53,-89.35,18,.095,.15)
+  box(side,0x183044,x,19.9,-89,.4,.56,24)
+  for(let n=-4;n<=4;n++){
+   box(side,0x254364,x+n*2,19.7,-89,.13,.2,24)
+   box(side,0x244158,x+n*2,19.47,-78,.13,2.67,.14).rotation.z=n%2?.87:-.87
   }
-  for(let k=-2;k<=2;k++)box(side,0x32d5ff,x+k*1.1,1.14,-81.43,.45,1.37,.1).rotation.z=-.53
+  box(side,0x285376,x,18.66,-78,19.45,.12,.21)
+  for(const k of [-1,1]){
+   box(side,0x37bcff,x+k*8.34,16,-96.42,.14,7,.14)
+   box(side,0xff9536,x+k*6.5,18.7,-96.35,3.2,.12,.1)
+   for(let n=0;n<5;n++)box(side,0xcfffff,x+k*4+n*.38,7.97,-89.31,.27,.24,.14)
+  }
+  const tilt=j%2?.29:-.29
+  beams.setMatrixAt(j+4,new T.Matrix4().makeRotationZ(tilt).setPosition(x+8*Math.sin(tilt),10.65,-77.95))
+  for(let k=-3;k<=3;k++)box(side,0xe0ffff,x+k*.64,18.41,-77.92,.54,.39,.35)
+  for(let k=-2;k<=2;k++)for(const s of [-1,1]){
+   box(side,0x40ecff,x+k*1.06,1.07+s*.27,-81.43,.24,.79,.1).rotation.z=Math.sign(x)*s*-.73
+  }
+  if(j%2===0&&screen){
+   const board=new T.Mesh(new T.PlaneGeometry(19.2,4.2),screen)
+   board.position.set(x+9.72,15.78,-95)
+   side.add(board)
+   for(const s of [-1,1]){
+    const bx=x+9.72+12*s
+    box(side,0x502051,bx,15.76,-94,2.9,6,.12)
+    box(side,0xfa288d,bx,12.77,-93.9,2.9,.08,.09)
+    for(let a=0;a<4;a++)for(let b=0;b<4;b++){
+     if((a+b)%2)box(side,0xbdeaff,bx+(a-1.5)*.695,14+b*.695,-93.9,.69,.69,.06)
+    }
+   }
+  }
  }
  // Distant towers with illuminated crowns and bands of office windows.
  for(let j=0;j<40;j++){
@@ -230,9 +384,11 @@ function grandstand(){
  side.add(spectators())
  return side
 }
+const stadiumSides=[]
 const stands=grandstand()
 for(let i=0;i<4;i++){
  const side=i?stands.clone():stands
+ stadiumSides.push(side)
  side.rotation.y=i*Math.PI/2
  scene.add(side)
 }

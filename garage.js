@@ -54,6 +54,12 @@ function records(){
  awards.forEach(([name,goal],i)=>line((profile.awards[i]?'✓ ':'○ ')+name,goal,profile.awards[i]))
 }
 function quality(split=false){
+ for(const side of stadiumSides){
+  const audience=side.getObjectByName('audience')
+  audience.count=Math.floor(audience.instanceMatrix.count*((profile.quality===0||split) ? .5 : 1))
+  side.getObjectByName('vapor').visible=profile.quality!==0
+  side.getObjectByName('spotlights').visible=profile.quality!==0
+ }
  floor.material.uniforms.strength.value=profile.quality===0?0:.33
  const scale=[.6,.82,1][profile.quality]
  beauty.setSize(Math.max(1,Math.round(innerWidth*scale/(split?2:1))),Math.round(innerHeight*scale))
