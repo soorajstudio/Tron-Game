@@ -145,7 +145,8 @@ main.home{inset:0;box-sizing:border-box;padding:12vh 5vw 5vh;text-align:left;ove
 #pad .padTools button{width:44px;height:44px;border-radius:12px}
 #pad svg{display:block;margin:auto;width:54%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #pad .steer button{height:calc(var(--unit) * 1.16);border-radius:40%}
-#pad [aria-label="Boost"] svg{fill:currentColor}
+#pad [aria-label="Accelerate"] svg{fill:currentColor}
+#pad [aria-label="Boost"] svg{width:62%;stroke-width:1.6;transform:rotate(25deg)}
 .hands{position:absolute;inset:0}
 .hand{position:absolute;bottom:var(--edge);display:grid;grid-template-columns:repeat(2,var(--unit));gap:var(--gap)}
 .steer{left:max(12px,env(safe-area-inset-left))}

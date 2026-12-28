@@ -222,8 +222,8 @@ if(typeof window!=='undefined'){
   Left:'M19 12H5m7-7-7 7 7 7',
   Right:'M5 12h14m-7-7 7 7-7 7',
   Brake:'M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0M12 9v3m0 3h.01',
-  Accelerate:'M5 19l7-7 7 7M5 11l7-7 7 7',
-  Boost:'M14 2 4 14h7l-1 8 10-13h-7Z',
+  Accelerate:'M14 2 4 14h7l-1 8 10-13h-7Z',
+  Boost:'M9.5 2h5M12 2v3M10 5h4v2q3 1 3 4v9q0 2-2 2H9q-2 0-2-2v-9q0-3 3-4ZM10 16l2-2 2 2M10 12l2-2 2 2',
   Jump:'M12 16V3m-7 7 7-7 7 7M4 21h16'
  }
  const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[name]+'"/></svg>'
