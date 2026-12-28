@@ -650,7 +650,7 @@ function renderRide(r,clip,elapsed){
   cam.updateProjectionMatrix()
   cam.position.set(distance*.83,1+distance*.145,-distance*.558)
   cam.lookAt(0,.91,0)
-  if(narrow)cam.rotateX(-.16)
+  if(narrow)cam.rotateX(-.075)
   else {cam.rotateY(-Math.atan(.164*cam.aspect));cam.rotateX(.065)}
  }
  else if(state==='ready'){cam.fov=46;cam.updateProjectionMatrix();cam.position.set(4.35,1.68,-3.48);cam.lookAt(0,1.1,0)

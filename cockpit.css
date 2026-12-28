@@ -230,8 +230,6 @@ body:has(#studio[open]) canvas{background:#010913 url(workshop.png) center/100% 
  #landing{background:linear-gradient(#00111b99,transparent 26%,transparent 39%,#00111bd9 60%,#000812)}
  #titleArt{width:min(74%,56vh);top:4%;left:46%}
  #titleArt span{font-size:min(1.9vw,1.5vh)}
- #landing nav{inset:auto 13% 3%;width:auto;height:49%}
- #landing button{font-size:min(4vw,2.55vh)}
  #landing #titleHelp{top:3%;right:2%}
  body:has(#studio[open]) canvas{background-size:auto 60%;background-position:center top}
  #studio{font-size:min(3.4vw,1.85vh)}
@@ -240,4 +238,18 @@ body:has(#studio[open]) canvas{background:#010913 url(workshop.png) center/100% 
  #spec{top:44%;width:92%;right:4%;padding:.7em 1em}
  #swatches{height:12%;bottom:2%;padding:.5em .2em;gap:1%}
  #studio #swatches button{font-size:.67em;letter-spacing:0}
+}
+#landing nav svg{display:none}
+@media(max-aspect-ratio:112/100), (max-height:500px) and (max-width:1000px){
+ #landing nav{inset:auto 5% max(9%,env(safe-area-inset-bottom));width:min(90%,580px);margin:auto;height:auto;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:clamp(48px,8vh,76px) clamp(62px,10vh,92px);gap:clamp(12px,3vh,28px) 2vw}
+ #landing nav button{grid-column:span 2;font-size:clamp(11px,3.45vw,19px);letter-spacing:.09em;text-indent:0}
+ #landing nav button:nth-child(n+3){grid-column:span 1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 clamp(8px,2.1vw,12px) Arial;letter-spacing:.025em;clip-path:polygon(14% 0,100% 0,100% 82%,86% 100%,0 100%,0 18%)}
+ #landing nav button:nth-child(n+3):before{inset:1.5px}
+ #landing nav svg{display:block;width:clamp(24px,7vw,36px);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 4px #00eaff)}
+}
+@media(min-aspect-ratio:113/100) and (max-height:500px) and (max-width:1000px){
+ #landing nav{inset:30% 2% 10% auto;width:41%;gap:12px 5px;align-content:center}
+ #landing nav button{font-size:1.58vw}
+ #landing nav button:nth-child(n+3){font-size:clamp(7px,1vw,10px);letter-spacing:0}
+ #landing nav svg{width:24px}
 }
