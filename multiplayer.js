@@ -4,9 +4,11 @@ const accents=[trail.material]
 frame.traverse(m=>{if(m.material?.color.getHex()===cyan)accents.push(m.material)})
 accents.push(glow.material)
 function playerInfo(n){
- return {name:$('#name'+n).value.trim()||'Rider '+n,color:$('#color'+n).value}
+ return {character:n===1?bike.userData.characterIndex:$('#rivalCharacter').selectedIndex,name:$('#name'+n).value.trim()||'Rider '+n,color:$('#color'+n).value}
 }
 function begin(players,arena,index=0){
+ selectCharacter(bike,players[0].character)
+ selectCharacter(rivals[0].model,players[1].character)
  seat=index;roster=players;pending=0;held={};paused=false
  if(!duel)duel=new Duel(arena)
  else duel.reset()

@@ -453,20 +453,10 @@ scene.environment=env
 scene.add(new T.HemisphereLight(0xc9f8ff,0x273656,.84))
 const rimLight=new T.DirectionalLight(0xafdfff,1.8)
 rimLight.position.set(-4,7,3);scene.add(rimLight)
-const shell=new T.SphereGeometry(1,28,18)
 const graphite=0x07101a,steel=0x193244
 function alloy(parent,geometry,color,x=0,y=0,z=0,rough=.23){
  const m=new T.Mesh(geometry,new T.MeshStandardMaterial({color,metalness:.79,roughness:rough}))
  m.position.set(x,y,z);parent.add(m);return m
-}
-function armor(parent,color,x,y,z,w,h,d){
- const part=alloy(parent,shell,color,x,y,z)
- part.scale.set(w,h,d);return part
-}
-function pipe(parent,points,width,color=cyan){
- const curve=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)))
- const geo=new T.TubeGeometry(curve,16,width,8,false)
- return color===cyan?mesh(parent,geo,color,0,0,0):alloy(parent,geo,color)
 }
 // Blender export, one shared indexed mesh per finish.
 function decodeCycle(encoded,Type){
@@ -486,31 +476,32 @@ for(const [finish,[positions,indices]] of Object.entries(cycleData)){
 }
 const rider=new T.Group()
 rider.name='pilot';rider.position.set(0,1.03,.35);frame.add(rider)
-armor(rider,graphite,0,.08,0,.256,.18,.29)
-armor(rider,graphite,0,.32,-.34,.276,.223,.547).rotation.x=.61
-armor(rider,steel,0,.47,-.52,.312,.19,.32).rotation.x=.55
-pipe(rider,[[0,.24,.09],[0,.48,-.18],[0,.65,-.45],[0,.655,-.58]],.015)
 const head=new T.Group()
 head.name='helmet';head.position.set(0,.763,-.79);rider.add(head)
-armor(head,graphite,0,0,0,.215,.232,.26)
-armor(head,0x031c2c,0,-.024,-.082,.213,.141,.219)
-pipe(head,[[-.204,.045,0],[-.178,.036,-.17],[0,.018,-.303],[.178,.036,-.17],[.204,.045,0]],.012)
-mesh(head,new T.TorusGeometry(.087,.012,8,32),cyan,0,-.008,.242)
-for(const side of [-1,1]){
- const line=(p,pts,w,col)=>pipe(p,pts.map(([x,y,z])=>[side*x,y,z]),w,col)
- const legStart=frame.children.length
- line(frame,[[.19,1.12,.39],[.33,.94,.13],[.388,.84,-.14]],.142,graphite)
- armor(frame,steel,side*.39,.8,-.123,.13,.14,.155)
- line(frame,[[.397,.785,-.15],[.409,.67,.19],[.375,.62,.53]],.101,graphite)
- armor(frame,graphite,side*.384,.555,.52,.107,.104,.192)
- line(frame,[[.31,1.15,.4],[.443,1,.115],[.503,.869,-.104]],.012)
- for(const leg of frame.children.slice(legStart))leg.name="leg"
- armor(rider,steel,side*.293,.49,-.552,.145,.155,.17)
- line(rider,[[.315,.5,-.554],[.404,.34,-.43],[.449,.14,-.426]],.092,graphite)
- line(rider,[[.449,.14,-.426],[.438,.157,-.67],[.375,.217,-.93]],.086,steel)
- line(rider,[[.415,.55,-.55],[.495,.31,-.422],[.539,.15,-.437],[.517,.176,-.7],[.45,.21,-.92]],.012)
- armor(rider,graphite,side*.385,.214,-.987,.093,.087,.123)
- line(rider,[[.205,.184,.109],[.27,.409,-.21],[.283,.58,-.405]],.011)
+const legs=new T.Group()
+legs.name='leg';frame.add(legs)
+const riderJoints={pilot:rider,helmet:head,leg:legs}
+riderData.forEach((model,index)=>{
+ const colors={plate:[0x28405b,0xe0e6eb,0xba4920][index],suit:0x121b2a,visor:0x041429}
+ for(const [key,[positions,indices]] of Object.entries(model)){
+  const [joint,finish]=key.split(':')
+  const geo=new T.BufferGeometry()
+  const coords=Float32Array.from(decodeCycle(positions,Int16Array),v=>v/10000)
+  geo.setAttribute('position',new T.BufferAttribute(coords,3))
+  geo.setIndex(new T.BufferAttribute(decodeCycle(indices,Uint16Array),1))
+  geo.computeVertexNormals()
+  const parent=riderJoints[joint]
+  const part=finish==='neon'?mesh(parent,geo,cyan,0,0,0):alloy(parent,geo,colors[finish],0,0,0,finish==='visor' ? .1 : .32)
+  part.userData.character=index
+  part.visible=index===0
+ }
+})
+function selectCharacter(model,index){
+ const choice=Number.isInteger(index)&&riderData[index]?index:0
+ model.userData.characterIndex=choice
+ model.traverse(part=>{
+  if(part.userData.character!==undefined)part.visible=part.userData.character===choice
+ })
 }
 box(frame,graphite,0,1.235,-.65,.875,.058,.062)
 function pose(model,b){

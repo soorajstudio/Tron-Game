@@ -133,6 +133,8 @@ frame.traverse(part=>{
  }
 })
 function finish(config){
+ selectCharacter(bike,config.character)
+ selectCharacter(displayBike,config.character)
  for(const mat of panels)mat.color.setHex([steel,0x91acba,0x101620,0x984527][config.paint])
  for(const mat of accents)mat.color.set(config.neon)
  trail.material.color.set(config.beam)
@@ -144,10 +146,11 @@ function restoreBike(team=false){
  $('#color1').value=config.neon
 }
 function draftBike(){
- return {name:$('#alias').value.trim()||'Rider',paint:$('#paint').selectedIndex,neon:$('#neon').value,beam:$('#beam').value}
+ return {character:$('#character').selectedIndex,name:$('#alias').value.trim()||'Rider',paint:$('#paint').selectedIndex,neon:$('#neon').value,beam:$('#beam').value}
 }
 function inspectSlot(){
  const config=profile.bikes[$('#slot').selectedIndex]
+ $('#character').selectedIndex=config.character??0
  $('#alias').value=config.name
  $('#paint').selectedIndex=config.paint
  $('#neon').value=config.neon
@@ -163,7 +166,7 @@ $('#customize').onclick=()=>{
  studio.showModal()
 }
 $('#slot').onchange=inspectSlot
-for(const id of ['paint','neon','beam'])$('#'+id).oninput=()=>{finish(draftBike());highlightPreset()}
+for(const id of ['paint','neon','beam','character'])$('#'+id).oninput=()=>{finish(draftBike());highlightPreset()}
 $('#applyBike').onclick=()=>{
  profile.active=$('#slot').selectedIndex
  profile.bikes[profile.active]=draftBike()
@@ -172,11 +175,10 @@ $('#applyBike').onclick=()=>{
 }
 $('#cancelBike').onclick=()=>studio.close()
 studio.onclose=()=>{restoreBike();menu.hidden=landing;$('#landing').hidden=!landing}
-restoreBike()
-
 const showroom=new T.Scene()
 showroom.environment=scene.environment
 const displayBike=bike.clone()
+restoreBike()
 displayBike.getObjectByName('shield').visible=false
 showroom.add(displayBike,rimLight.clone(),new T.HemisphereLight(0xdeffff,0x317091,2))
 const displayCam=new T.PerspectiveCamera(29,1,.1,50)

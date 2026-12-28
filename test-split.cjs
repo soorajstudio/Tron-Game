@@ -11,7 +11,7 @@ THREE.WebGLRenderer=class{
  setRenderTarget(){} setSize(){} clear(){} setViewport(){} setScissor(){} setScissorTest(){}
  render(scene,camera){if(camera.isOrthographicCamera)views++}
 }
-const scripts=['ride.js','match.js','duel.js','cycle.js','game.js','multiplayer.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')
+const scripts=['ride.js','match.js','duel.js','riders.js','cycle.js','game.js','multiplayer.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')
 eval(scripts+`
 const eventsByName={}
 const releaseTouches=makeTouchPad({addEventListener:(name,fn)=>eventsByName[name]=fn})
@@ -33,7 +33,9 @@ for(let arena=0;arena<3;arena++){
  $('#name1').value='Test';$('#name2').value='Guest'
  $('#color1').value='#44ffff';$('#color2').value='#ff7733'
  $('#multi').onclick()
+ $('#rivalCharacter').selectedIndex=2
  $('#local').onclick()
+ assert.equal(rivals[0].model.userData.characterIndex,2)
  assert.equal(state,'versus')
  duel.tick=0
  pressTouch(1,'KeyA');pressTouch(2,'ArrowRight')
