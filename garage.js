@@ -212,7 +212,7 @@ function drawStudio(){
  renderer.render(showroom,displayCam)
 }
 const palette=[['Flux','#44ffff'],['Ember','#ff862b'],['Ion','#bb65ff'],['Pulse','#ff3048'],['Viper','#67ff46'],['Frost','#e0f4ff']]
-const tabs=['bikes','riders','custom','skins']
+const tabs=['bikes','riders']
 function switchTab(tab){
  for(const id of tabs)$('#'+id).hidden=id!==tab
  for(const b of document.querySelectorAll('#bayTabs button'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab))

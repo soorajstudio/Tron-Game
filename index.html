@@ -53,23 +53,24 @@ main{top:11%;background:linear-gradient(transparent,#090720cc 45%,#09072099 85%,
 <dialog id="studio" aria-labelledby="studioTitle">
 <div class="bayTitle"><button id="cancelBike" aria-label="Back without saving">‹</button><h2 id="studioTitle">Bike garage</h2></div>
 <button id="baySettings" aria-label="Garage settings">⚙</button>
-<nav id="bayTabs" aria-label="Garage sections"><button data-tab="bikes">Bikes</button><button data-tab="riders">Riders</button><button data-tab="custom">Customize</button><button data-tab="skins">Skins</button></nav>
+<nav id="bayTabs" aria-label="Garage sections"><button data-tab="bikes">Bikes</button><button data-tab="riders">Riders</button></nav>
 <div id="turntable" aria-label="Drag to rotate the bike"></div>
 <div id="spec"><h3 id="bikeName">Flux</h3>
 <section id="bikes">
+<label>Body finish<select id="paint"><option>Midnight</option><option>Silver</option><option>Carbon</option><option>Copper</option></select></label>
+<label>Bike lights<input type="color" id="neon"></label>
+<label>Laser trail<input type="color" id="beam"></label>
+<details><summary>Performance</summary>
 <div>Speed <meter max="160" value="104"></meter>104 km/h</div>
 <div>Steering <meter max="3.4" value="2.1"></meter>2.1 rad/s</div>
 <div>Drift <meter max="3.4" value="3.4"></meter>3.4 rad/s</div>
 <div>Boost <meter max="160" value="151"></meter>151 km/h</div>
 <div>Energy <meter max="100" value="100"></meter>100</div>
-</section>
+</details></section>
 <section id="riders">
 <label>Profile<select id="slot"><option>01</option><option>02</option><option>03</option></select></label>
 <label>Character<select id="character"><option>Apex</option><option>Nova</option><option>Titan</option><option>Lyra</option></select></label>
 <label>Nickname<input id="alias" maxlength="14" autocomplete="off"></label>
-</section><section id="skins"><label>Body finish<select id="paint"><option>Midnight</option><option>Silver</option><option>Carbon</option><option>Copper</option></select></label>
-</section><section id="custom"><label>Bike lights<input type="color" id="neon"></label>
-<label>Laser trail<input type="color" id="beam"></label>
 </section><label>View angle<input type="range" min="-180" max="180" value="109" id="orbit"></label>
 <button id="applyBike">Save profile</button></div>
 <div id="swatches" aria-label="Bike models"></div>

@@ -207,12 +207,13 @@ body:has(#studio[open]) canvas{background:#010913 url(workshop.png) center/100% 
 #studio h2,#studio h3{margin:0;font-size:1.55em;text-shadow:0 0 .4em #12ccff}
 #studio #cancelBike,#studio #baySettings{font-size:1.75em;width:1.8em;height:1.35em;line-height:1}
 #baySettings{right:2%;top:2%}
-#bayTabs{left:2%;width:16%;top:19%;height:43%;display:grid;grid-template-rows:repeat(4,1fr);gap:.45em;padding:.6em}
+#bayTabs{left:2%;width:16%;top:29%;height:21%;display:grid;grid-template-rows:repeat(2,1fr);gap:.45em;padding:.6em}
 #turntable{position:absolute;left:20%;top:15%;width:50%;height:59%;touch-action:none;cursor:grab}
 #turntable:active{cursor:grabbing}
-#spec{right:2%;top:14%;width:25%;box-sizing:border-box;padding:1em}
+#spec{right:2%;top:14%;max-height:63%;overflow-y:auto;scrollbar-color:#39ddf9 #041420;width:25%;box-sizing:border-box;padding:1em}
 #spec h3{padding-bottom:.4em;border-bottom:1px solid #30cfff55}
 #bikes div,#spec label{display:grid;align-items:center;grid-template-columns:30% 1fr 32%;gap:3%;margin:.8em 0;font-size:.81em;letter-spacing:0}
+#bikes summary{cursor:pointer;color:#98f9ff;font-size:.85em;padding:.35em 0}
 #bikes meter{width:100%;height:1.3em}
 #bikes meter::-webkit-meter-bar{background:#0e2838;border:1px solid #245269}
 #bikes meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#009ccc,#30ffff)}
@@ -232,9 +233,9 @@ body:has(#studio[open]) canvas{background:#010913 url(workshop.png) center/100% 
  #landing #titleHelp{top:3%;right:2%}
  body:has(#studio[open]) canvas{background-size:auto 60%;background-position:center top}
  #studio{font-size:min(3.4vw,1.85vh)}
- #bayTabs{top:7%;left:2%;width:96%;height:6%;grid-template:1fr/repeat(4,1fr);padding:0;gap:0;font-size:.84em}
+ #bayTabs{top:7%;left:2%;width:96%;height:6%;grid-template:1fr/repeat(2,1fr);padding:0;gap:0;font-size:.84em}
  #turntable{inset:13% 0 auto;width:100%;height:30%}
- #spec{top:44%;width:92%;right:4%;padding:.7em 1em}
+ #spec{top:44%;max-height:41%;width:92%;right:4%;padding:.7em 1em}
  #swatches{height:12%;bottom:2%;padding:.5em .2em;gap:1%}
  #studio #swatches button{font-size:.67em;letter-spacing:0}
 }
