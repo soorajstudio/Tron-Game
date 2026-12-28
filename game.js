@@ -464,15 +464,26 @@ function decodeCycle(encoded,Type){
  return new Type(bytes.buffer)
 }
 const finishes={paint:steel,rubber:0x080d14,ceramic:0x101925,titanium:0x637d8f}
-for(const [finish,[positions,indices]] of Object.entries(cycleData)){
+function selectCycle(model,type){
+ const selected=type===1?1:0
+ model.userData.chassis=selected
+ model.traverse(part=>{
+  if(part.userData.chassisId!==undefined)part.visible=part.userData.chassisId===selected
+ })
+}
+for(const [index,data] of [cycleData,emberData].entries()){
+ for(const [finish,[positions,indices]] of Object.entries(data)){
  const geo=new T.BufferGeometry()
  const coords=Float32Array.from(decodeCycle(positions,Int16Array),v=>v/10000)
  geo.setAttribute('position',new T.BufferAttribute(coords,3))
  geo.setIndex(new T.BufferAttribute(decodeCycle(indices,Uint16Array),1))
  geo.computeVertexNormals()
  const part=finish in finishes?alloy(frame,geo,finishes[finish]):mesh(frame,geo,{neon:cyan,lamp:0xffffff,tail:0xff2759}[finish],0,0,0)
+ part.userData.chassisId=index
+ part.visible=index===0
  part.name='cycle-'+finish
  if(finish==='rubber')Object.assign(part.material,{roughness:.44,metalness:.15})
+}
 }
 const rider=new T.Group()
 rider.name='pilot';rider.position.set(0,1.03,.35);frame.add(rider)
@@ -480,9 +491,10 @@ const head=new T.Group()
 head.name='helmet';head.position.set(0,.763,-.79);rider.add(head)
 const legs=new T.Group()
 legs.name='leg';frame.add(legs)
-const riderJoints={pilot:rider,helmet:head,leg:legs}
+const standing=new T.Group()
+const riderJoints={pilot:rider,helmet:head,leg:legs,stand:standing}
 riderData.forEach((model,index)=>{
- const colors={plate:[0x28405b,0xe0e6eb,0xba4920][index],suit:0x121b2a,visor:0x041429}
+ const colors={plate:[0x28405b,0xe0e6eb,0xba4920,0x8c49ce][index],suit:0x121b2a,visor:0x041429}
  for(const [key,[positions,indices]] of Object.entries(model)){
   const [joint,finish]=key.split(':')
   const geo=new T.BufferGeometry()

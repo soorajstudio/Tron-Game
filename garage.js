@@ -124,6 +124,10 @@ profile.bikes??=[
  {name:'Ember',paint:3,neon:'#ff963e',beam:'#ff6347'},
  {name:'Ion',paint:1,neon:'#be86ff',beam:'#965aff'}
 ]
+profile.bikes.forEach((config,i)=>{
+ config.chassis=(config.chassis??Number(i===1))===1?1:0
+ config.character??=i%4
+})
 // The rivals were cloned from the bike. Isolate body materials for the preview.
 const panels=[]
 frame.traverse(part=>{
@@ -132,7 +136,13 @@ frame.traverse(part=>{
   panels.push(part.material)
  }
 })
+let chassis=0
+const castNames=['Apex','Nova','Titan','Lyra']
 function finish(config){
+ selectCycle(bike,config.chassis)
+ selectCycle(displayBike,config.chassis)
+ selectCharacter(standing,config.character)
+ for(const mat of suitLights)mat.color.set(config.neon)
  selectCharacter(bike,config.character)
  selectCharacter(displayBike,config.character)
  for(const mat of panels)mat.color.setHex([steel,0x91acba,0x101620,0x984527][config.paint])
@@ -146,16 +156,17 @@ function restoreBike(team=false){
  $('#color1').value=config.neon
 }
 function draftBike(){
- return {character:$('#character').selectedIndex,name:$('#alias').value.trim()||'Rider',paint:$('#paint').selectedIndex,neon:$('#neon').value,beam:$('#beam').value}
+ return {chassis,character:$('#character').selectedIndex,name:$('#alias').value.trim()||'Rider',paint:$('#paint').selectedIndex,neon:$('#neon').value,beam:$('#beam').value}
 }
 function inspectSlot(){
  const config=profile.bikes[$('#slot').selectedIndex]
+ chassis=config.chassis
  $('#character').selectedIndex=config.character??0
  $('#alias').value=config.name
  $('#paint').selectedIndex=config.paint
  $('#neon').value=config.neon
  $('#beam').value=config.beam
- finish(config)
+ finish({...config,chassis})
  highlightPreset()
 }
 $('#customize').onclick=()=>{
@@ -178,19 +189,25 @@ studio.onclose=()=>{restoreBike();menu.hidden=landing;$('#landing').hidden=!land
 const showroom=new T.Scene()
 showroom.environment=scene.environment
 const displayBike=bike.clone()
+const suitLights=[]
+const uprightHead=head.clone()
+uprightHead.position.set(0,1.69,0);uprightHead.scale.setScalar(.81)
+standing.add(uprightHead)
+standing.traverse(m=>{if(m.material?.color.getHex()===cyan)suitLights.push(m.material)})
+standing.visible=false;showroom.add(standing)
 restoreBike()
 displayBike.getObjectByName('shield').visible=false
 showroom.add(displayBike,rimLight.clone(),new T.HemisphereLight(0xdeffff,0x317091,2))
 const displayCam=new T.PerspectiveCamera(29,1,.1,50)
 function drawStudio(){
  const aspect=innerWidth/innerHeight,portrait=aspect<1.13
- const a=Number($('#orbit').value)*Math.PI/180
- const distance=portrait?Math.max(12,10/aspect):Math.max(8,18/aspect)
+ const a=Number($('#orbit').value)*Math.PI/180+(standing.visible?1.24:0)
+ const distance=standing.visible?(portrait?14:7.4):portrait?Math.max(12,10/aspect):Math.max(8,18/aspect)
  displayCam.aspect=aspect
  displayCam.updateProjectionMatrix()
  displayCam.position.set(Math.sin(a)*distance,1.1+distance*.125,Math.cos(a)*distance)
- displayCam.lookAt(0,.68,0)
- displayCam.rotateX(portrait?-.088:Math.atan(.517*(.126-1.315/distance)))
+ displayCam.lookAt(0,standing.visible ? .95 : .68,0)
+ displayCam.rotateX(portrait?-.088:Math.atan(.517*(.126-(standing.visible?1.84:1.315)/distance)))
  displayCam.rotateY(portrait?0:-.016*aspect)
  renderer.render(showroom,displayCam)
 }
@@ -199,21 +216,45 @@ const tabs=['bikes','riders','custom','skins']
 function switchTab(tab){
  for(const id of tabs)$('#'+id).hidden=id!==tab
  for(const b of document.querySelectorAll('#bayTabs button'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab))
- displayBike.traverse(part=>{if(['pilot','leg'].includes(part.name))part.visible=tab==='riders'})
+ standing.visible=tab==='riders'
+ displayBike.visible=!standing.visible
+ $('#cast').hidden=!standing.visible
+ $('#swatches').hidden=standing.visible
+ $('#studioTitle').textContent=standing.visible?'Rider selection':'Bike garage'
+ highlightPreset()
+ displayBike.traverse(part=>{if(['pilot','leg'].includes(part.name))part.visible=false})
 }
 function highlightPreset(){
- const current=palette.find(([,color])=>color===$('#neon').value)
- $('#bikeName').textContent='LC · '+(current?.[0]||'Custom')
- for(const b of document.querySelectorAll('#swatches button'))b.setAttribute('aria-pressed',String(b.dataset.color===current?.[1]))
+ const selected=$('#character').selectedIndex
+ $('#bikeName').textContent=standing.visible?castNames[selected]:'LC · '+palette[chassis][0]
+ for(const b of document.querySelectorAll('#swatches button'))b.setAttribute('aria-pressed',String(Number(b.dataset.model)===chassis))
+ for(const b of document.querySelectorAll('#cast button'))b.setAttribute('aria-pressed',String(Number(b.dataset.rider)===selected))
 }
 if(typeof window!=='undefined'){
  $('#bayTabs').onclick=e=>{if(e.target.dataset.tab)switchTab(e.target.dataset.tab)}
- for(const [name,color] of palette){
+ for(const [i,name] of castNames.entries()){
   const b=document.createElement('button')
-  b.dataset.color=color
+  b.dataset.rider=i
+  b.innerHTML='<strong>'+name+'</strong><small>'+(i%2?'Female':'Male')+'</small>'
+  b.onclick=()=>{$('#character').selectedIndex=i;$('#character').oninput()}
+  $('#cast').append(b)
+ }
+ for(const [i,[name,color]] of palette.entries()){
+  const b=document.createElement('button')
+  b.dataset.model=i
+  b.disabled=i>1
   b.style.setProperty('--accent',color)
   b.innerHTML='<svg viewBox="0 0 160 64" aria-hidden="true"><g fill="#041120" stroke="currentColor" stroke-width="5"><circle cx="33" cy="37" r="20"/><circle cx="126" cy="37" r="20"/></g><path fill="#162c3d" stroke="currentColor" stroke-width="3" d="M9 33 Q14 1 56 14 Q83 25 105 12 Q144 4 151 33 Q124 0 101 33 L83 50 H59 L49 24 Q26 8 9 33Z"/></svg>'+name
-  b.onclick=()=>{$('#neon').value=$('#beam').value=color;finish(draftBike());highlightPreset()}
+  if(i===1)b.innerHTML=b.innerHTML.replace(/M9 33[^"]+/,'M6 5 L54 20 73 39 99 32 122 9 153 23 111 23 96 51 58 51 40 24Z')
+  if(b.disabled){
+   b.setAttribute('aria-label',name+' locked')
+   b.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M19 27V17a13 13 0 0 1 26 0v10" fill="none" stroke="currentColor" stroke-width="6"/><rect x="11" y="25" width="42" height="33" rx="6" fill="currentColor"/><circle cx="32" cy="41" r="5" fill="#041120"/></svg>'+name
+  }else b.onclick=()=>{
+   if(chassis===i)return
+   chassis=i
+   $('#neon').value=$('#beam').value=color
+   finish(draftBike());highlightPreset()
+  }
   $('#swatches').append(b)
  }
  const turn=$('#turntable')

@@ -11,7 +11,7 @@ THREE.WebGLRenderer=class{
  setRenderTarget(){} setSize(){} clear(){} setViewport(){} setScissor(){} setScissorTest(){}
  render(scene,camera){if(camera.isOrthographicCamera)views++}
 }
-const scripts=['ride.js','match.js','duel.js','riders.js','cycle.js','game.js','multiplayer.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')
+const scripts=['ride.js','match.js','duel.js','riders.js','ember.js','cycle.js','game.js','multiplayer.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')
 
 const Audio=class {play(){return Promise.resolve()}}
 const localStorage={getItem(){},setItem(k,v){this.saved=JSON.parse(v)}}
@@ -43,16 +43,22 @@ profile.quality=2;quality();assert.equal(beauty.width,1280)
 $('#customize').onclick()
 $('#slot').selectedIndex=1
 inspectSlot()
+assert.equal(displayBike.userData.chassis,1)
+selectCycle(displayBike,4)
+assert.equal(displayBike.userData.chassis,0)
 switchTab('riders')
-for(let i=0;i<3;i++){
+assert(standing.visible&&!displayBike.visible&&$('#swatches').hidden)
+for(let i=0;i<4;i++){
  $('#character').selectedIndex=i
  $('#character').oninput()
- assert.equal(displayBike.userData.characterIndex,i)
+ assert.equal(standing.userData.characterIndex,i)
+ assert.equal($('#bikeName').textContent,castNames[i])
  assert.equal(displayBike.getObjectByName('helmet').children.filter(p=>p.visible).length,4)
 }
 $('#alias').value='Nova';$('#beam').value='#77aaee'
 $('#applyBike').onclick();studio.onclose()
-assert.equal(localStorage.saved.bikes[1].character,2)
+assert.equal(localStorage.saved.bikes[1].character,3)
+assert.equal(localStorage.saved.bikes[1].chassis,1)
 assert.equal(localStorage.saved.bikes[1].name,'Nova')
 assert.equal(trail.material.color.getHex(),0x77aaee)
 restoreBike(true)
@@ -63,7 +69,7 @@ $('#customize').onclick();$('#slot').selectedIndex=2;inspectSlot()
 $('#cancelBike').onclick();studio.onclose()
 assert.equal($('#name1').value,'Nova')
 assert.equal(trail.material.color.getHex(),0x77aaee)
-assert.equal(bike.userData.characterIndex,2)
+assert.equal(bike.userData.characterIndex,3)
 console.log('Profile saving, team overrides and cancel passed')
 quality(true)
 assert.equal(beauty.width,640)

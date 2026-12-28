@@ -11,7 +11,7 @@ THREE.WebGLRenderer=class{
  setRenderTarget(){} setSize(){} clear(){} setViewport(){} setScissor(){} setScissorTest(){}
  render(scene,camera){if(camera.isOrthographicCamera)views++}
 }
-const scripts=['ride.js','match.js','duel.js','riders.js','cycle.js','game.js','multiplayer.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')
+const scripts=['ride.js','match.js','duel.js','riders.js','ember.js','cycle.js','game.js','multiplayer.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')
 eval(scripts+`
 const eventsByName={}
 const releaseTouches=makeTouchPad({addEventListener:(name,fn)=>eventsByName[name]=fn})

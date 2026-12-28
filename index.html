@@ -64,15 +64,16 @@ main{top:11%;background:linear-gradient(transparent,#090720cc 45%,#09072099 85%,
 <div>Energy <meter max="100" value="100"></meter>100</div>
 </section>
 <section id="riders">
-<label>Profile<select id="slot"><option>01 · Flux</option><option>02 · Ember</option><option>03 · Ion</option></select></label>
-<label>Character<select id="character"><option>Apex</option><option>Nova</option><option>Titan</option></select></label>
-<label>Rider name<input id="alias" maxlength="14" autocomplete="off"></label>
+<label>Profile<select id="slot"><option>01</option><option>02</option><option>03</option></select></label>
+<label>Character<select id="character"><option>Apex</option><option>Nova</option><option>Titan</option><option>Lyra</option></select></label>
+<label>Nickname<input id="alias" maxlength="14" autocomplete="off"></label>
 </section><section id="skins"><label>Body finish<select id="paint"><option>Midnight</option><option>Silver</option><option>Carbon</option><option>Copper</option></select></label>
 </section><section id="custom"><label>Bike lights<input type="color" id="neon"></label>
 <label>Laser trail<input type="color" id="beam"></label>
 </section><label>View angle<input type="range" min="-180" max="180" value="109" id="orbit"></label>
 <button id="applyBike">Save profile</button></div>
-<div id="swatches" aria-label="Bike color presets"></div>
+<div id="swatches" aria-label="Bike models"></div>
+<div id="cast" aria-label="Rider characters" hidden></div>
 </dialog>
 <dialog id="garage">
 <form method="dialog"><h2 id="panelTitle">Settings</h2><button aria-label="Close settings">×</button></form>
@@ -108,7 +109,7 @@ main{top:11%;background:linear-gradient(transparent,#090720cc 45%,#09072099 85%,
 <label>YOUR RIDER<input id="name1" maxlength="14" value="Rider 1"><input aria-label="First bike color" type="color" id="color1" value="#44ffff"></label>
 <p>WASD · Left Shift boost · Space jump · F drift</p>
 <label>LOCAL RIVAL<input id="name2" maxlength="14" value="Rider 2"><input aria-label="Second bike color" type="color" id="color2" value="#ff7733"></label>
-<label>RIVAL SUIT<select id="rivalCharacter"><option>Apex</option><option selected>Nova</option><option>Titan</option></select></label>
+<label>RIVAL SUIT<select id="rivalCharacter"><option>Apex</option><option selected>Nova</option><option>Titan</option><option>Lyra</option></select></label>
 <p>Arrows · Right Shift boost · / jump · . drift</p>
 <button id="local">Split screen</button>
 <hr>
@@ -117,4 +118,4 @@ main{top:11%;background:linear-gradient(transparent,#090720cc 45%,#09072099 85%,
 <button id="connect">Create / join</button> <button id="back">Back</button>
 <p id="notice" role="status"></p></dialog>
 <div id="board" hidden><span id="rider0"></span><span id="rider1"></span><div id="verdict"></div><div id="hint"></div></div>
-<script src="duel.js"></script><script src="riders.js"></script><script src="cycle.js"></script><script src="game.js"></script><script src="multiplayer.js"></script><script src="garage.js"></script>
+<script src="duel.js"></script><script src="riders.js"></script><script src="ember.js"></script><script src="cycle.js"></script><script src="game.js"></script><script src="multiplayer.js"></script><script src="garage.js"></script>
