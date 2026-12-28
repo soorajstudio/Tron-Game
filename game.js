@@ -39,7 +39,7 @@ document.body.append(renderer.domElement)
 onresize=()=>{beauty.setSize(innerWidth,innerHeight);pixel.set(1/innerWidth,1/innerHeight);renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 onresize()
 scene.background=new T.Color(0x01070d)
-scene.fog=new T.FogExp2(0x0c2a38,.011)
+scene.fog=new T.FogExp2(0x0a1c30,.008)
 const cyan=0x44ffff,pink=0xff358f,gold=0xffbf28
 function mesh(parent,geo,color,x,y,z){
  const m=new T.Mesh(geo,new T.MeshBasicMaterial({color}))
@@ -70,7 +70,12 @@ const floor=new T.Mesh(new T.PlaneGeometry(160,160),new T.ShaderMaterial({
   vec2 uv=reflected.xy/reflected.w*.5+.5;
   vec2 cell=abs(fract(world/8.+.5)-.5)/max(fwidth(world/8.),vec2(.0001));
   float line=1.-smoothstep(.1,1.,min(cell.x,cell.y));
-  vec3 color=vec3(.001,.004,.008)+line*vec3(.018,.08,.106);
+  float edge=max(abs(world.x),abs(world.y));
+  float lane=1.-smoothstep(.035,.14,abs(edge-76.));
+  float dash=step(.45,fract(min(abs(world.x),abs(world.y))/4.));
+  float tile=mod(dot(floor(world/8.),vec2(1.)),2.);
+  vec3 color=vec3(.001,.004,.008)*(1.+tile*.42)+line*vec3(.013,.064,.092);
+  color+=lane*dash*vec3(.38,.084,.025);
   if(strength>0.)color+=texture2D(image,uv).rgb*strength;
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
@@ -113,16 +118,123 @@ function batchScenery(group){
  batch.computeBoundingSphere()
  group.add(batch)
 }
-for(let i=0;i<4;i++){
- const side=new T.Group();scene.add(side);side.rotation.y=i*Math.PI/2
- for(let y of [.1,1.4,2])box(side,pink,0,y,-80,160,.1,.15)
- for(let j=-80;j<=80;j+=8)box(side,pink,j,1,-80,.15,2,.15)
- for(let j=0;j<76;j++){
-  const x=Math.random()*300-150,z=-90-Math.random()*60,h=5+Math.random()**2*62
-  box(side,0x051220,x,h/2,z,6,h,7)
-  box(side,j%5?0x236381:0x91ebff,x+2,h*.65,z+3.55,.25,h*.68,.1)
+/* Shared grandstand geometry. Local +Z faces the track on each side. */
+const stadiumTime={value:0}
+function spectators(){
+ // Each fan uses one mesh. The last vertex component controls arm motion.
+ const points=[],faces=[],weights=[],light=[]
+ function panel(vertices,brightness){
+  const start=weights.length
+  for(const [x,y,w=0] of vertices){
+   points.push(x,y,0);weights.push(w);light.push(brightness)
+  }
+  for(let i=2;i<vertices.length;i++)faces.push(start,start+i-1,start+i)
+ }
+ panel([[-.24,0],[.24,0],[.32,.72],[.16,.87],[-.16,.87],[-.32,.72]],.11)
+ panel([[-.14,.86],[.14,.86],[.17,1.1],[.1,1.19],[-.1,1.19],[-.17,1.1]],.035)
+ panel([[-.15,1],[.15,1],[.15,1.045],[-.15,1.045]],.48)
+ for(const s of [-1,1]){
+  panel([[s*.2,.63],[s*.31,.65],[s*.49,1.33,1],[s*.39,1.34,1]],.16)
+  panel([[s*.37,1.24,.86],[s*.49,1.24,.86],[s*.51,1.38,1],[s*.4,1.38,1]],1)
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
+ geo.setAttribute('wave',new T.Float32BufferAttribute(weights,1))
+ geo.setAttribute('lightLevel',new T.Float32BufferAttribute(light,1))
+ geo.setIndex(faces)
+ const material=new T.ShaderMaterial({
+  side:T.DoubleSide,uniforms:{clock:stadiumTime},
+  vertexShader:`uniform float clock;
+  attribute float wave,lightLevel;
+  varying vec3 tint;
+  void main(){
+   vec3 p=position;
+   vec3 origin=instanceMatrix[3].xyz;
+   float phase=origin.x*9.74+origin.z*3.13;
+   float cheer=sin(clock*3.6+phase);
+   float pulse=smoothstep(.38,1.,sin(clock*2.-origin.x*.22));
+   p.y+=.07*cheer+.14*pulse+wave*(.25*cheer+.32*pulse-.31);
+   p.x+=wave*.13*sin(clock*4.+phase);
+   vec4 eye=modelViewMatrix*instanceMatrix*vec4(p,1.);
+   float fade=exp(-.008*length(eye.xyz));
+   tint=mix(vec3(.004,.016,.03),instanceColor*lightLevel*(.72+.28*cheer+.55*pulse),fade);
+   gl_Position=projectionMatrix*eye;
+  }`,
+  fragmentShader:`varying vec3 tint;
+  void main(){
+   gl_FragColor=vec4(tint,1.);
+   #include <colorspace_fragment>
+  }`
+ })
+ const matrices=[],colors=[]
+ const palette=[0x67eeff,0x349afa,0x82efff,0xff8645,0xe3faff,0xbb79ff,0x24acff]
+ for(let row=0;row<10;row++){
+  for(let col=0;col<144;col++){
+   if(col%18<2||Math.random()<.07)continue
+   const height=.85+Math.random()*.36
+   const matrix=new T.Matrix4().makeScale(.86,height,1)
+   matrix.setPosition((col-72)*1.08+Math.random()*.18,2.5+row*.91,-83-row*1.25)
+   matrices.push(matrix)
+   colors.push(new T.Color(palette[Math.floor(Math.random()*palette.length)]).multiplyScalar(.25+Math.random()*.85))
+  }
+ }
+ const crowd=new T.InstancedMesh(geo,material,matrices.length)
+ matrices.forEach((m,i)=>{crowd.setMatrixAt(i,m);crowd.setColorAt(i,colors[i])})
+ return crowd
+}
+function grandstand(){
+ const side=new T.Group()
+ // Keep the collision boundary visible below the audience.
+ for(const y of [.1,1.4,2])box(side,pink,0,y,-80,160,.08,.15)
+ for(let j=-80;j<=80;j+=8)box(side,0x527899,j,1,-80,.18,2,.18)
+ box(side,0x071529,0,1.15,-82,160,2.3,1)
+ // Light towers close the gaps between adjacent banks of seating.
+ box(side,0x081525,87,10,-87,12,20,12)
+ for(const offset of [81.3,83.1]){
+  box(side,0x45deff,offset,10,-80.92,.17,19,.14)
+  box(side,0x45deff,80.92,10,-offset,.14,19,.17)
+ }
+ for(let y=5;y<=20;y+=5){
+  box(side,0x198bb4,87,y,-87,12.1,.13,12.1)
+ }
+ for(let row=0;row<10;row++){
+  box(side,0x071324,0,1.95+row*.91,-83-row*1.25,160,1,1.27)
+  for(let j=-4;j<4;j++)box(side,0x499ac4,j*19.44+1.4,2.46+row*.91,-82.43-row*1.25,1.5,.085,.14)
+ }
+ for(let j=-4;j<4;j++){
+  const x=(j+.5)*19.44
+  box(side,0x10283b,x,14,-96,1.8,9,2)
+  box(side,0x113249,x,16.7,-92,18.9,.8,10)
+  box(side,0x52eaff,x,16.34,-86.95,17,.16,.13)
+  box(side,0x307eab,x,15.8,-91,.48,1,9)
+  for(let k=-3;k<=3;k++)box(side,0xc5faff,x+k*.86,15.32,-86.9,.68,.42,.24)
+  for(const s of [-1,1]){
+   box(side,0xff964e,x+s*8.8,16.87,-86.9,.87,.22,.22)
+   box(side,0x2875a2,x+s*8.4,13.6,-95,.28,4.7,.32)
+  }
+  for(let k=-2;k<=2;k++)box(side,0x32d5ff,x+k*1.1,1.14,-81.43,.45,1.37,.1).rotation.z=-.53
+ }
+ // Distant towers with illuminated crowns and bands of office windows.
+ for(let j=0;j<40;j++){
+  const x=j*7-137,z=-109-Math.random()*33,h=19+Math.random()**2*58
+  const w=4+Math.random()*4
+  box(side,0x061322,x,h/2,z,w,h,7)
+  box(side,0x47afd9,x+w*.42,h*.71,z+3.56,.16,h*.56,.1)
+  box(side,j%5?0x51dafa:0xff9558,x,h,z+3.55,w,.24,.17)
+  for(let y=19;y<h-2;y+=2.3){
+   if(Math.random()<.35)continue
+   box(side,j%6?0x438eb7:0xed9256,x-w*.09,y,z+3.56,w*.58,.28,.1)
+  }
  }
  batchScenery(side)
+ side.add(spectators())
+ return side
+}
+const stands=grandstand()
+for(let i=0;i<4;i++){
+ const side=i?stands.clone():stands
+ side.rotation.y=i*Math.PI/2
+ scene.add(side)
 }
 // Distant transit lights orbit outside the playable boundary.
 const skyline=new T.Group()
@@ -557,6 +669,7 @@ function draw(now){
   last=now;drawStudio();requestAnimationFrame(draw);return
  }
  if(state==='ready'&&landing&&$('#standby').open){last=now;requestAnimationFrame(draw);return}
+ stadiumTime.value=now*.001
  skyline.rotation.y=now*.00011
  const elapsed=Math.min(.08,(now-last)/1000)
  let dt=Math.min(.08,(now-last)/1000);last=now;age+=dt
