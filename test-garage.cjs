@@ -11,7 +11,7 @@ THREE.WebGLRenderer=class{
  setRenderTarget(){} setSize(){} clear(){} setViewport(){} setScissor(){} setScissorTest(){}
  render(scene,camera){if(camera.isOrthographicCamera)views++}
 }
-const scripts=['ride.js','match.js','duel.js','game.js','multiplayer.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')
+const scripts=['ride.js','match.js','duel.js','cycle.js','game.js','multiplayer.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')
 
 const Audio=class {play(){return Promise.resolve()}}
 const localStorage={getItem(){},setItem(k,v){this.saved=JSON.parse(v)}}

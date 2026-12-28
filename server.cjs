@@ -1,6 +1,6 @@
 const http=require('node:http'),fs=require('node:fs'),crypto=require('node:crypto')
 const path=require('node:path')
-const files=['workshop.png','index.html','cockpit.css','three.min.js','ride.js','match.js','game.js','duel.js','multiplayer.js','garage.js','pulse.wav','cues.wav']
+const files=['workshop.png','index.html','cockpit.css','three.min.js','ride.js','match.js','cycle.js','game.js','duel.js','multiplayer.js','garage.js','pulse.wav','cues.wav']
 const rooms=new Map()
 function send(p,data){
  p.res.write('data: '+JSON.stringify(data)+'\n\n')

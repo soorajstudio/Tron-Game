@@ -170,40 +170,22 @@ function pipe(parent,points,width,color=cyan){
  const geo=new T.TubeGeometry(curve,16,width,8,false)
  return color===cyan?mesh(parent,geo,color,0,0,0):alloy(parent,geo,color)
 }
-// Revolved wheel profile with a hollow core and recessed inner bearing.
-const profilePts=[[.36,-.22],[.4,-.263],[.55,-.265],[.622,-.218],[.644,-.14],[.648,0],[.644,.14],[.622,.218],[.55,.265],[.4,.263],[.36,.22],[.325,.11],[.325,-.11],[.36,-.22]]
-const tireGeo=new T.LatheGeometry(profilePts.map(([r,h])=>new T.Vector2(r,h)),80)
-const wheelBand=new T.TorusGeometry(.49,.052,12,80)
-for(const z of [-1.23,1.23]){
- const wheel=alloy(frame,tireGeo,graphite,0,.65,z,.3)
- wheel.rotation.z=Math.PI/2;wheel.material.side=T.DoubleSide
- for(const side of [-1,1]){
-  mesh(frame,wheelBand,cyan,side*.266,.65,z).rotation.y=Math.PI/2
-  alloy(frame,new T.TorusGeometry(.377,.026,8,64),0x486272,side*.234,.65,z).rotation.y=Math.PI/2
-  mesh(frame,new T.TorusGeometry(.331,.009,6,64),cyan,side*.098,.65,z).rotation.y=Math.PI/2
-  alloy(frame,new T.TorusGeometry(.646,.008,6,72),0x293b49,side*.095,.65,z).rotation.y=Math.PI/2
- }
- // Partial fenders follow the tire and taper away from the contact patch.
- const fender=alloy(frame,new T.CylinderGeometry(.695,.695,.39,48,1,true,-1.22,2.44),steel,0,.65,z)
- fender.rotation.set(-Math.PI/2,0,Math.PI/2)
- fender.material.side=T.DoubleSide
+// Blender export, one shared indexed mesh per finish.
+function decodeCycle(encoded,Type){
+ const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))
+ return new Type(bytes.buffer)
 }
-// Continuous fairing with variable width and a recessed saddle.
-const sections=[[-1.79,1.08,.025,.015],[-1.53,1.23,.27,.112],[-1.23,1.3,.32,.115],[-.82,1.15,.4,.23],[-.51,.91,.41,.38],[0,.72,.34,.32],[.44,.79,.32,.27],[.82,1.12,.35,.225],[1.24,1.3,.32,.1],[1.55,1.24,.26,.08],[1.8,1.11,.025,.01]]
-const hull=[],faces=[]
-for(let i=0;i<sections.length;i++){
- const [z,y,w,h]=sections[i]
- for(let j=0;j<32;j++){
-  const a=j*Math.PI/16,k=i*32+j,l=i*32+(j+1)%32
-  hull.push(w*Math.cos(a),y+h*Math.sin(a),z)
-  if(i)faces.push(k-32,l-32,k,l-32,l,k)
- }
+const finishes={paint:steel,rubber:0x080d14,ceramic:0x101925,titanium:0x637d8f}
+for(const [finish,[positions,indices]] of Object.entries(cycleData)){
+ const geo=new T.BufferGeometry()
+ const coords=Float32Array.from(decodeCycle(positions,Int16Array),v=>v/10000)
+ geo.setAttribute('position',new T.BufferAttribute(coords,3))
+ geo.setIndex(new T.BufferAttribute(decodeCycle(indices,Uint16Array),1))
+ geo.computeVertexNormals()
+ const part=finish in finishes?alloy(frame,geo,finishes[finish]):mesh(frame,geo,{neon:cyan,lamp:0xffffff,tail:0xff2759}[finish],0,0,0)
+ part.name='cycle-'+finish
+ if(finish==='rubber')Object.assign(part.material,{roughness:.44,metalness:.15})
 }
-const bodywork=new T.BufferGeometry()
-bodywork.setAttribute('position',new T.Float32BufferAttribute(hull,3));bodywork.setIndex(faces);bodywork.computeVertexNormals()
-alloy(frame,bodywork,steel)
-box(frame,pink,0,1.16,1.72,.32,.033,.045)
-for(let j=-2;j<=2;j++)mesh(frame,shell,0xffffff,.052*j,1.046,-1.79).scale.set(.02,.018,.027)
 const rider=new T.Group()
 rider.name='pilot';rider.position.set(0,1.03,.35);frame.add(rider)
 armor(rider,graphite,0,.08,0,.256,.18,.29)
@@ -218,13 +200,6 @@ pipe(head,[[-.204,.045,0],[-.178,.036,-.17],[0,.018,-.303],[.178,.036,-.17],[.20
 mesh(head,new T.TorusGeometry(.087,.012,8,32),cyan,0,-.008,.242)
 for(const side of [-1,1]){
  const line=(p,pts,w,col)=>pipe(p,pts.map(([x,y,z])=>[side*x,y,z]),w,col)
- line(frame,[[.21,1.25,-1.58],[.33,1.3,-1.14],[.415,1,-.61],[.39,.46,-.4],[.37,.38,.33],[.36,.97,.71],[.31,1.29,1.19],[.21,1.22,1.56]],.019)
- line(frame,[[.265,.46,-.66],[.31,.28,-.32],[.31,.27,.36],[.265,.54,.68]],.062,steel)
- line(frame,[[.34,.45,-.56],[.365,.315,-.29],[.365,.315,.29],[.34,.44,.57]],.012)
- for(const z of [-1.23,1.23]){
-  const arc=Array.from({length:13},(_,i)=>[.202,.65+.699*Math.cos(i*.2-1.2),z+.699*Math.sin(i*.2-1.2)])
-  line(frame,arc,.012)
- }
  const legStart=frame.children.length
  line(frame,[[.19,1.12,.39],[.33,.94,.13],[.388,.84,-.14]],.142,graphite)
  armor(frame,steel,side*.39,.8,-.123,.13,.14,.155)
