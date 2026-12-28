@@ -1,6 +1,6 @@
 const http=require('node:http'),fs=require('node:fs'),crypto=require('node:crypto')
 const path=require('node:path')
-const files=['index.html','cockpit.css','three.min.js','ride.js','match.js','game.js','duel.js','multiplayer.js','garage.js','pulse.wav','cues.wav']
+const files=['title.png','workshop.png','index.html','cockpit.css','three.min.js','ride.js','match.js','game.js','duel.js','multiplayer.js','garage.js','pulse.wav','cues.wav']
 const rooms=new Map()
 function send(p,data){
  p.res.write('data: '+JSON.stringify(data)+'\n\n')
@@ -60,7 +60,7 @@ const server=http.createServer((req,res)=>{
  }
  const file=url.pathname==='/'?'index.html':url.pathname.slice(1)
  if(!files.includes(file)){res.writeHead(404);return res.end()}
- res.setHeader('Content-Type',file.endsWith('.wav')?'audio/wav':file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html; charset=utf-8')
+ res.setHeader('Content-Type',file.endsWith('.png')?'image/png':file.endsWith('.wav')?'audio/wav':file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html; charset=utf-8')
  res.end(fs.readFileSync(path.join(__dirname,file)))
 })
 module.exports=server

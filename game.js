@@ -1,4 +1,4 @@
-const T=THREE, scene=new T.Scene(), cam=new T.PerspectiveCamera(66,1,.08,500), renderer=new T.WebGLRenderer({antialias:true})
+const T=THREE, scene=new T.Scene(), cam=new T.PerspectiveCamera(66,1,.08,500), renderer=new T.WebGLRenderer({antialias:true,alpha:true})
 // Composite a soft neon halo from bright pixels in the linear scene.
 const beauty=new T.WebGLRenderTarget(1,1,{samples:2})
 const post=new T.Scene(),screenCam=new T.OrthographicCamera(-1,1,1,-1,0,2)
@@ -225,11 +225,13 @@ for(const side of [-1,1]){
   const arc=Array.from({length:13},(_,i)=>[.202,.65+.699*Math.cos(i*.2-1.2),z+.699*Math.sin(i*.2-1.2)])
   line(frame,arc,.012)
  }
+ const legStart=frame.children.length
  line(frame,[[.19,1.12,.39],[.33,.94,.13],[.388,.84,-.14]],.142,graphite)
  armor(frame,steel,side*.39,.8,-.123,.13,.14,.155)
  line(frame,[[.397,.785,-.15],[.409,.67,.19],[.375,.62,.53]],.101,graphite)
  armor(frame,graphite,side*.384,.555,.52,.107,.104,.192)
  line(frame,[[.31,1.15,.4],[.443,1,.115],[.503,.869,-.104]],.012)
+ for(const leg of frame.children.slice(legStart))leg.name="leg"
  armor(rider,steel,side*.293,.49,-.552,.145,.155,.17)
  line(rider,[[.315,.5,-.554],[.404,.34,-.43],[.449,.14,-.426]],.092,graphite)
  line(rider,[[.449,.14,-.426],[.438,.157,-.67],[.375,.217,-.93]],.086,steel)
@@ -366,6 +368,7 @@ function follow(dt){
  $('#instruments').hidden=state!=='playing'
 }
 const shield=mesh(bike,new T.SphereGeometry(1,16,10),cyan,0,.9,0)
+shield.name='shield'
 shield.scale.set(1.1,1.25,1.95)
 Object.assign(shield.material,{wireframe:true,transparent:true,opacity:.22,depthWrite:false})
 const bursts=rivals.map(({wall})=>{
@@ -575,6 +578,10 @@ onkeyup=e=>keys[e.code]=false
 onblur=()=>{if(state==='playing')stop()}
 function draw(now){
  if(typeof syncPad==='function')syncPad()
+ if(state==='ready'&&typeof studio!=='undefined'&&studio.open){
+  last=now;drawStudio();requestAnimationFrame(draw);return
+ }
+ if(state==='ready'&&landing){last=now;requestAnimationFrame(draw);return}
  skyline.rotation.y=now*.00011
  const elapsed=Math.min(.08,(now-last)/1000)
  let dt=Math.min(.08,(now-last)/1000);last=now;age+=dt
@@ -636,23 +643,7 @@ function renderRide(r,clip,elapsed){
   if(p.visible){p.rotation.set(i*age,age*9,i);p.scale.set(.35*(1-age),.16*(1-age),.52*(1-age))}
   if(p.visible)p.position.set(x+Math.sin(i*4)*age*6,r.floor+height+1+age*(i%13)-10*age*age,z+Math.cos(i*4)*age*6)
  })
- if(state==='ready'&&typeof studio!=='undefined'&&studio.open){
-  const a=Number($('#orbit').value)*Math.PI/180
-  cam.position.set(Math.sin(a)*4.2,1.7,Math.cos(a)*4.2)
-  cam.lookAt(0,1,0)
-  if(innerWidth>760)cam.rotateY(.28)
-  else cam.rotateX(.21)
- }
- else if(state==='ready'&&landing){
-  const narrow=innerWidth/innerHeight<=1.12
-  const radius=narrow?Math.max(5.4,4.4/cam.aspect):Math.max(5.45,8.6/cam.aspect)
-  const a=2.24+.14*Math.sin(last*.00023)
-  cam.fov=narrow?57:46;cam.updateProjectionMatrix()
-  cam.position.set(Math.sin(a)*radius,1.92,Math.cos(a)*radius)
-  cam.lookAt(0,1,0)
-  if(!narrow){cam.rotateY(-.155*cam.aspect);cam.rotateX(.097)}else cam.rotateX(-.067)
- }
- else if(state==='ready'){cam.fov=46;cam.updateProjectionMatrix();cam.position.set(4.35,1.68,-3.48);cam.lookAt(0,1.1,0)
+ if(state==='ready'){cam.fov=46;cam.updateProjectionMatrix();cam.position.set(4.35,1.68,-3.48);cam.lookAt(0,1.1,0)
  if(innerWidth>900)cam.rotateY(.28)}
  else if(state==='playing'&&countdown>0){
   const sweep=countdown/3
@@ -689,7 +680,15 @@ $('#launch').onclick=showSetup
 $('#homeBack').onclick=showHome
 $('#network').onclick=()=>$('#multi').click()
 $('#workshop').onclick=()=>$('#customize').click()
-$('#preferences').onclick=()=>$('#settings').click()
+$('#titleHelp').onclick=()=>$('#help').click()
+$('#preferences').onclick=()=>openPanel('settings')
+$('#ranking').onclick=()=>openPanel('records')
+$('#quit').onclick=()=>{
+ soundtrack.pause()
+ for(const sound of cues)sound.pause()
+ if(document.fullscreenElement)document.exitFullscreen()
+ $('#standby').showModal()
+}
 $('#full').onclick=async()=>{
  try{
   if(document.fullscreenElement)await document.exitFullscreen()

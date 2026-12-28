@@ -21,40 +21,49 @@ main{top:11%;background:linear-gradient(transparent,#090720cc 45%,#09072099 85%,
 <button id="help" aria-label="Keyboard controls" aria-haspopup="dialog" aria-controls="controls" title="Keyboard controls"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22 M2 12H22 M2 19H22" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></header>
 <div id="deck" style="position:absolute;top:6%;width:100%;text-align:center;color:#74ffff"></div><div id="arrow">▲</div>
 <div hidden id="replay"></div><div hidden id="progress"></div><section id="landing" aria-label="Tron 333 home">
-<svg id="wordmark" viewBox="-12 -12 767 113" role="img" aria-label="Tron 333">
-<defs><path id="letters" d="M0 0H86V18H53V88H33V18H0Z M101 88V0H155Q188 0 188 28Q188 50 163 55L192 88H168L125 39H155Q169 39 169 28Q169 17 155 17H120V88Z M251 0A44 44 0 1 0 251 88A44 44 0 1 0 251 0 M251 18A26 26 0 1 1 251 70A26 26 0 1 1 251 18 M311 88V0H331L378 58V0H396V88H376L329 30V88Z M449 0h65l17 16v19l-10 9 10 9v19l-17 16h-65V71h57l6-6v-7l-6-6h-40V36h40l6-6v-7l-6-6h-57Z M555 0h65l17 16v19l-10 9 10 9v19l-17 16h-65V71h57l6-6v-7l-6-6h-40V36h40l6-6v-7l-6-6h-57Z M661 0h65l17 16v19l-10 9 10 9v19l-17 16h-65V71h57l6-6v-7l-6-6h-40V36h40l6-6v-7l-6-6h-57Z"/></defs>
-<use href="#letters" stroke="#00cfff" stroke-width="7" fill="#00293b" fill-rule="evenodd" opacity=".5"/>
-<use href="#letters" stroke="#b4fcff" stroke-width="2.6" fill="#041b27" fill-rule="evenodd"/>
-</svg>
-<div id="tagline">LIGHT CYCLE ARENA</div>
-<nav aria-label="Game menu">
+<div id="titleArt" role="img" aria-label="Tron 333 · Light Cycle Arena"></div>
+<button id="titleHelp" aria-label="Controls">☰</button><nav aria-label="Game menu">
 <button id="launch">Play</button>
 <button id="network">Multiplayer</button>
 <button id="workshop">Bike garage</button>
-<button id="preferences">Settings &amp; records</button>
-<button id="full">Fullscreen</button>
+<button id="ranking">Records</button>
+<button id="preferences">Settings</button>
+<button id="quit">Exit</button>
 </nav></section>
+<dialog id="standby"><h2>TRON 333</h2><p>Game closed. You can close this tab.</p><form method="dialog"><button>Return to game</button></form></dialog>
 <main class="home" hidden><button id="homeBack">← Home</button><small>02 &nbsp; / &nbsp; SURVIVAL</small><h1>TRON <em>333</em></h1><p>Survive 60 seconds. Dodge rivals and jump over trails.<br>+10 per second · +100 per gold ring</p>
 <div id="options"><label>MODE<select id="mode"><option>Survival</option><option selected>Last Rider Standing</option><option>Team Battle</option><option>Time Trial</option><option>Free Ride</option><option>Survival Waves</option></select></label><label>CHALLENGE<select id="level"><option>Solo practice</option><option>Easy · 1 rival</option><option selected>Normal · 2 rivals</option><option>Hard · 4 rivals</option></select></label>
 <label>ARENA<select id="arena"><option>Skyline</option><option>Split Circuit</option><option>Twin Bridges</option></select></label></div><button id="ride">RIDE &nbsp; ↵</button><button id="multi">MULTIPLAYER</button><div id="extras"><button id="customize">Bike garage</button><button id="settings">Settings &amp; records</button></div></main>
 <div hidden id="toast" role="status"></div>
 <dialog id="studio" aria-labelledby="studioTitle">
-<small>RIDER PROFILE</small><h2 id="studioTitle">Bike garage</h2>
+<div class="bayTitle"><button id="cancelBike" aria-label="Back without saving">‹</button><h2 id="studioTitle">Bike garage</h2></div>
+<button id="baySettings" aria-label="Garage settings">⚙</button>
+<nav id="bayTabs" aria-label="Garage sections"><button data-tab="bikes">Bikes</button><button data-tab="riders">Riders</button><button data-tab="custom">Customize</button><button data-tab="skins">Skins</button></nav>
+<div id="turntable" aria-label="Drag to rotate the bike"></div>
+<div id="spec"><h3 id="bikeName">Flux</h3>
+<section id="bikes">
+<div>Speed <meter max="160" value="104"></meter>104 km/h</div>
+<div>Steering <meter max="3.4" value="2.1"></meter>2.1 rad/s</div>
+<div>Drift <meter max="3.4" value="3.4"></meter>3.4 rad/s</div>
+<div>Boost <meter max="160" value="151"></meter>151 km/h</div>
+<div>Energy <meter max="100" value="100"></meter>100</div>
+</section>
+<section id="riders">
 <label>Profile<select id="slot"><option>01 · Flux</option><option>02 · Ember</option><option>03 · Ion</option></select></label>
 <label>Rider name<input id="alias" maxlength="14" autocomplete="off"></label>
-<label>Body finish<select id="paint"><option>Midnight</option><option>Silver</option><option>Carbon</option><option>Copper</option></select></label>
-<label>Bike lights<input type="color" id="neon"></label>
+</section><section id="skins"><label>Body finish<select id="paint"><option>Midnight</option><option>Silver</option><option>Carbon</option><option>Copper</option></select></label>
+</section><section id="custom"><label>Bike lights<input type="color" id="neon"></label>
 <label>Laser trail<input type="color" id="beam"></label>
-<label>View angle<input type="range" min="-180" max="180" value="55" id="orbit"></label>
-<p>Multiplayer uses your name and light color. Team colors apply in Team Battle.</p>
-<button id="applyBike">Save profile</button> <button id="cancelBike">Cancel</button>
+</section><label>View angle<input type="range" min="-180" max="180" value="109" id="orbit"></label>
+<button id="applyBike">Save profile</button></div>
+<div id="swatches" aria-label="Bike color presets"></div>
 </dialog>
 <dialog id="garage">
-<form method="dialog"><h2>Settings &amp; records</h2><button aria-label="Close settings">×</button></form>
-<label>Graphics<select id="quality"><option>Performance</option><option>Balanced</option><option>High</option></select></label>
+<form method="dialog"><h2 id="panelTitle">Settings</h2><button aria-label="Close settings">×</button></form>
+<section id="preferencesPanel"><button id="full">Fullscreen</button><label>Graphics<select id="quality"><option>Performance</option><option>Balanced</option><option>High</option></select></label>
 <label>Music<input id="musicLevel" type="range" min="0" max="100"></label>
 <label>Effects<input id="effectsLevel" type="range" min="0" max="100"></label>
-<h3>Local top five</h3><div id="results"></div><small id="storage">Saved in this browser</small>
+</section><section id="recordsPanel"><h3>Local top five</h3><div id="results"></div><small id="storage">Saved in this browser</small></section>
 </dialog>
 <div id="pad" hidden>
  <div class="padTools"><button data-cmd="KeyM">Home</button><button data-cmd="Escape" id="pauseTouch">Pause</button><button data-cmd="KeyC" class="single">View</button><button data-cmd="Enter" id="againTouch">Rematch</button></div>

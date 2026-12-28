@@ -1,7 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),THREE=require('./three.min.js')
 const innerWidth=1280,innerHeight=720,requestAnimationFrame=()=>{}
 const elements=new Map()
-const document={body:{append(){}},createElement:()=>({getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})}),
+const document={querySelectorAll:()=>[],body:{append(){}},createElement:()=>({getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})}),
  querySelector(q){
  if(!elements.has(q))elements.set(q,{style:{},selectedIndex:0,addEventListener(){},showModal(){this.open=true},close(){this.open=false}})
  return elements.get(q)
