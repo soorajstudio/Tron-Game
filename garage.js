@@ -120,7 +120,7 @@ onkeydown=e=>{if(!$('#standby').open&&!$('#garage').open&&!studio.open)gameKey(e
 const studio=$('#studio')
 profile.active??=0
 profile.bikes??=[
- {name:'Flux',paint:0,neon:'#44ffff',beam:'#44ffff'},
+ {name:'Echo',character:4,paint:0,neon:'#44ffff',beam:'#44ffff'},
  {name:'Ember',paint:3,neon:'#ff963e',beam:'#ff6347'},
  {name:'Ion',paint:1,neon:'#be86ff',beam:'#965aff'}
 ]
@@ -137,7 +137,7 @@ frame.traverse(part=>{
  }
 })
 let chassis=0
-const castNames=['Apex','Nova','Titan','Lyra']
+const castNames=['Apex','Nova','Titan','Lyra','Echo']
 function finish(config){
  selectCycle(bike,config.chassis)
  selectCycle(displayBike,config.chassis)
@@ -235,7 +235,7 @@ if(typeof window!=='undefined'){
  for(const [i,name] of castNames.entries()){
   const b=document.createElement('button')
   b.dataset.rider=i
-  b.innerHTML='<strong>'+name+'</strong><small>'+(i%2?'Female':'Male')+'</small>'
+  b.innerHTML='<strong>'+name+'</strong><small>'+(i%2||i===4?'Female':'Male')+'</small>'
   b.onclick=()=>{$('#character').selectedIndex=i;$('#character').oninput()}
   $('#cast').append(b)
  }

@@ -1,6 +1,6 @@
 const http=require('node:http'),fs=require('node:fs'),crypto=require('node:crypto')
 const path=require('node:path')
-const files=['workshop.png','index.html','cockpit.css','three.min.js','ride.js','match.js','riders.js','ember.js','cycle.js','game.js','duel.js','multiplayer.js','garage.js','pulse.wav','cues.wav']
+const files=['workshop.png','index.html','cockpit.css','three.min.js','ride.js','match.js','riders.js','echo.js','ember.js','cycle.js','game.js','duel.js','multiplayer.js','garage.js','pulse.wav','cues.wav']
 const rooms=new Map()
 function send(p,data){
  p.res.write('data: '+JSON.stringify(data)+'\n\n')
@@ -34,7 +34,7 @@ const server=http.createServer((req,res)=>{
   res.writeHead(200,{'Content-Type':'text/event-stream','X-Accel-Buffering':'no'})
   const code=q.get('code')
   let room=rooms.get(code)
-  const p={res,chassis:q.get('chassis')==='1'?1:0,character:['0','1','2','3'].includes(q.get('character'))?Number(q.get('character')):0,token:crypto.randomUUID(),mask:0,name:(q.get('name')||'Rider').slice(0,14),color:/^#[a-f0-9]{6}$/i.test(q.get('color'))?q.get('color'):'#44ffff'}
+  const p={res,chassis:q.get('chassis')==='1'?1:0,character:['0','1','2','3','4'].includes(q.get('character'))?Number(q.get('character')):0,token:crypto.randomUUID(),mask:0,name:(q.get('name')||'Rider').slice(0,14),color:/^#[a-f0-9]{6}$/i.test(q.get('color'))?q.get('color'):'#44ffff'}
   if(!code&&rooms.size<64){
    let id
    do{id=crypto.randomBytes(4).toString('hex').toUpperCase()}while(rooms.has(id))

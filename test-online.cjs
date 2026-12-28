@@ -16,7 +16,7 @@ async function run(){
   assert.equal(data.toString('ascii',8,12),'WAVE')
   assert(data.subarray(44).some(x=>x!==0))
  }
- async function join(code='',character=3,chassis=1){
+ async function join(code='',character=4,chassis=1){
   const controller=new AbortController()
   const response=await fetch(base+'/events?name=Test&arena=1&chassis='+chassis+'&character='+character+'&code='+code,{signal:controller.signal})
   const reader=response.body.pipeThrough(new TextDecoderStream()).getReader()
@@ -37,7 +37,7 @@ async function run(){
  const a=await join(),b=await join(a.code,1,4)
  const start=await a.next()
  assert.equal(start.index,0)
- assert.deepEqual(start.roster.map(p=>p.character),[3,1])
+ assert.deepEqual(start.roster.map(p=>p.character),[4,1])
  assert.deepEqual(start.roster.map(p=>p.chassis),[1,0])
  assert.equal((await b.next()).index,1)
  assert((await join(a.code)).error)

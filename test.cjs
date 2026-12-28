@@ -5,7 +5,7 @@ const help={blur(){}}
 const dialog={open:false,showModal(){this.open=true},close(){this.open=false;this.onclose()}}
 const document={body:{append(){}},createElement:()=>element,querySelector:q=>q==='#help'?help:q==='#controls'?dialog:element}
 THREE.WebGLRenderer=class {setRenderTarget(){} setSize(){} render(scene,camera){scene.updateMatrixWorld();camera.updateMatrixWorld()}}
-eval(fs.readFileSync('ride.js','utf8')+fs.readFileSync('match.js','utf8')+fs.readFileSync('riders.js','utf8')+fs.readFileSync('ember.js','utf8')+fs.readFileSync('cycle.js','utf8')+fs.readFileSync('game.js','utf8')+`
+eval(fs.readFileSync('ride.js','utf8')+fs.readFileSync('match.js','utf8')+fs.readFileSync('riders.js','utf8')+fs.readFileSync('echo.js','utf8')+fs.readFileSync('ember.js','utf8')+fs.readFileSync('cycle.js','utf8')+fs.readFileSync('game.js','utf8')+`
 draw(0);play();assert.equal(countdown,3);onkeydown({code:"Enter"});onkeydown({code:'KeyC'});draw(0);assert(!frame.visible);onkeydown({code:'KeyC'});draw(0);assert(frame.visible)
 for(let i=1;i<150;i++)draw(i*16)
 assert.equal(r.score,1)

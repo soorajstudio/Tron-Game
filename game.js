@@ -494,7 +494,7 @@ legs.name='leg';frame.add(legs)
 const standing=new T.Group()
 const riderJoints={pilot:rider,helmet:head,leg:legs,stand:standing}
 riderData.forEach((model,index)=>{
- const colors={plate:[0x28405b,0xe0e6eb,0xba4920,0x8c49ce][index],suit:0x121b2a,visor:0x041429}
+ const colors={shell:0x425570,glass:0x092136,trim:0xc9edff,plate:[0x28405b,0xe0e6eb,0xba4920,0x8c49ce][index],suit:0x121b2a,visor:0x041429}
  for(const [key,[positions,indices]] of Object.entries(model)){
   const [joint,finish]=key.split(':')
   const geo=new T.BufferGeometry()
