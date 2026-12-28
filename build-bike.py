@@ -7,7 +7,7 @@ from pathlib import Path
 root = Path(__file__).parent
 # Append "-- ember" to build the second chassis.
 ember = 'ember' in sys.argv[1:]
-asset = 'ember' if ember else 'cycle'
+asset = 'ember-legacy' if ember else 'cycle'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 palette = dict(paint=0x193244, rubber=0x080d14, ceramic=0x101925, titanium=0x637d8f,
                neon=0xff862b if ember else 0x44ffff, lamp=0xffffff, tail=0xff2759)

@@ -516,6 +516,10 @@ function selectCharacter(model,index){
  })
 }
 box(frame,graphite,0,1.235,-.65,.875,.058,.062)
+// Connect the grips to the imported bike's lower steering column.
+const stem=box(frame,graphite,0,1.08,-.64,.085,.32,.08)
+stem.userData.chassisId=1
+stem.visible=false
 function pose(model,b){
  const pilot=model.getObjectByName('pilot')
  pilot.rotation.z=-b.turn*.15

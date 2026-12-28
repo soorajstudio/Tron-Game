@@ -245,7 +245,7 @@ if(typeof window!=='undefined'){
   b.disabled=i>1
   b.style.setProperty('--accent',color)
   b.innerHTML='<svg viewBox="0 0 160 64" aria-hidden="true"><g fill="#041120" stroke="currentColor" stroke-width="5"><circle cx="33" cy="37" r="20"/><circle cx="126" cy="37" r="20"/></g><path fill="#162c3d" stroke="currentColor" stroke-width="3" d="M9 33 Q14 1 56 14 Q83 25 105 12 Q144 4 151 33 Q124 0 101 33 L83 50 H59 L49 24 Q26 8 9 33Z"/></svg>'+name
-  if(i===1)b.innerHTML=b.innerHTML.replace(/M9 33[^"]+/,'M6 5 L54 20 73 39 99 32 122 9 153 23 111 23 96 51 58 51 40 24Z')
+  if(i===1)b.innerHTML=b.innerHTML.replace(/M9 33[^"]+/,'M10 35 Q12 9 71 3 Q44 21 63 28 L89 34 105 16 Q144 6 149 36 Q130 4 105 40 L99 52 52 37 Q30 5 10 35Z')
   if(b.disabled){
    b.setAttribute('aria-label',name+' locked')
    b.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M19 27V17a13 13 0 0 1 26 0v10" fill="none" stroke="currentColor" stroke-width="6"/><rect x="11" y="25" width="42" height="33" rx="6" fill="currentColor"/><circle cx="32" cy="41" r="5" fill="#041120"/></svg>'+name
