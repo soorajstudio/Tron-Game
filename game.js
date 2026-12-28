@@ -58,7 +58,11 @@ const floor=new T.Mesh(new T.PlaneGeometry(160,160),new T.ShaderMaterial({
  varying vec4 reflected;
  varying vec2 world;
  void main(){
-  vec4 p=modelMatrix*vec4(position,1.);
+  vec4 p=vec4(position,1.);
+  #ifdef USE_INSTANCING
+   p=instanceMatrix*p;
+  #endif
+  p=modelMatrix*p;
   reflected=projector*p;
   world=p.xz;
   gl_Position=projectionMatrix*viewMatrix*p;
@@ -68,25 +72,51 @@ const floor=new T.Mesh(new T.PlaneGeometry(160,160),new T.ShaderMaterial({
  varying vec2 world;
  void main(){
   vec2 uv=reflected.xy/reflected.w*.5+.5;
-  vec2 cell=abs(fract(world/8.+.5)-.5)/max(fwidth(world/8.),vec2(.0001));
-  float line=1.-smoothstep(.1,1.,min(cell.x,cell.y));
-  float edge=max(abs(world.x),abs(world.y));
-  float lane=1.-smoothstep(.035,.14,abs(edge-76.));
-  float dash=step(.45,fract(min(abs(world.x),abs(world.y))/4.));
-  float tile=mod(dot(floor(world/8.),vec2(1.)),2.);
-  vec3 color=vec3(.001,.004,.008)*(1.+tile*.42)+line*vec3(.013,.064,.092);
-  color+=lane*dash*vec3(.38,.084,.025);
-  float grain=fract(52.982*fract(dot(floor(world*vec2(39.,112.)),vec2(.06711,.00584))));
-  float roughness=.002+.004*smoothstep(0.,24.,distance(cameraPosition.xz,world));
-  vec2 offset=vec2(.12,1.)*roughness*(grain-.5);
-  if(strength>0.){
-   vec3 gloss=texture2D(image,uv+offset).rgb*.56;
-   gloss+=texture2D(image,uv+offset*2.4).rgb*.22+texture2D(image,uv-offset*2.4).rgb*.22;
-   color+=gloss*strength*(.49+grain*.36)*(.45+.55*smoothstep(.04,.38,max(gloss.r,max(gloss.g,gloss.b))));
-  }
-  float check=mod(floor(world.x*2.)+floor(world.y*2.),2.);
-  if(abs(world.y+6.)<.5&&abs(world.x)<16.)color=mix(color,vec3(check*.57),.68);
-  color+=vec3(.12,.27,.42)*smoothstep(.96,1.,line)*step(.88,fract((world.x+world.y)/6.));
+  // Brushed gunmetal panels with recessed joints and narrow polished edges.
+  vec2 pitch=vec2(2.,3.);
+  vec2 panel=floor(world/pitch);
+  vec2 joint=abs(fract(world/pitch+.5)-.5)*pitch;
+  vec2 aa=max(fwidth(world),vec2(.001));
+  float dist=length(cameraPosition.xz-world);
+  float seed=fract(dot(panel,vec2(.372,.723)));
+  float grain=fract(52.982*fract(dot(floor(world*vec2(96.,5.)),vec2(.06711,.00584))));
+  float brush=mix(grain,.5,smoothstep(9.,36.,dist));
+  float seam=min(joint.x,joint.y);
+  float filterWidth=min(.12,max(aa.x,aa.y));
+  float gap=1.-smoothstep(.003,.012+filterWidth,seam);
+  float lip=1.-smoothstep(.0,.01+filterWidth,abs(seam-.023));
+  vec3 color=vec3(.009,.018,.032)*(.62+.32*seed+.45*brush);
+  vec2 pool=abs(fract(world/vec2(16.,24.)+.5)-.5);
+  color+=vec3(.008,.035,.062)*exp(-dot(pool,pool)*21.)*(.5+brush);
+  #ifndef USE_INSTANCING
+   // Blur the mirror vertically, retaining bright neon without a second skyline.
+   if(strength>0.){
+    float scatter=.006+.038*smoothstep(1.,21.,dist);
+    vec2 offset=vec2(.003,scatter)*(grain-.5);
+    vec3 gloss=vec3(0.);
+    for(int i=-2;i<=2;i++){
+     vec2 tap=uv+offset+vec2(0.,float(i)*scatter*.54);
+     vec3 sampleColor=texture2D(image,clamp(tap,.002,.998)).rgb;
+     gloss+=sampleColor*smoothstep(.07,.56,max(sampleColor.r,max(sampleColor.g,sampleColor.b)));
+    }
+    color+=gloss*.2*strength*(.52+.82*brush);
+   }
+  #endif
+  color=(color+lip*vec3(.012,.023,.032))*(1.-gap*.84*(1.-smoothstep(9.,28.,dist)));
+  // Recessed light strips and amber locator lamps.
+  vec2 cell=abs(mod(world+8.,16.)-8.);
+  float lane=1.-smoothstep(.02,.03+min(aa.x,.08),cell.x);
+  float bar=1.-smoothstep(.05,.07+min(aa.y,.1),cell.y);
+  float marker=abs(mod(world.x+2.,4.)-2.);
+  color+=lane*vec3(.13,.23,.35);
+  color+=bar*(1.-smoothstep(.69,.73,abs(marker-1.)))*vec3(.19,.42,.56);
+  color+=bar*(1.-smoothstep(.1,.14,marker))*vec3(1.,.38,.036);
+  #ifndef USE_INSTANCING
+   float check=mod(floor(world.x*2.)+floor(world.y*2.),2.);
+   if(abs(world.y+6.)<.5&&abs(world.x)<16.)color=mix(color,vec3(.39,.48,.61)*check,.84);
+   float edge=max(abs(world.x),abs(world.y));
+   color+=(1.-smoothstep(.035,.14,abs(edge-76.)))*step(.45,fract(min(abs(world.x),abs(world.y))/4.))*vec3(.76,.21,.025);
+  #endif
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
  }`
@@ -110,7 +140,7 @@ function reflect(){
  renderer.setRenderTarget(null)
  floor.visible=true
 }
-// Keep transparent decks separate for depth sorting. Static opaque boxes
+// Static trim and structural boxes
 // share one geometry and use per-instance color in their group's space.
 function batchScenery(group){
  const parts=[]
@@ -528,13 +558,16 @@ let landing=true
 let r=new Ride(),state='ready',keys={},last=0,age=0
 
 const platforms=layouts.map(layout=>{
+ const sections=[]
+ function surfaceBox(parent,x,y,z,w,h,d){
+  parent.updateWorldMatrix(true,false)
+  const local=new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z)
+  sections.push(local.premultiply(parent.matrixWorld))
+ }
  const group=new T.Group()
  scene.add(group)
  for(const {x,w,ramp} of layout){
-  const deck=box(group,0x072334,x,topY-.12,0,w,.24,56)
-  Object.assign(deck.material,{transparent:true,opacity:.82,depthWrite:false})
-  for(let z=-28;z<=28;z+=4)box(group,0x235064,x,topY,z,w,.025,.045)
-  for(let u=-w/2;u<=w/2;u+=4)box(group,0x235064,x+u,topY,0,.045,.025,56)
+  surfaceBox(group,x,topY-.12,0,w,.24,56)
   for(const sign of [-1,1]){
    box(group,cyan,x+sign*w/2,topY,0,.16,.14,56)
    for(const side of [-1,1]){
@@ -548,8 +581,7 @@ const platforms=layouts.map(layout=>{
     group.add(slope);slope.position.set(x,y+dy/2,sign*(d+1))
     slope.rotation.x=-sign*Math.atan(dy/2)
     const length=Math.hypot(2,dy)+.03
-    const road=box(slope,0x12415a,0,-.09,0,ramp,.18,length)
-    Object.assign(road.material,{transparent:true,opacity:.82,depthWrite:false})
+    surfaceBox(slope,0,-.09,0,ramp,.18,length)
     for(const side of [-1,1]){
      box(slope,cyan,side*ramp/2,0,0,.18,.12,length)
      if(j%4===2)box(slope,0x83fffd,side*1.4,.04,0,3.3,.04,.32).rotation.y=-sign*side*.48
@@ -558,6 +590,11 @@ const platforms=layouts.map(layout=>{
   }
  }
  batchScenery(group)
+ if(sections.length){
+  const track=new T.InstancedMesh(cube,floor.material,sections.length)
+  sections.forEach((matrix,i)=>track.setMatrixAt(i,matrix))
+  group.add(track)
+ }
  return group
 })
 const rivals=[0xff4066,0x99ff32,0xcd72ff,0xff7633].map(color=>{
