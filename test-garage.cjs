@@ -52,6 +52,18 @@ for(let i=0;i<11;i++){
  $('#character').selectedIndex=i
  $('#character').oninput()
  assert.equal(standing.userData.characterIndex,i)
+ if(i>=5){
+  const pilot=displayBike.getObjectByName('pilot')
+  for(const chassis of [0,1,0]){
+   selectCycle(displayBike,chassis)
+   const fits=pilot.children.filter(m=>m.visible&&m.userData.character===i)
+   assert.equal(fits.length,1)
+   assert.equal(fits[0].userData.fit,chassis)
+   pose(displayBike,{turn:1,boost:true,time:1})
+   assert.equal(pilot.rotation.x,0)
+   assert.equal(pilot.rotation.z,0)
+  }
+ }
  if(i>=5&&i!==9){
   for(const root of [standing,displayBike.getObjectByName('pilot')]){
    const part=root.children.find(p=>p.visible&&p.userData.character===i)

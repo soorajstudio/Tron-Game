@@ -467,6 +467,7 @@ const finishes={paint:steel,rubber:0x080d14,ceramic:0x101925,titanium:0x637d8f}
 function selectCycle(model,type){
  const selected=type===1?1:0
  model.userData.chassis=selected
+ if(model.userData.characterIndex>=riderData.length)selectCharacter(model,model.userData.characterIndex)
  model.traverse(part=>{
   if(part.userData.chassisId!==undefined)part.visible=part.userData.chassisId===selected
  })
@@ -533,12 +534,13 @@ function riderFinish(info){
 function equipCast(model,index){
  const preview=model===standing
  const target=preview?model:model.getObjectByName('pilot')
- const key=index+(preview?'stand':'race')
- if(target.children.some(m=>m.userData.character===index))return
+ const chassis=preview?-1:(model.userData.chassis??0)
+ const key=index+'-'+chassis
+ if(target.children.some(m=>m.userData.character===index&&m.userData.fit===chassis))return
  if(!castCache.has(key)){
   const data=castMeshes[index-riderData.length]
   const geo=new T.BufferGeometry()
-  const coords=Float32Array.from(decodeCycle(data[preview?0:1],Int16Array),v=>v/10000)
+  const coords=Float32Array.from(decodeCycle(data[preview?0:chassis===1?5:1],Int16Array),v=>v/10000)
   geo.setAttribute('position',new T.BufferAttribute(coords,3))
   geo.setIndex(new T.BufferAttribute(decodeCycle(data[2],Uint16Array),1))
   geo.computeVertexNormals()
@@ -558,6 +560,7 @@ function equipCast(model,index){
   }
   const mesh=new T.Mesh(geo,mat)
   mesh.userData.character=index
+  mesh.userData.fit=chassis
   castCache.set(key,mesh)
  }
  target.add(castCache.get(key).clone())
@@ -567,7 +570,7 @@ function selectCharacter(model,index){
  if(choice>=riderData.length)equipCast(model,choice)
  model.userData.characterIndex=choice
  model.traverse(part=>{
-  if(part.userData.character!==undefined)part.visible=part.userData.character===choice
+  if(part.userData.character!==undefined)part.visible=part.userData.character===choice&&(part.userData.fit==null||part.userData.fit===(model===standing?-1:(model.userData.chassis??0)))
  })
 }
 box(frame,graphite,0,1.235,-.65,.875,.058,.062)
@@ -577,6 +580,11 @@ stem.userData.chassisId=1
 stem.visible=false
 function pose(model,b){
  const pilot=model.getObjectByName('pilot')
+ // The fitted rider leans with the frame. Additional pivoting breaks grip contact.
+ if(model.userData.characterIndex>=riderData.length){
+  pilot.rotation.set(0,0,0)
+  return
+ }
  pilot.rotation.z=-b.turn*.15
  pilot.rotation.x=(b.boost?-.15:0)+Math.sin(b.time*4)*.015
  pilot.getObjectByName('helmet').rotation.y=-b.turn*.37

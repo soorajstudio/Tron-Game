@@ -9,6 +9,7 @@ for i,n in enumerate(names):
  import numpy as np
  import bmesh
  parts=[]
+ skin=[]
  uvs=[]
  surfaces=[]
  for o in obs:
@@ -29,6 +30,9 @@ for i,n in enumerate(names):
   tri=np.array([t.vertices[:] for t in mesh.loop_triangles],dtype=int)
   if not len(tri):continue
   colors=np.zeros_like(pts)
+  if i>=4:
+   groups=[g.name for g in o.vertex_groups]
+   skin.extend([groups[max(v.groups,key=lambda g:g.weight).group] if v.groups else '' for v in mesh.vertices])
   for t in mesh.loop_triangles:
    name=o.material_slots[t.material_index].name
    surfaces.append(name)
@@ -41,4 +45,4 @@ for i,n in enumerate(names):
  for p,f,c,name in parts:
   faces.append(f+offset)
   offset+=len(p)
- np.savez(root/f'raw{i}',uv=uvs,surfaces=surfaces,p=np.concatenate([t[0] for t in parts]),tri=np.concatenate(faces),color=np.concatenate([t[2] for t in parts]),labels=np.concatenate([np.repeat(t[3],len(t[0])) for t in parts]))
+ np.savez(root/f'raw{i}',skin=skin,uv=uvs,surfaces=surfaces,p=np.concatenate([t[0] for t in parts]),tri=np.concatenate(faces),color=np.concatenate([t[2] for t in parts]),labels=np.concatenate([np.repeat(t[3],len(t[0])) for t in parts]))
