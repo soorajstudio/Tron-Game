@@ -508,8 +508,32 @@ riderData.forEach((model,index)=>{
   part.visible=index===0
  }
 })
+// Decode on first selection and share geometry across preview and race clones.
+const castCache=new Map()
+function equipCast(model,index){
+ const preview=model===standing
+ const target=preview?model:model.getObjectByName('pilot')
+ const key=index+(preview?'stand':'race')
+ if(target.children.some(m=>m.userData.character===index))return
+ if(!castCache.has(key)){
+  const data=castMeshes[index-riderData.length]
+  const geo=new T.BufferGeometry()
+  const coords=Float32Array.from(decodeCycle(data[preview?0:1],Int16Array),v=>v/10000)
+  geo.setAttribute('position',new T.BufferAttribute(coords,3))
+  geo.setIndex(new T.BufferAttribute(decodeCycle(data[2],Uint16Array),1))
+  const colors=Float32Array.from(decodeCycle(data[3],Uint8Array),v=>(v/255)**2.2)
+  geo.setAttribute('color',new T.BufferAttribute(colors,3))
+  geo.computeVertexNormals()
+  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.41,metalness:.24,side:T.DoubleSide})
+  const mesh=new T.Mesh(geo,mat)
+  mesh.userData.character=index
+  castCache.set(key,mesh)
+ }
+ target.add(castCache.get(key).clone())
+}
 function selectCharacter(model,index){
- const choice=Number.isInteger(index)&&riderData[index]?index:0
+ const choice=Number.isInteger(index)&&index>=0&&index<riderData.length+castMeshes.length?index:0
+ if(choice>=riderData.length)equipCast(model,choice)
  model.userData.characterIndex=choice
  model.traverse(part=>{
   if(part.userData.character!==undefined)part.visible=part.userData.character===choice

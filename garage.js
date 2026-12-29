@@ -137,7 +137,7 @@ frame.traverse(part=>{
  }
 })
 let chassis=0
-const castNames=['Apex','Nova','Titan','Lyra','Echo']
+const castNames=['Apex','Nova','Titan','Lyra','Echo','Sol','Ruby','Frost','Iris','Scout','Orion']
 function finish(config){
  selectCycle(bike,config.chassis)
  selectCycle(displayBike,config.chassis)
@@ -228,14 +228,18 @@ function highlightPreset(){
  const selected=$('#character').selectedIndex
  $('#bikeName').textContent=standing.visible?castNames[selected]:'LC · '+palette[chassis][0]
  for(const b of document.querySelectorAll('#swatches button'))b.setAttribute('aria-pressed',String(Number(b.dataset.model)===chassis))
- for(const b of document.querySelectorAll('#cast button'))b.setAttribute('aria-pressed',String(Number(b.dataset.rider)===selected))
+ for(const b of document.querySelectorAll('#cast button')){
+  const active=Number(b.dataset.rider)===selected
+  b.setAttribute('aria-pressed',String(active))
+  if(active&&standing.visible&&studio.open)b.scrollIntoView({inline:'nearest',block:'nearest'})
+ }
 }
 if(typeof window!=='undefined'){
  $('#bayTabs').onclick=e=>{if(e.target.dataset.tab)switchTab(e.target.dataset.tab)}
  for(const [i,name] of castNames.entries()){
   const b=document.createElement('button')
   b.dataset.rider=i
-  b.innerHTML='<strong>'+name+'</strong><small>'+(i%2||i===4?'Female':'Male')+'</small>'
+  b.innerHTML='<strong>'+name+'</strong><small>'+(['Male','Female','Male','Female','Female','Warrior','Racer','Cyber','Runner','Survivor','Pilot'][i])+'</small>'
   b.onclick=()=>{$('#character').selectedIndex=i;$('#character').oninput()}
   $('#cast').append(b)
  }

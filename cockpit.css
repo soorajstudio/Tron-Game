@@ -256,8 +256,8 @@ body:has(#studio[open]) canvas{background:#010913 url(workshop.png) center/100% 
 #studio #swatches[hidden]{display:none}
 #studio #swatches button:disabled{color:#76919d;background:#06131f;cursor:not-allowed;filter:none;outline:none}
 #studio #swatches button:disabled svg{filter:none;height:52%;margin:3% auto}
-#cast:not([hidden]){position:absolute;inset:auto 6% 4%;height:14%;display:grid;grid-template-columns:repeat(5,1fr);gap:1vw}
-#studio #cast button{display:grid;place-content:center;gap:.32em;font-size:1.18em;background:linear-gradient(#12415b,#031322 60%,#0d4358)}
+#cast:not([hidden]){position:absolute;inset:auto 6% 4%;height:14%;display:grid;grid-auto-flow:column;grid-auto-columns:max(103px,calc((100% - 5vw)/6));overflow-x:auto;scroll-snap-type:x proximity;scrollbar-color:#54ffff #031222;gap:1vw}
+#studio #cast button{scroll-snap-align:start;display:grid;place-content:center;gap:.32em;font-size:1.18em;background:linear-gradient(#12415b,#031322 60%,#0d4358)}
 #studio #cast small{font-size:.63em;letter-spacing:.15em;color:#9cefff}
 #studio #cast button[aria-pressed=true]{background:linear-gradient(#beffff,#17e8ff 65%,#008aae);color:#001828}
 #studio #cast button[aria-pressed=true] small{color:#07324a}
