@@ -37,7 +37,7 @@ const server=http.createServer((req,res)=>{
   res.writeHead(200,{'Content-Type':'text/event-stream','X-Accel-Buffering':'no'})
   const code=q.get('code')
   let room=rooms.get(code)
-  const p={res,chassis:q.get('chassis')==='1'?1:0,character:/^(?:[0-9]|10)$/.test(q.get('character'))?Number(q.get('character')):0,token:crypto.randomUUID(),mask:0,name:(q.get('name')||'Rider').slice(0,14),color:/^#[a-f0-9]{6}$/i.test(q.get('color'))?q.get('color'):'#44ffff'}
+  const p={res,chassis:q.get('chassis')==='1'?1:0,character:q.get('character')==='8'?4:/^(?:[0-79]|10)$/.test(q.get('character'))?Number(q.get('character')):0,token:crypto.randomUUID(),mask:0,name:(q.get('name')||'Rider').slice(0,14),color:/^#[a-f0-9]{6}$/i.test(q.get('color'))?q.get('color'):'#44ffff'}
   if(!code&&rooms.size<64){
    let id
    do{id=crypto.randomBytes(4).toString('hex').toUpperCase()}while(rooms.has(id))

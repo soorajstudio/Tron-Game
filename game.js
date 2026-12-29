@@ -565,8 +565,10 @@ function equipCast(model,index){
  }
  target.add(castCache.get(key).clone())
 }
+// Saved profiles and rooms use stable IDs, independent of menu order.
+const riderIds=[0,1,2,3,4,5,6,7,9,10]
 function selectCharacter(model,index){
- const choice=Number.isInteger(index)&&index>=0&&index<riderData.length+castMeshes.length?index:0
+ const choice=riderIds.includes(index)?index:4
  if(choice>=riderData.length)equipCast(model,choice)
  model.userData.characterIndex=choice
  model.traverse(part=>{

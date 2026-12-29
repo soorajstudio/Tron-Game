@@ -127,6 +127,7 @@ profile.bikes??=[
 profile.bikes.forEach((config,i)=>{
  config.chassis=(config.chassis??Number(i===1))===1?1:0
  config.character??=i%4
+ if(!riderIds.includes(config.character))config.character=4
 })
 // The rivals were cloned from the bike. Isolate body materials for the preview.
 const panels=[]
@@ -137,7 +138,7 @@ frame.traverse(part=>{
  }
 })
 let chassis=0
-const castNames=['Apex','Nova','Titan','Lyra','Echo','Sol','Ruby','Frost','Iris','Scout','Orion']
+const castNames=['Apex','Nova','Titan','Lyra','Echo','Sol','Ruby','Frost','Scout','Orion']
 function finish(config){
  selectCycle(bike,config.chassis)
  selectCycle(displayBike,config.chassis)
@@ -156,12 +157,12 @@ function restoreBike(team=false){
  $('#color1').value=config.neon
 }
 function draftBike(){
- return {chassis,character:$('#character').selectedIndex,name:$('#alias').value.trim()||'Rider',paint:$('#paint').selectedIndex,neon:$('#neon').value,beam:$('#beam').value}
+ return {chassis,character:riderIds[$('#character').selectedIndex],name:$('#alias').value.trim()||'Rider',paint:$('#paint').selectedIndex,neon:$('#neon').value,beam:$('#beam').value}
 }
 function inspectSlot(){
  const config=profile.bikes[$('#slot').selectedIndex]
  chassis=config.chassis
- $('#character').selectedIndex=config.character??0
+ $('#character').selectedIndex=riderIds.indexOf(config.character)
  $('#alias').value=config.name
  $('#paint').selectedIndex=config.paint
  $('#neon').value=config.neon
@@ -239,7 +240,7 @@ if(typeof window!=='undefined'){
  for(const [i,name] of castNames.entries()){
   const b=document.createElement('button')
   b.dataset.rider=i
-  b.innerHTML='<strong>'+name+'</strong><small>'+(['Male','Female','Male','Female','Female','Warrior','Racer','Cyber','Runner','Survivor','Pilot'][i])+'</small>'
+  b.innerHTML='<strong>'+name+'</strong><small>'+(['Male','Female','Male','Female','Female','Warrior','Racer','Cyber','Survivor','Pilot'][i])+'</small>'
   b.onclick=()=>{$('#character').selectedIndex=i;$('#character').oninput()}
   $('#cast').append(b)
  }

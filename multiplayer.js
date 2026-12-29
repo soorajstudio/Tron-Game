@@ -4,7 +4,7 @@ const accents=[trail.material]
 frame.traverse(m=>{if(m.material?.color?.getHex()===cyan)accents.push(m.material)})
 accents.push(glow.material)
 function playerInfo(n){
- return {chassis:n===1?bike.userData.chassis:1-bike.userData.chassis,character:n===1?bike.userData.characterIndex:$('#rivalCharacter').selectedIndex,name:$('#name'+n).value.trim()||'Rider '+n,color:$('#color'+n).value}
+ return {chassis:n===1?bike.userData.chassis:1-bike.userData.chassis,character:n===1?bike.userData.characterIndex:riderIds[$('#rivalCharacter').selectedIndex],name:$('#name'+n).value.trim()||'Rider '+n,color:$('#color'+n).value}
 }
 function begin(players,arena,index=0){
  selectCycle(bike,players[0].chassis)

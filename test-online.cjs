@@ -37,10 +37,10 @@ async function run(){
   const info=await next()
   return {...info,next,controller,send:arg=>fetch(base+'/input?code='+info.code+'&'+arg,{method:'POST',headers:{Authorization:info.token}})}
  }
- const a=await join(),b=await join(a.code,1,4)
+ const a=await join(),b=await join(a.code,8,4)
  const start=await a.next()
  assert.equal(start.index,0)
- assert.deepEqual(start.roster.map(p=>p.character),[10,1])
+ assert.deepEqual(start.roster.map(p=>p.character),[10,4])
  assert.deepEqual(start.roster.map(p=>p.chassis),[1,0])
  assert.equal((await b.next()).index,1)
  assert((await join(a.code)).error)

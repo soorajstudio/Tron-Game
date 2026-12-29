@@ -48,8 +48,11 @@ selectCycle(displayBike,4)
 assert.equal(displayBike.userData.chassis,0)
 switchTab('riders')
 assert(standing.visible&&!displayBike.visible&&$('#swatches').hidden)
-for(let i=0;i<11;i++){
- $('#character').selectedIndex=i
+assert.equal(castMeshes[3],null)
+selectCharacter(bike,8)
+assert.equal(bike.userData.characterIndex,4)
+for(const [slot,i] of riderIds.entries()){
+ $('#character').selectedIndex=slot
  $('#character').oninput()
  assert.equal(standing.userData.characterIndex,i)
  if(i>=5){
@@ -74,7 +77,7 @@ for(let i=0;i<11;i++){
    for(const src of [info?.map,info?.normalMap,info?.orm])if(src)assert(fs.existsSync(src))
   }
  }
- assert.equal($('#bikeName').textContent,castNames[i])
+ assert.equal($('#bikeName').textContent,castNames[slot])
  assert(displayBike.getObjectByName('pilot').children.some(p=>p.visible&&p.userData.character===i))
 }
 $('#alias').value='Nova';$('#beam').value='#77aaee'

@@ -7,6 +7,9 @@ def pack(a,t):
 
 models=[]
 for i in range(6):
+    if i==3:
+        models.append(None)  # retired ID 8
+        continue
     src=np.load('raw%d.npz'%i)
     pts=src['p']
     tri=src['tri']

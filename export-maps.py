@@ -9,6 +9,7 @@ dest.mkdir(exist_ok=True)
 names=['SuperPoweredGoldenWarrior','Woman_01','FuturisticGirl','woman_63_10K','Survival_Character','Scifi+Male+uv']
 materials={}
 for i,name in enumerate(names):
+ if i==3:continue
  with (source/(name+'.glb')).open('rb') as f:
   f.seek(12)
   length,kind=struct.unpack('<I4s',f.read(8))
