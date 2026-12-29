@@ -52,6 +52,16 @@ for(let i=0;i<11;i++){
  $('#character').selectedIndex=i
  $('#character').oninput()
  assert.equal(standing.userData.characterIndex,i)
+ if(i>=5&&i!==9){
+  for(const root of [standing,displayBike.getObjectByName('pilot')]){
+   const part=root.children.find(p=>p.visible&&p.userData.character===i)
+   assert.equal(part.geometry.attributes.uv.count,part.geometry.attributes.position.count)
+   assert.equal(part.geometry.groups.reduce((sum,g)=>sum+g.count,0),part.geometry.index.count)
+  }
+  for(const [,info] of castMeshes[i-5][4]){
+   for(const src of [info?.map,info?.normalMap,info?.orm])if(src)assert(fs.existsSync(src))
+  }
+ }
  assert.equal($('#bikeName').textContent,castNames[i])
  assert(displayBike.getObjectByName('pilot').children.some(p=>p.visible&&p.userData.character===i))
 }

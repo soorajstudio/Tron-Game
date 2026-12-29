@@ -509,7 +509,27 @@ riderData.forEach((model,index)=>{
  }
 })
 // Decode on first selection and share geometry across preview and race clones.
-const castCache=new Map()
+const castCache=new Map(),riderMaps=new Map()
+function riderMap(path,color=false){
+ if(!path||typeof window==='undefined')return null
+ if(!riderMaps.has(path)){
+  const texture=new T.TextureLoader().load(path)
+  texture.wrapS=texture.wrapT=T.RepeatWrapping
+  if(color)texture.colorSpace=T.SRGBColorSpace
+  riderMaps.set(path,texture)
+ }
+ return riderMaps.get(path)
+}
+function riderFinish(info){
+ if(!info)return new T.MeshStandardMaterial({color:0x182128,roughness:.8})
+ const orm=riderMap(info.orm)
+ return new T.MeshStandardMaterial({
+  map:riderMap(info.map,true),normalMap:riderMap(info.normalMap),
+  normalScale:new T.Vector2().setScalar(info.normalScale??1),
+  roughness:info.roughness,metalness:info.metalness,
+  roughnessMap:orm,metalnessMap:orm,side:T.DoubleSide,alphaTest:.35
+ })
+}
 function equipCast(model,index){
  const preview=model===standing
  const target=preview?model:model.getObjectByName('pilot')
@@ -521,10 +541,21 @@ function equipCast(model,index){
   const coords=Float32Array.from(decodeCycle(data[preview?0:1],Int16Array),v=>v/10000)
   geo.setAttribute('position',new T.BufferAttribute(coords,3))
   geo.setIndex(new T.BufferAttribute(decodeCycle(data[2],Uint16Array),1))
-  const colors=Float32Array.from(decodeCycle(data[3],Uint8Array),v=>(v/255)**2.2)
-  geo.setAttribute('color',new T.BufferAttribute(colors,3))
   geo.computeVertexNormals()
-  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.41,metalness:.24,side:T.DoubleSide})
+  let mat
+  if(data[4]){
+   geo.setAttribute('uv',new T.BufferAttribute(decodeCycle(data[3],Float32Array),2))
+   let offset=0
+   mat=data[4].map(([count,info],slot)=>{
+    geo.addGroup(offset,count,slot)
+    offset+=count
+    return riderFinish(info)
+   })
+  }else{
+   const colors=Float32Array.from(decodeCycle(data[3],Uint8Array),v=>(v/255)**2.2)
+   geo.setAttribute('color',new T.BufferAttribute(colors,3))
+   mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.41,metalness:.24,side:T.DoubleSide})
+  }
   const mesh=new T.Mesh(geo,mat)
   mesh.userData.character=index
   castCache.set(key,mesh)
@@ -631,7 +662,7 @@ const platforms=layouts.map(layout=>{
 const rivals=[0xff4066,0x99ff32,0xcd72ff,0xff7633].map(color=>{
  const model=bike.clone();model.rotation.order='YXZ'
  model.traverse(m=>{
-  if(m.material&&m.material.color.getHex()===cyan){
+  if(m.material?.color?.getHex()===cyan){
    m.material=m.material.clone();m.material.color.setHex(color)
   }
  })
@@ -640,7 +671,7 @@ const rivals=[0xff4066,0x99ff32,0xcd72ff,0xff7633].map(color=>{
  Object.assign(wall.material,{transparent:true,opacity:1,map:beamMap,depthWrite:false,side:T.DoubleSide})
  scene.add(model)
  const accents=[]
- model.traverse(m=>{if(m.material?.color.getHex()===color)accents.push(m.material)})
+ model.traverse(m=>{if(m.material?.color?.getHex()===color)accents.push(m.material)})
  return {model,wall,color,accents}
 })
 function updateRivals(bots=match.bots){

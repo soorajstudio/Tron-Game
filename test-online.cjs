@@ -8,6 +8,9 @@ async function run(){
  const base='http://127.0.0.1:'+server.address().port
  assert.equal((await fetch(base+'/recovery.log')).status,404)
  assert.equal((await fetch(base+'/multiplayer.js')).status,200)
+ const map=await fetch(base+'/rider-maps/0-0.webp')
+ assert.equal(map.headers.get('content-type'),'image/webp')
+ assert.equal(Buffer.from(await map.arrayBuffer()).toString('ascii',8,12),'WEBP')
  for(const asset of ['pulse.wav','cues.wav']){
   const response=await fetch(base+'/'+asset)
   assert.equal(response.headers.get('content-type'),'audio/wav')

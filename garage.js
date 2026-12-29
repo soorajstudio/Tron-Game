@@ -131,7 +131,7 @@ profile.bikes.forEach((config,i)=>{
 // The rivals were cloned from the bike. Isolate body materials for the preview.
 const panels=[]
 frame.traverse(part=>{
- if(part.material?.color.getHex()===steel){
+ if(part.material?.color?.getHex()===steel){
   part.material=part.material.clone()
   panels.push(part.material)
  }
@@ -193,7 +193,7 @@ const suitLights=[]
 const uprightHead=head.clone()
 uprightHead.position.set(0,1.69,0);uprightHead.scale.setScalar(.81)
 standing.add(uprightHead)
-standing.traverse(m=>{if(m.material?.color.getHex()===cyan)suitLights.push(m.material)})
+standing.traverse(m=>{if(m.material?.color?.getHex()===cyan)suitLights.push(m.material)})
 standing.visible=false;showroom.add(standing)
 restoreBike()
 displayBike.getObjectByName('shield').visible=false
