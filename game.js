@@ -514,7 +514,8 @@ const castCache=new Map(),riderMaps=new Map()
 function riderMap(path,color=false){
  if(!path||typeof window==='undefined')return null
  if(!riderMaps.has(path)){
-  const texture=new T.TextureLoader().load(path)
+  const source=window.localRiderTextures?.[path]||path
+  const texture=new T.TextureLoader().load(source)
   texture.wrapS=texture.wrapT=T.RepeatWrapping
   if(color)texture.colorSpace=T.SRGBColorSpace
   riderMaps.set(path,texture)
