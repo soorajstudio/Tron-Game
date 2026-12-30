@@ -1,6 +1,6 @@
 const http=require('node:http'),fs=require('node:fs'),crypto=require('node:crypto')
 const path=require('node:path')
-const files=['workshop.png','index.html','cockpit.css','three.min.js','ride.js','match.js','riders.js','echo.js','cast.js','ember.js','cycle.js','game.js','duel.js','multiplayer.js','garage.js','pulse.wav','cues.wav']
+const files=['workshop.png','index.html','cockpit.css','three.min.js','ride.js','match.js','riders.js','echo.js','riders-ember.js','echo-ember.js','cast.js','ember.js','cycle.js','game.js','duel.js','multiplayer.js','garage.js','pulse.wav','cues.wav']
 for(const name of fs.readdirSync(path.join(__dirname,'rider-maps'))){
  if(/^\d+-\d+\.webp$/.test(name))files.push('rider-maps/'+name)
 }

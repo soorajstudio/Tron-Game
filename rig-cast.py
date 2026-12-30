@@ -14,7 +14,8 @@ bpy.context.preferences.filepaths.save_version=0
 names=['Sol','Ruby','Frost','Iris','Scout','Orion']
 # Shoulder, elbow, wrist, hip, knee, ankle, neck and rigid head threshold.
 fits=[
- [( .095,.698,0),(.232,.675,0),(.36,.664,.017),(.064,.445,0),(.091,.246,0),(.098,.055,.015),(.762,.777)],
+ # Sol's chin extends below .777. Keep the entire jaw on the head bone.
+ [( .095,.698,0),(.232,.675,0),(.36,.664,.017),(.064,.445,0),(.091,.246,0),(.098,.055,.015),(.762,.735)],
  [(.094,.76,-.015),(.235,.736,-.02),(.366,.722,-.016),(.056,.515,0),(.058,.282,0),(.055,.052,.016),(.824,.837)],
  [(.092,.78,.012),(.223,.774,.012),(.343,.772,.017),(.057,.52,0),(.05,.296,-.012),(.05,.055,0),(.837,.85)],
  [(.09,.774,.01),(.106,.625,.076),(.097,.492,.094),(.05,.517,0),(.045,.266,-.087),(.035,.053,-.119),(.824,.841)],
@@ -164,7 +165,7 @@ def bake(i):
         bpy.context.scene.frame_set(frame+1)
         ride=frame!=0
         seat=np.array([0,.108 if i==0 else .137,[-.04,-.04,-.09,-.05,-.052,-.062][i] if frame==1 else -.105]) if ride else base*height
-        tilt=([1.02,1.04,1.03,.99,1.00,.985][i]+.035*(frame==2)) if ride else 0
+        tilt=(1.58 if frame==2 else [1.02,1.04,1.03,.99,1.00,.985][i]) if ride else 0
         rootmove=Matrix.Translation(Vector(seat-base*height))
         lean=Matrix.Translation(Vector(seat))@Matrix.Rotation(-tilt,4,'X')@Matrix.Translation(-Vector(base*height))
         neckpose=np.array(lean@Vector(pivot*height))
@@ -180,6 +181,7 @@ def bake(i):
                 start=np.array((lean if arm else rootmove)@Vector(a))
                 if ride:
                     goal=np.array([sign*.38,.207,-.937 if i==3 else -.909] if arm else [sign*.422,-.435,.155 if frame==1 else .126])
+                    if arm and frame==2:goal=np.array([sign*.43,-.20,-.87])
                     pole=np.array([sign*.83,-1.,.54] if arm else [sign*.41,-.18,-1])
                 else:
                     goal=np.array([sign*.34,a[1]-.53,-.06])
@@ -188,6 +190,7 @@ def bake(i):
                 transforms[first]=transform(a,b,start,joint)
                 transforms[second]=transform(b,c,joint,end)
                 direction=([0,-.43,-1] if ride else [0,-1,-.15]) if arm else [0,-.25,-1]
+                if arm and frame==2:direction=[0,-1,-.2]
                 if i==3 and arm:
                     d=np.array([.108,.405,.093] if sign>0 else [-.046,.452,-.226])*height
                     direction=[0,-.12,-1]
@@ -210,7 +213,7 @@ def bake(i):
     rig.rotation_euler.x=np.pi/2
     rig.location.x=(i-2.5)*1.6
 
-for i in range(6):bake(i)
+for i in [0,1,2,4,5]:bake(i)
 bpy.context.scene.frame_start=1
 bpy.context.scene.frame_end=3
 bpy.context.scene.frame_set(1)

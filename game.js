@@ -467,7 +467,7 @@ const finishes={paint:steel,rubber:0x080d14,ceramic:0x101925,titanium:0x637d8f}
 function selectCycle(model,type){
  const selected=type===1?1:0
  model.userData.chassis=selected
- if(model.userData.characterIndex>=riderData.length)selectCharacter(model,model.userData.characterIndex)
+ if(model.userData.characterIndex!==undefined)selectCharacter(model,model.userData.characterIndex)
  model.traverse(part=>{
   if(part.userData.chassisId!==undefined)part.visible=part.userData.chassisId===selected
  })
@@ -494,10 +494,11 @@ const legs=new T.Group()
 legs.name='leg';frame.add(legs)
 const standing=new T.Group()
 const riderJoints={pilot:rider,helmet:head,leg:legs,stand:standing}
-riderData.forEach((model,index)=>{
+for(const [fit,roster] of [riderData,riderEmberData].entries())roster.forEach((model,index)=>{
  const colors={shell:0x425570,glass:0x092136,trim:0xc9edff,plate:[0x28405b,0xe0e6eb,0xba4920,0x8c49ce][index],suit:0x121b2a,visor:0x041429}
  for(const [key,[positions,indices]] of Object.entries(model)){
   const [joint,finish]=key.split(':')
+  if(fit===1&&joint==='stand')continue
   const geo=new T.BufferGeometry()
   const coords=Float32Array.from(decodeCycle(positions,Int16Array),v=>v/10000)
   geo.setAttribute('position',new T.BufferAttribute(coords,3))
@@ -506,7 +507,8 @@ riderData.forEach((model,index)=>{
   const parent=riderJoints[joint]
   const part=finish==='neon'?mesh(parent,geo,cyan,0,0,0):alloy(parent,geo,colors[finish],0,0,0,finish==='visor' ? .1 : .32)
   part.userData.character=index
-  part.visible=index===0
+  if(joint!=='stand')part.userData.fit=fit
+  part.visible=index===0&&fit===0
  }
 })
 // Decode on first selection and share geometry across preview and race clones.
@@ -573,18 +575,15 @@ function selectCharacter(model,index){
  if(choice>=riderData.length)equipCast(model,choice)
  model.userData.characterIndex=choice
  model.traverse(part=>{
-  if(part.userData.character!==undefined)part.visible=part.userData.character===choice&&(part.userData.fit==null||part.userData.fit===(model===standing?-1:(model.userData.chassis??0)))
+  if(part.userData.character!==undefined)part.visible=part.userData.character===choice&&(part.userData.fit==null||part.userData.fit===(model===standing?-1:(model.userData.chassis??0))||(model===standing&&part.userData.fit===0))
  })
 }
-box(frame,graphite,0,1.235,-.65,.875,.058,.062)
-// Connect the grips to the imported bike's lower steering column.
-const stem=box(frame,graphite,0,1.08,-.64,.085,.32,.08)
-stem.userData.chassisId=1
-stem.visible=false
+const handlebar=box(frame,graphite,0,1.235,-.65,.875,.058,.062)
+handlebar.userData.chassisId=0
 function pose(model,b){
  const pilot=model.getObjectByName('pilot')
  // The fitted rider leans with the frame. Additional pivoting breaks grip contact.
- if(model.userData.characterIndex>=riderData.length){
+ if(model.userData.characterIndex>=riderData.length||model.userData.chassis===1){
   pilot.rotation.set(0,0,0)
   return
  }

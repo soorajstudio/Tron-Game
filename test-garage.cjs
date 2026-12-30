@@ -11,7 +11,7 @@ THREE.WebGLRenderer=class{
  setRenderTarget(){} setSize(){} clear(){} setViewport(){} setScissor(){} setScissorTest(){}
  render(scene,camera){if(camera.isOrthographicCamera)views++}
 }
-const scripts=['ride.js','match.js','duel.js','riders.js','echo.js','cast.js','ember.js','cycle.js','game.js','multiplayer.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')
+const scripts=['ride.js','match.js','duel.js','riders.js','echo.js','riders-ember.js','echo-ember.js','cast.js','ember.js','cycle.js','game.js','multiplayer.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')
 
 const Audio=class {play(){return Promise.resolve()}}
 const localStorage={getItem(){},setItem(k,v){this.saved=JSON.parse(v)}}
@@ -49,12 +49,34 @@ assert.equal(displayBike.userData.chassis,0)
 switchTab('riders')
 assert(standing.visible&&!displayBike.visible&&$('#swatches').hidden)
 assert.equal(castMeshes[3],null)
+for(const chassis of [0,1,0]){
+ selectCycle(bike,chassis)
+ assert.equal(handlebar.visible,chassis===0)
+}
+// Sol's entire face, including the lower jaw, must move rigidly on both bikes.
+const solStand=decodeCycle(castMeshes[0][0],Int16Array)
+for(const slot of [1,5]){
+ const seated=decodeCycle(castMeshes[0][slot],Int16Array)
+ const deltas=[[],[],[]]
+ for(let v=0;v<solStand.length;v+=3){
+  if(solStand[v+1]<.74*2.04*10000)continue
+  for(let axis=0;axis<3;axis++)deltas[axis].push(seated[v+axis]-solStand[v+axis])
+ }
+ for(const values of deltas)assert(Math.max(...values)-Math.min(...values)<=2,'Sol jaw must stay attached to head')
+}
 selectCharacter(bike,8)
 assert.equal(bike.userData.characterIndex,4)
 for(const [slot,i] of riderIds.entries()){
  $('#character').selectedIndex=slot
  $('#character').oninput()
  assert.equal(standing.userData.characterIndex,i)
+ for(const chassis of [0,1,0]){
+  selectCycle(displayBike,chassis)
+  const parts=[]
+  displayBike.traverse(p=>{if(p.visible&&p.userData.character===i&&p.userData.fit!==undefined)parts.push(p)})
+  assert(parts.length>0)
+  assert(parts.every(p=>p.userData.fit===chassis))
+ }
  if(i>=5){
   const pilot=displayBike.getObjectByName('pilot')
   for(const chassis of [0,1,0]){
