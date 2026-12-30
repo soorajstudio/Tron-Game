@@ -50,7 +50,7 @@ def bake(i):
     p=p[:,[0,2,1]]
     x,y,z=p.T
     faces=src['tri']
-    height=[2.04,1.97,1.99,1.92,1.95,1.94][i]
+    height=[2.35,1.97,1.99,1.92,1.95,1.94][i]
     neck,cut= fits[i][-1]
     base=np.array([0,*fits[i][3][1:]])
     pivot=np.array([0,neck,fits[i][0][2]])
@@ -166,6 +166,9 @@ def bake(i):
         ride=frame!=0
         seat=np.array([0,.108 if i==0 else .137,[-.04,-.04,-.09,-.05,-.052,-.062][i] if frame==1 else -.105]) if ride else base*height
         tilt=(1.58 if frame==2 else [1.02,1.04,1.03,.99,1.00,.985][i]) if ride else 0
+        if i==0 and frame==2:
+            seat=np.array([0,.14,-.62])
+            tilt=1.4
         rootmove=Matrix.Translation(Vector(seat-base*height))
         lean=Matrix.Translation(Vector(seat))@Matrix.Rotation(-tilt,4,'X')@Matrix.Translation(-Vector(base*height))
         neckpose=np.array(lean@Vector(pivot*height))
@@ -182,11 +185,14 @@ def bake(i):
                 if ride:
                     goal=np.array([sign*.38,.207,-.937 if i==3 else -.909] if arm else [sign*.422,-.435,.155 if frame==1 else .126])
                     if arm and frame==2:goal=np.array([sign*.43,-.20,-.87])
+                    # Sol's wrists sit above the imported Cube.003 side grips.
+                    if i==0 and arm and frame==2:goal=np.array([sign*.63,-.23,-1.28])
                     pole=np.array([sign*.83,-1.,.54] if arm else [sign*.41,-.18,-1])
                 else:
                     goal=np.array([sign*.34,a[1]-.53,-.06])
                     pole=np.array([sign*.4,0,1])
                 joint,end=solve(a,b,c,start,goal,pole)
+                if i==0 and arm and frame==2:assert np.linalg.norm(end-goal)<.01,'Sol must reach the side grips'
                 transforms[first]=transform(a,b,start,joint)
                 transforms[second]=transform(b,c,joint,end)
                 direction=([0,-.43,-1] if ride else [0,-1,-.15]) if arm else [0,-.25,-1]

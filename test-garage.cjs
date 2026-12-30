@@ -16,7 +16,7 @@ const scripts=['ride.js','match.js','duel.js','riders.js','echo.js','riders-embe
 const Audio=class {play(){return Promise.resolve()}}
 const localStorage={getItem(){},setItem(k,v){this.saved=JSON.parse(v)}}
 document.addEventListener=()=>{}
-eval(scripts+'\n'+fs.readFileSync('garage.js','utf8')+`
+eval(scripts+'\n'+fs.readFileSync('workshop.js','utf8')+'\n'+fs.readFileSync('garage.js','utf8')+`
 showHome()
 assert(landing&&menu.hidden)
 $('#launch').onclick()
@@ -59,7 +59,7 @@ for(const slot of [1,5]){
  const seated=decodeCycle(castMeshes[0][slot],Int16Array)
  const deltas=[[],[],[]]
  for(let v=0;v<solStand.length;v+=3){
-  if(solStand[v+1]<.74*2.04*10000)continue
+  if(solStand[v+1]<.74*2.35*10000)continue
   for(let axis=0;axis<3;axis++)deltas[axis].push(seated[v+axis]-solStand[v+axis])
  }
  for(const values of deltas)assert(Math.max(...values)-Math.min(...values)<=2,'Sol jaw must stay attached to head')

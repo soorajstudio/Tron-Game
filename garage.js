@@ -187,8 +187,26 @@ $('#applyBike').onclick=()=>{
 }
 $('#cancelBike').onclick=()=>studio.close()
 studio.onclose=()=>{restoreBike();menu.hidden=landing;$('#landing').hidden=!landing}
-const showroom=new T.Scene()
-showroom.environment=scene.environment
+const showroom=buildWorkshop(T,scene.environment)
+const workshopFloor=showroom.userData.workshop.floor
+const workshopReflection=new T.WebGLRenderTarget(512,320)
+const workshopMirror=new T.PerspectiveCamera(),workshopProjector=new T.Matrix4()
+workshopFloor.material=new T.ShaderMaterial({
+ uniforms:{image:{value:workshopReflection.texture},projector:{value:workshopProjector},strength:{value:.35}},
+ vertexShader:`uniform mat4 projector;varying vec4 projected;varying vec2 tile;
+ void main(){vec4 p=modelMatrix*vec4(position,1.);tile=p.xz;projected=projector*p;gl_Position=projectionMatrix*viewMatrix*p;}`,
+ fragmentShader:`uniform sampler2D image;uniform float strength;varying vec4 projected;varying vec2 tile;
+ void main(){vec2 uv=projected.xy/projected.w*.5+.5;
+ vec2 edge=abs(fract(tile*.5)-.5);float seam=smoothstep(.49,.499,max(edge.x,edge.y));
+ vec3 color=mix(vec3(.012,.025,.038),vec3(.002,.005,.009),seam);
+ if(strength>0.&&projected.w>0.&&min(uv.x,uv.y)>0.&&max(uv.x,uv.y)<1.){
+ vec3 reflected=texture2D(image,uv).rgb*.6;
+ reflected+=(texture2D(image,uv+vec2(.0015,.001)).rgb+texture2D(image,uv-vec2(.0015,.001)).rgb)*.2;
+ color+=reflected*strength*(1.-seam*.6);}
+ gl_FragColor=vec4(color,1.);
+ #include <colorspace_fragment>
+ }`
+})
 const displayBike=bike.clone()
 const suitLights=[]
 const uprightHead=head.clone()
@@ -198,19 +216,39 @@ standing.traverse(m=>{if(m.material?.color?.getHex()===cyan)suitLights.push(m.ma
 standing.visible=false;showroom.add(standing)
 restoreBike()
 displayBike.getObjectByName('shield').visible=false
-showroom.add(displayBike,rimLight.clone(),new T.HemisphereLight(0xdeffff,0x317091,2))
+showroom.add(displayBike,rimLight.clone(),new T.HemisphereLight(0xdeffff,0x317091,.3))
+if(renderer.shadowMap){renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap}
+for(const root of [displayBike,standing])root.traverse(m=>{if(m.isMesh)m.castShadow=true})
 const displayCam=new T.PerspectiveCamera(29,1,.1,50)
 function drawStudio(){
  const aspect=innerWidth/innerHeight,portrait=aspect<1.13
  const a=Number($('#orbit').value)*Math.PI/180+(standing.visible?1.24:0)
- const distance=standing.visible?(portrait?14:7.4):portrait?Math.max(12,10/aspect):Math.max(8,18/aspect)
+ const distance=standing.visible?(portrait?7.2:7.4):8.8
+ displayCam.fov=portrait?55:29
  displayCam.aspect=aspect
  displayCam.updateProjectionMatrix()
  displayCam.position.set(Math.sin(a)*distance,1.1+distance*.125,Math.cos(a)*distance)
  displayCam.lookAt(0,standing.visible ? .95 : .68,0)
- displayCam.rotateX(portrait?-.088:Math.atan(.517*(.126-(standing.visible?1.84:1.315)/distance)))
+ displayCam.rotateX(portrait?(standing.visible?-.24:-.20):Math.atan(.517*(.126-(standing.visible?1.84:1.315)/distance)))
  displayCam.rotateY(portrait?0:-.016*aspect)
- renderer.render(showroom,displayCam)
+ showroom.userData.workshop.halo.rotation.y+=.001
+ showroom.userData.workshop.key.castShadow=profile.quality!==0
+ const floorY=workshopFloor.position.y
+ workshopFloor.material.uniforms.strength.value=profile.quality===0?0:.38
+ if(profile.quality!==0){
+  const width=profile.quality===2?768:384,height=Math.round(width/aspect)
+  if(workshopReflection.width!==width||workshopReflection.height!==height)workshopReflection.setSize(width,height)
+  workshopMirror.copy(displayCam)
+  workshopMirror.position.y=2*floorY-displayCam.position.y
+  const forward=displayCam.getWorldDirection(new T.Vector3());forward.y*=-1
+  workshopMirror.up.set(0,1,0).applyQuaternion(displayCam.quaternion);workshopMirror.up.y*=-1
+  workshopMirror.lookAt(workshopMirror.position.clone().add(forward));workshopMirror.updateMatrixWorld()
+  workshopProjector.multiplyMatrices(workshopMirror.projectionMatrix,workshopMirror.matrixWorldInverse)
+  workshopFloor.visible=false;renderer.setRenderTarget(workshopReflection);renderer.render(showroom,workshopMirror);workshopFloor.visible=true
+ }
+ renderer.setRenderTarget(beauty);renderer.render(showroom,displayCam)
+ composite.uniforms.rush.value=0
+ renderer.setRenderTarget(null);renderer.render(post,screenCam)
 }
 const palette=[['Flux','#44ffff'],['Ember','#ff862b'],['Ion','#bb65ff'],['Pulse','#ff3048'],['Viper','#67ff46'],['Frost','#e0f4ff']]
 const tabs=['bikes','riders']
