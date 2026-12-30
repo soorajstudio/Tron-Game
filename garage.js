@@ -222,14 +222,15 @@ for(const root of [displayBike,standing])root.traverse(m=>{if(m.isMesh)m.castSha
 const displayCam=new T.PerspectiveCamera(29,1,.1,50)
 function drawStudio(){
  const aspect=innerWidth/innerHeight,portrait=aspect<1.13
+ const riderHeight=standing.userData.characterIndex===5?2.35:2.05
  const a=Number($('#orbit').value)*Math.PI/180+(standing.visible?1.24:0)
- const distance=standing.visible?(portrait?7.2:7.4):8.8
+ const distance=standing.visible?(portrait?riderHeight/.29:7.4):8.8
  displayCam.fov=portrait?55:29
  displayCam.aspect=aspect
  displayCam.updateProjectionMatrix()
  displayCam.position.set(Math.sin(a)*distance,1.1+distance*.125,Math.cos(a)*distance)
- displayCam.lookAt(0,standing.visible ? .95 : .68,0)
- displayCam.rotateX(portrait?(standing.visible?-.24:-.20):Math.atan(.517*(.126-(standing.visible?1.84:1.315)/distance)))
+ displayCam.lookAt(0,standing.visible ? (portrait?riderHeight*.5:.95) : .68,0)
+ displayCam.rotateX(portrait?(standing.visible?-.225:-.20):Math.atan(.517*(.126-(standing.visible?1.84:1.315)/distance)))
  displayCam.rotateY(portrait?0:-.016*aspect)
  showroom.userData.workshop.halo.rotation.y+=.001
  showroom.userData.workshop.key.castShadow=profile.quality!==0
