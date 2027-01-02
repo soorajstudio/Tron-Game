@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tron Lazer Bike — Menu &amp; UI Preview</title>
+  <style>
+    :root {
+      --bg: #040a14;
+      --panel: #081828;
+      --panel-2: #0c2237;
+      --line: #21465e;
+      --cyan: #53eeff;
+      --orange: #ffa35f;
+      --text: #eaf8ff;
+      --soft: #9ec0d4;
+      --glow: linear-gradient(105deg, #b4ffff, #2fd6f0);
+      --body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      --head: Arial, "Helvetica Neue", Helvetica, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1000px 500px at 15% -10%, #103a5655, transparent 60%),
+        radial-gradient(900px 500px at 90% 0%, #ff843718, transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font: 15px/1.55 var(--body);
+    }
+    a { color: inherit; text-decoration: none; }
+    header.hero {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 44px 24px 24px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font: italic 900 clamp(32px, 5vw, 54px)/.95 var(--head);
+      letter-spacing: -.03em;
+      text-shadow: 0 0 28px #53eeff40;
+    }
+    h1 span { color: var(--cyan); }
+    .subtitle {
+      margin: 10px 0 0;
+      max-width: 660px;
+      color: var(--soft);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 14px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      cursor: pointer;
+      transition: transform .14s, border-color .14s, background .14s;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--cyan); background: var(--panel-2); }
+    .btn.primary { background: var(--glow); color: #041a26; border-color: transparent; }
+    .btn.primary:hover { background: linear-gradient(105deg, #dcffff, #66e8fb); }
+
+    .toolbar {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 24px 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--soft);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .14s, color .14s, border-color .14s;
+    }
+    .chip:hover { border-color: var(--cyan); color: #fff; }
+    .chip.active { background: var(--glow); color: #041a26; border-color: transparent; }
+    .count-note { color: var(--soft); font-size: 13px; }
+
+    main.grid {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 24px 60px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 22px;
+    }
+    .card {
+      background: linear-gradient(165deg, #0a1e31, #050f1c);
+      border: 1px solid var(--line);
+      border-top: 2px solid var(--cyan);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform .16s, border-color .16s, box-shadow .16s;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--cyan);
+      box-shadow: 0 12px 30px #00000070;
+    }
+    .card.hidden { display: none; }
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: #020810;
+      overflow: hidden;
+      cursor: zoom-in;
+      border-bottom: 1px solid var(--line);
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .25s ease;
+    }
+    .card:hover .thumb-wrap img { transform: scale(1.02); }
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: #040a14d9;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .06em;
+    }
+    .card-body {
+      padding: 16px 18px 18px;
+      display: grid;
+      gap: 8px;
+    }
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-head h2 {
+      margin: 0;
+      font: italic 900 20px/1.1 var(--head);
+      color: #fff;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--orange);
+      white-space: nowrap;
+    }
+    .card-body p {
+      margin: 0;
+      color: var(--soft);
+      font-size: 14px;
+    }
+    .points {
+      margin: 4px 0 0;
+      padding-left: 18px;
+      color: #cbe3f0;
+      font-size: 13px;
+      display: grid;
+      gap: 3px;
+    }
+
+    /* Lightbox */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #02070fee;
+      display: none;
+      place-items: center;
+      padding: 24px;
+    }
+    #lightbox.open { display: grid; }
+    .lb-box {
+      width: min(1120px, 100%);
+      display: grid;
+      gap: 12px;
+    }
+    .lb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .lb-top strong { font: italic 900 22px var(--head); color: #fff; }
+    .lb-top span { color: var(--soft); font-size: 14px; }
+    .lb-img {
+      width: 100%;
+      max-height: 76vh;
+      object-fit: contain;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #030a14;
+    }
+    .lb-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .lb-desc { color: var(--soft); font-size: 14px; }
+    .lb-btns { display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <div class="kicker">UI &amp; Menu Walkthrough</div>
+      <h1>TRON <span>LAZER BIKE</span></h1>
+      <p class="subtitle">
+        Complete visual guide to every menu, customization studio, multiplayer mode, and live arena screen in the app. Click any screenshot to inspect it full-screen.
+      </p>
+    </div>
+    <div class="hero-actions">
+      <a class="btn primary" href="index.html">Launch Live Game</a>
+      <a class="btn" href="Tron-Lazer-Bike.apk" download>Download Android APK</a>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="filters" role="tablist" aria-label="Filter screens">
+      <button class="chip active" data-filter="all">All Screens (9)</button>
+      <button class="chip" data-filter="menus">Menus</button>
+      <button class="chip" data-filter="multiplayer">Multiplayer</button>
+      <button class="chip" data-filter="garage">Garage &amp; Stats</button>
+      <button class="chip" data-filter="gameplay">In-Game</button>
+    </div>
+    <div class="count-note">Click any card to zoom · Use ← / → arrows in preview</div>
+  </div>
+
+  <main class="grid" id="gallery">
+    <article class="card" data-cat="menus">
+      <div class="thumb-wrap" data-idx="0">
+        <span class="badge">01</span>
+        <img src="preview-images/01-main-menu.png" alt="Main Menu screen">
+      </div>
+      <div class="card-body">
+        <div class="card-head"><h2>Main Menu</h2><span class="tag">Home Hub</span></div>
+        <p>The entry hub rendered over a live 3D garage backdrop with top navigation and quick-launch mode cards.</p>
+        <ul class="points">
+          <li><strong>RACE</strong> opens Solo Practice or Race a Rival.</li>
+          <li><strong>MULTIPLAYER</strong> opens Online, Local Wi-Fi, or Same-Device modes.</li>
+          <li>Top bar &amp; profile pill open Garage, Records, Settings, and Exit.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="menus">
+      <div class="thumb-wrap" data-idx="1">
+        <span class="badge">02</span>
+        <img src="preview-images/02-play-menu.png" alt="Play Menu screen">
+      </div>
+      <div class="card-body">
+        <div class="card-head"><h2>Play Menu</h2><span class="tag">Single Player</span></div>
+        <p>Choose your arena layout and solo race format before entering the grid.</p>
+        <ul class="points">
+          <li>Pick between <strong>Nightfall</strong> (one-level) or <strong>Skybridge</strong> (two-level).</li>
+          <li><strong>Race a rival</strong> pits you against an AI light-cycle opponent.</li>
+          <li><strong>Practice alone</strong> lets you test handling, jumps, and nitro freely.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="multiplayer">
+      <div class="thumb-wrap" data-idx="2">
+        <span class="badge">03</span>
+        <img src="preview-images/03-multiplayer-menu.png" alt="Multiplayer Menu screen">
+      </div>
+      <div class="card-body">
+        <div class="card-head"><h2>Multiplayer Menu</h2><span class="tag">Up to 4 Players</span></div>
+        <p>Select an arena and how friends connect—over the internet, local Wi-Fi, or on one screen.</p>
+        <ul class="points">
+          <li><strong>Online</strong>: Room-code matchmaking for up to 4 players.</li>
+          <li><strong>Local Wi-Fi</strong>: Peer-to-peer phone pairing without internet.</li>
+          <li><strong>Same device</strong>: Split controls for 2 players on one device.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="multiplayer">
+      <div class="thumb-wrap" data-idx="3">
+        <span class="badge">04</span>
+        <img src="preview-images/04-multiplayer-connect.png" alt="Multiplayer Pairing screen">
+      </div>
+      <div class="card-body">
+        <div class="card-head"><h2>Multiplayer Pairing</h2><span class="tag">Lobby / QR</span></div>
+        <p>Direct peer-to-peer connection screen for hosting or joining a local Wi-Fi or room-code match.</p>
+        <ul class="points">
+          <li>Supports QR code scanning and copyable connection codes.</li>
+          <li>Leads into the shared race lobby with Teams or Free-for-all modes.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="garage">
+      <div class="thumb-wrap" data-idx="4">
+        <span class="badge">05</span>
+        <img src="preview-images/05-garage.png" alt="3D Garage Customizer screen">
+      </div>
+      <div class="card-body">
+        <div class="card-head"><h2>3D Garage</h2><span class="tag">Customization</span></div>
+        <p>Interactive 3D showroom where players customize their identity, rider suit, and light cycle.</p>
+        <ul class="points">
+          <li>Edit your <strong>Player name</strong> (saved locally on the device).</li>
+          <li>Switch between 3 characters (<strong>Nova</strong>, <strong>Atlas</strong>, <strong>Vega</strong>) and 3 bikes (<strong>Pulse</strong>, <strong>Vector</strong>, <strong>Orbit</strong>).</li>
+          <li>Drag to rotate the 3D model 360° or toggle close-up view.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="garage">
+      <div class="thumb-wrap" data-idx="5">
+        <span class="badge">06</span>
+        <img src="preview-images/06-records.png" alt="Records and Stats screen">
+      </div>
+      <div class="card-body">
+        <div class="card-head"><h2>Records</h2><span class="tag">Career Stats</span></div>
+        <p>Tracks lifetime racing performance automatically across solo and multiplayer sessions.</p>
+        <ul class="points">
+          <li>Displays total <strong>Races</strong>, <strong>Wins</strong>, <strong>Win rate</strong>, and <strong>Longest race</strong>.</li>
+          <li>All stats persist locally in app storage.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="menus">
+      <div class="thumb-wrap" data-idx="6">
+        <span class="badge">07</span>
+        <img src="preview-images/07-settings.png" alt="Settings screen">
+      </div>
+      <div class="card-body">
+        <div class="card-head"><h2>Settings</h2><span class="tag">Preferences</span></div>
+        <p>Segmented controls to tune audio, visual quality, camera angle, and race intro behavior.</p>
+        <ul class="points">
+          <li><strong>Sound</strong>: Off / Low / Medium / High.</li>
+          <li><strong>Graphics</strong>: Performance / Balanced / High for different phones or PCs.</li>
+          <li><strong>Camera</strong> &amp; <strong>Intro skip</strong> preferences saved immediately.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="gameplay">
+      <div class="thumb-wrap" data-idx="7">
+        <span class="badge">08</span>
+        <img src="preview-images/08-gameplay.png" alt="Live Gameplay Arena screen">
+      </div>
+      <div class="card-body">
+        <div class="card-head"><h2>Live Race Arena</h2><span class="tag">3D Gameplay</span></div>
+        <p>Real-time 3D light-cycle combat with glowing trails, minimap radar, and mobile/keyboard controls.</p>
+        <ul class="points">
+          <li>Top HUD shows player vs. rival score, race timer, and arena name.</li>
+          <li>Top-right radar tracks rider positions and light walls.</li>
+          <li>Dedicated <strong>Jump</strong> and <strong>Nitro</strong> buttons (plus touch steering on phones).</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="gameplay">
+      <div class="thumb-wrap" data-idx="8">
+        <span class="badge">09</span>
+        <img src="preview-images/09-pause-menu.png" alt="Pause Menu screen">
+      </div>
+      <div class="card-body">
+        <div class="card-head"><h2>Pause Menu</h2><span class="tag">In-Race Overlay</span></div>
+        <p>Accessible anytime during a solo race via the pause icon or <strong>Esc</strong> / <strong>P</strong>.</p>
+        <ul class="points">
+          <li><strong>Resume</strong>, <strong>Restart race</strong>, or <strong>Quit to menu</strong>.</li>
+          <li>Includes quick <strong>Sound</strong> and <strong>Graphics</strong> toggles mid-match.</li>
+        </ul>
+      </div>
+    </article>
+  </main>
+
+  <div id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+    <div class="lb-box">
+      <div class="lb-top">
+        <div><strong id="lbTitle"></strong> <span id="lbCount"></span></div>
+        <button class="btn" id="lbClose">Close (Esc)</button>
+      </div>
+      <img class="lb-img" id="lbImg" alt="">
+      <div class="lb-nav">
+        <span class="lb-desc" id="lbDesc"></span>
+        <div class="lb-btns">
+          <button class="btn" id="lbPrev">← Prev</button>
+          <button class="btn primary" id="lbNext">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const cards = [...document.querySelectorAll('.card')];
+    const chips = [...document.querySelectorAll('.chip')];
+    chips.forEach((chip) => {
+      chip.onclick = () => {
+        chips.forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        const f = chip.dataset.filter;
+        cards.forEach((card) => {
+          card.classList.toggle('hidden', f !== 'all' && card.dataset.cat !== f);
+        });
+      };
+    });
+
+    const items = cards.map((card) => ({
+      src: card.querySelector('img').getAttribute('src'),
+      title: card.querySelector('h2').textContent,
+      desc: card.querySelector('p').textContent
+    }));
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbTitle = document.getElementById('lbTitle');
+    const lbCount = document.getElementById('lbCount');
+    const lbDesc = document.getElementById('lbDesc');
+    let cur = 0;
+
+    function openLb(idx) {
+      cur = (idx + items.length) % items.length;
+      const item = items[cur];
+      lbImg.src = item.src;
+      lbImg.alt = item.title;
+      lbTitle.textContent = item.title;
+      lbCount.textContent = `(${cur + 1} / ${items.length})`;
+      lbDesc.textContent = item.desc;
+      lb.classList.add('open');
+    }
+
+    document.querySelectorAll('.thumb-wrap').forEach((el) => {
+      el.onclick = () => openLb(Number(el.dataset.idx));
+    });
+    document.getElementById('lbClose').onclick = () => lb.classList.remove('open');
+    document.getElementById('lbPrev').onclick = () => openLb(cur - 1);
+    document.getElementById('lbNext').onclick = () => openLb(cur + 1);
+    lb.onclick = (e) => { if (e.target === lb) lb.classList.remove('open'); };
+    window.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') lb.classList.remove('open');
+      if (e.key === 'ArrowLeft') openLb(cur - 1);
+      if (e.key === 'ArrowRight') openLb(cur + 1);
+    });
+  </script>
+</body>
+</html>
