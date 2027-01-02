@@ -5283,7 +5283,7 @@ function createPost(renderer){
  const draw=(m,to)=>{mesh.material=m;renderer.setRenderTarget(to);renderer.render(stage,cam)};
  const down=pass(`uniform sampler2D src;uniform vec2 px;uniform float first;vec3 s(vec2 d){return min(texture(src,uv+d*px).rgb,vec3(24.));}
 void main(){vec3 c=s(vec2(0))*4.+s(vec2(-1,-1))+s(vec2(1,-1))+s(vec2(-1,1))+s(vec2(1,1));c+=(s(vec2(-2,0))+s(vec2(2,0))+s(vec2(0,-2))+s(vec2(0,2)))*.5;c/=10.;
- if(first>.5){float m=max(c.r,max(c.g,c.b));c*=smoothstep(.75,2.2,m);c=min(c,vec3(9.));}o=vec4(c,1.);}`,{src:{value:null},px:{value:new T.Vector2()},first:{value:0}});
+ if(first>.5){float m=max(c.r,max(c.g,c.b));c*=smoothstep(1.05,2.6,m);c=min(c,vec3(6.));}o=vec4(c,1.);}`,{src:{value:null},px:{value:new T.Vector2()},first:{value:0}});
  const up=pass(`uniform sampler2D src;uniform vec2 px;uniform float gain;vec3 s(vec2 d){return texture(src,uv+d*px).rgb;}
 void main(){o=vec4((s(vec2(0))*4.+(s(vec2(1,0))+s(vec2(-1,0))+s(vec2(0,1))+s(vec2(0,-1)))*2.+s(vec2(1,1))+s(vec2(-1,1))+s(vec2(1,-1))+s(vec2(-1,-1)))/16.*gain,1.);}`,{src:{value:null},px:{value:new T.Vector2()},gain:{value:.9}},{blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendEquation:T.AddEquation,transparent:true});
  const final=pass(`uniform sampler2D scene,bloom;uniform vec4 fx;uniform vec3 flash;uniform float time,ratio,rush,expo;uniform vec2 px,focus;
@@ -5297,14 +5297,14 @@ void main(){
  if(rush>.01){vec2 v=uv-focus;float far=smoothstep(.10,.62,length(v*vec2(min(ratio,1.8),1.)));c=vec3(0.);for(int i=0;i<5;i++){float q=(float(i)+n)/5.;c+=grab(uv-v*q*.085*rush*far,k);}c/=5.;}
  else c=grab(uv,k);
  vec3 soft=(texture(scene,uv+vec2(px.x,0.)).rgb+texture(scene,uv-vec2(px.x,0.)).rgb+texture(scene,uv+vec2(0.,px.y)).rgb+texture(scene,uv-vec2(0.,px.y)).rgb)*.25;
- if(rush<.2){vec3 e=c-soft;c+=clamp(e*.35,-.12*c-.004,.12*c+.004);}
+ if(rush<.2){vec3 e=c-soft;c+=clamp(e*.22,-.08*c-.003,.08*c+.003);}
  c=max(c,vec3(0.))+texture(bloom,uv).rgb*fx.y;
  c*=expo*(1.-fx.z*smoothstep(.12,.66,r));
  c=mix(c,vec3(dot(c,vec3(.3,.55,.15))),fx.w)+flash;
  c=film(c);c=pow(c,vec3(1./2.2));
  // A little contrast, cooler shadows.
  c=mix(c,c*c*(3.-2.*c),.22);c+=vec3(-.004,.000,.008)*(1.-c);
- o=vec4(c+(n-.5)*.010,1.);
+ o=vec4(c+(n-.5)*.004,1.);
 }`,{scene:{value:null},bloom:{value:null},fx:{value:new T.Vector4()},flash:{value:new T.Vector3()},time:{value:0},ratio:{value:1},rush:{value:0},expo:{value:1},px:{value:new T.Vector2()},focus:{value:new T.Vector2(.5,.5)}});
  let W=0,Hh=0,S=-1,main=null,chain=[];
  function resize(w,h,samples){
@@ -5758,11 +5758,11 @@ function arenaMaterial(){
     base=mix(vec3(.004,.006,.009),vec3(.014,.020,.030)+hue*.010,seat);gRough=.55;gBump=seat*.02;
     gEmit=lin(hue*.10*(1.-q0.y)*seat+hue*step(.40,abs(q0.x))*step(abs(q0.x),.44)*step(q0.y,.3)*.18);
     if(uPeople>.5){
-     float hop=uMisc.y*max(0.,sin(uTime*(5.+3.*h)+h*40.))*.16;vec2 q=q0-vec2(0.,hop);float head=smoothstep(.17,.11,length((q-vec2((h-.5)*.12,.68))*vec2(1.,.9))),torso=smoothstep(.34,.26,abs(q.x)+max(0.,q.y-.36)*.9)*step(q.y,.56),body=max(head,torso),seated=step(.14,h);
-     vec3 wear=h<.55?hue:h<.8?vec3(.75,.94,1.):h<.92?vec3(.55,.35,1.):vec3(1.,.75,.35);
-     float collar=smoothstep(.055,.015,abs(q.y-.47))*step(abs(q.x),.22)+smoothstep(.05,.015,abs(abs(q.x)-.2))*step(q.y,.42)*step(.6,fract(h*7.));
-     vec3 near=vec3(.05,.07,.09)*body*seated+collar*wear*seated*(.45+.6*fract(h*13.)),far=vec3(.10,.13,.17)*seated+hue*.10+wear*.30*seated*step(.35,fract(h*13.));
-     gEmit+=lin(mix(near,far,smoothstep(.22,.75,fw)));float snap=hash(vec2(id*1.7+floor(uTime*9.),ln*3.1+floor(uTime*9.)*.37));gEmit+=vec3(.7,.9,1.)*step(1.-.0011*(.35+uMisc.y*2.6),snap)*8.*head;
+     float hop=uMisc.y*max(0.,sin(uTime*(5.+3.*h)+h*40.))*.12;vec2 q=q0-vec2(0.,hop);float head=smoothstep(.17,.11,length((q-vec2((h-.5)*.12,.68))*vec2(1.,.9))),torso=smoothstep(.34,.26,abs(q.x)+max(0.,q.y-.36)*.9)*step(q.y,.56),body=max(head,torso),seated=step(.18,h);
+     vec3 wear=h<.58?hue:h<.80?vec3(.24,.52,.66):h<.92?vec3(.32,.20,.58):vec3(.78,.46,.18);
+     float collar=smoothstep(.055,.015,abs(q.y-.47))*step(abs(q.x),.22)+smoothstep(.05,.015,abs(abs(q.x)-.2))*step(q.y,.42)*step(.65,fract(h*7.));
+     vec3 near=vec3(.022,.032,.044)*body*seated+collar*wear*seated*(.20+.25*fract(h*13.)),far=vec3(.025,.038,.052)*seated+hue*.045+wear*.09*seated*step(.55,fract(h*13.));
+     gEmit+=lin(mix(near,far,smoothstep(.22,.75,fw)));float snap=hash(vec2(id*1.7+floor(uTime*6.),ln*3.1+floor(uTime*6.)*.37));gEmit+=vec3(.45,.72,.88)*step(1.-.00025*(.35+uMisc.y*1.2),snap)*.55*head;
     }
    }else if(mat<23.5){
     // Structural plating: large panels split at random, seams, bolts, brushed wear.
@@ -5979,9 +5979,9 @@ void main(){
  vec3 p=position;float e=uMisc.y,t=uTime,h=seatR.x,k=smoothstep(h*.9,h*.9+.25,e+.10*sin(t*.3+h*20.)),beat=sin(t*(5.5+2.*seatR.y)+h*40.),hop=max(0.,beat)*.11*k*step(.25,seatR.z);
  if(part.x>1.5){float s=part.x<2.5?-1.:1.,up=k*(.7+.3*sin(t*(6.+2.*h)+h*30.+s)),a=mix(.25,2.65,up),w=.35*sin(t*8.+h*17.+s)*k;vec3 o0=vec3(s*.17,.62,.02);p-=o0;float c=cos(a),n=sin(a);p=vec3(p.x+s*.0,p.y*c-p.z*n,p.y*n+p.z*c);p=vec3(p.x*cos(w)-p.y*sin(w),p.x*sin(w)+p.y*cos(w),p.z);p+=o0;}
  p.x+=.03*sin(t*1.3+h*50.)*(.3+k);p*=.92+.16*seatR.w;p.y+=hop;float co=cos(seatP.w),si=sin(seatP.w);vec3 w=vec3(p.x*co+p.z*si,p.y,-p.x*si+p.z*co)+seatP.xyz;vec3 n=vec3(normal.x*co+normal.z*si,normal.y,-normal.x*si+normal.z*co);
- vec3 hue=abs(seatP.z)>abs(seatP.x)?CYAN:ORANGE,wear=h<.45?hue:h<.72?vec3(.75,.94,1.):h<.86?vec3(.60,.36,1.):vec3(1.,.72,.30),cloth=mix(vec3(.030,.040,.055),wear*.12+.015,step(.6,seatR.y)),skin=mix(vec3(.10,.065,.045),vec3(.26,.17,.12),seatR.z);
- vec3 toC=normalize(vec3(-seatP.x,9.,-seatP.z));float d=max(dot(n,toC),0.)*.8+.25+.35*max(n.y,0.);col=(part.x>.5&&part.x<1.5?(position.y>.855-.05*step(position.z,.03)||position.z<-.035&&position.y>.74?(seatR.w<.24?wear*.22:mix(vec3(.010,.008,.007),vec3(.10,.055,.025),fract(h*23.))):skin):cloth)*d*1.15;col+=hue*hue*.012*max(-n.y+.4,0.);
- col+=flare(w,n)*.05;if(part.y>.5)col=lin(wear)*(part.y>1.5?(step(.55,seatR.w)*2.6):.55*step(.4,seatR.z));if(part.y>1.5&&seatR.w<.55)w=seatP.xyz-vec3(0.,.3,0.);
+ vec3 hue=abs(seatP.z)>abs(seatP.x)?CYAN:ORANGE,wear=h<.55?hue:h<.78?vec3(.32,.62,.78):h<.90?vec3(.38,.22,.66):vec3(.82,.48,.20),cloth=mix(vec3(.020,.028,.040),wear*.09+.010,step(.6,seatR.y)),skin=mix(vec3(.09,.060,.040),vec3(.22,.14,.10),seatR.z);
+ vec3 toC=normalize(vec3(-seatP.x,9.,-seatP.z));float d=max(dot(n,toC),0.)*.65+.20+.25*max(n.y,0.);col=(part.x>.5&&part.x<1.5?(position.y>.855-.05*step(position.z,.03)||position.z<-.035&&position.y>.74?(seatR.w<.24?wear*.16:mix(vec3(.010,.008,.007),vec3(.08,.045,.020),fract(h*23.))):skin):cloth)*d*1.0;col+=hue*hue*.009*max(-n.y+.4,0.);
+ col+=flare(w,n)*.03;if(part.y>.5)col=lin(wear)*(part.y>1.5?(step(.82,seatR.w)*.62):.22*step(.5,seatR.z));if(part.y>1.5&&seatR.w<.82)w=seatP.xyz-vec3(0.,.3,0.);
  gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);dist=gl_Position.w;}`;
 const FAN_FS=`in vec3 col;in float dist;void main(){o=vec4(hazeLin(col,dist),1.);}`;
 // ---------------------------------------------------------------- screens
@@ -6296,12 +6296,19 @@ function createScene(canvas){
  const studioActor=makeActor(den),toneU={tone:{value:new T.Color(...C[0])},ringR:{value:2.1}};add(new T.PlaneGeometry(40,40).rotateX(-Math.PI/2),paint(FLOOR_VS,STUDIO_FS,toneU),MAIN,den);const den2=free(add(dome,paint(SKY_VS.replace('out vec3 world;','out vec3 world;'),STUDIO_SKY,toneU,{side:T.BackSide,depthWrite:false}),0,den));den2.renderOrder=9;
  const denKey=new T.DirectionalLight(0xe4f3ff,2.5);denKey.position.set(-2.6,5.2,-2.4);denKey.castShadow=true;denKey.shadow.mapSize.set(2048,2048);Object.assign(denKey.shadow.camera,{left:-2.6,right:2.6,top:2.6,bottom:-2.6,near:1,far:12});denKey.shadow.bias=-.0004;denKey.shadow.normalBias=.012;const denRim=new T.DirectionalLight(0x5cdcff,1.5);denRim.position.set(3,2.2,4);den.add(denKey,denRim,new T.HemisphereLight(0,0,0));
  const dust=sparks(new Float32Array(Array.from({length:70},()=>[rand(5,-5),rand(3.6,.2),rand(5,-5),rand(.05,-.05),rand(.06,.01),rand(.05,-.05),0,1e9,.012,1,...scale([.5,.9,1],.5),0]).flat()),0,false,den);
- const GARAGE_LODS=[1,0,0],LEVELS=[3,4,6],BLOOM=[.10,.085,.080];
+ const GARAGE_LODS=[1,0,0],LEVELS=[3,4,6],BLOOM=[.070,.060,.055];
  function draw(world,cam,quality,fx,time,W,Hh){
-  const px=[.25,.35,.5][quality],w=Math.max(2,Math.floor(W*px)),h=Math.max(2,Math.floor(Hh*px));
+  const px=[.35,.48,.62][quality],w=Math.max(2,Math.floor(W*px)),h=Math.max(2,Math.floor(Hh*px));
   if(!mirrorRT||mirrorRT.width!==w||mirrorRT.height!==h){mirrorRT?.dispose();mirrorRT=new T.WebGLRenderTarget(w,h,{type:post.type,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter})}
   aim(camera,cam,false);aim(mirrorCam,cam,true);U.uTime.value=time;U.uMisc.value.z=2*cam.tan/Hh;U.uScreen.value.set(W,Hh);
-  U.uMirror.value=black;U.uPeople.value=1;R.setRenderTarget(mirrorRT);R.render(world,mirrorCam);
+  // Keep spectators out of the floor mirror pass so crowd glow never smears bright blobs across the arena floor.
+  const crowdVis=world===scene?crowd.map(q=>q.visible):null;
+  if(crowdVis)for(const q of crowd)q.visible=false;
+  const fineVis=world===scene&&crowd.fine?crowd.fine.visible:false;
+  if(world===scene&&crowd.fine)crowd.fine.visible=false;
+  U.uMirror.value=black;U.uPeople.value=0;R.setRenderTarget(mirrorRT);R.render(world,mirrorCam);
+  if(crowdVis)crowd.forEach((q,i)=>q.visible=crowdVis[i]);
+  if(world===scene&&crowd.fine)crowd.fine.visible=fineVis;
   U.uMirror.value=mirrorRT.texture;U.uPeople.value=quality?0:1;U.uMisc.value.z=2*cam.tan/Hh;if(quality)R.shadowMap.needsUpdate=true;R.setRenderTarget(post.target);R.render(world,camera);post.finish(fx,time%600);
  }
  function studio(m,time,aspect,quality,W,Hh){
@@ -6328,27 +6335,24 @@ function createScene(canvas){
  const chase={y:null,at:0,fov:0,back:0,x:0},epoch=performance.now(),CRASH=1.75;
  let cheerNow=.12,shadowOn=null;
  // Sizes everything for the window and the chosen quality.
- // If the graphics card cannot keep up, the picture is drawn a little smaller; if that does not help, it goes back.
+ // Respect the user's selected graphics preset on mobile instead of silently collapsing to blurry 0.4x pixels.
  const pace={q:-1,n:0,sum:0,slow:0,scale:1,fps:60,stable:0,effects:0};
  function adapt(ms,quality){
   if(quality!==pace.q)Object.assign(pace,{q:quality,n:0,sum:0,slow:0,scale:1,fps:60,stable:0,effects:0});
-  // Ignore tab suspension and loading stalls, but keep responding during races.
+  // Never silently downgrade High or Balanced presets into low-res Performance mode.
+  if(quality>=1){pace.scale=1;pace.effects=0;return}
   if(document.hidden||ms<=0||ms>250){pace.n=pace.sum=pace.slow=pace.stable=0;return}
-  pace.sum+=ms;if(ms>19)pace.slow++;
+  pace.sum+=ms;if(ms>36)pace.slow++;
   if(++pace.n<60)return;
   const avg=pace.sum/pace.n;pace.fps=1000/avg;
-  const slow=avg>18.2||pace.slow>pace.n*.12;
+  const slow=avg>35||pace.slow>pace.n*.25;
   pace.n=pace.sum=pace.slow=0;
-  if(slow){
-   if(pace.scale<=.6&&pace.effects<quality){pace.effects++;pace.scale=.8}
-   else pace.scale=Math.max(.55,pace.scale*.90);
-   pace.stable=0;
-  }
-  else if(avg<17.2&&++pace.stable>=8){pace.scale=Math.min(1,pace.scale+.025);pace.stable=0}
+  if(slow){pace.scale=Math.max(.80,pace.scale*.94);pace.stable=0}
+  else if(avg<24&&++pace.stable>=6){pace.scale=Math.min(1,pace.scale+.04);pace.stable=0}
  }
  function fit(quality){
-  const dpr=devicePixelRatio||1;let ratio=[Math.min(dpr,1)*.75,Math.min(dpr,1),Math.min(2,Math.max(1.25,dpr))][quality];
-  const cap=[1.0e6,2.4e6,4.6e6][quality],pixels=innerWidth*innerHeight*ratio*ratio;if(pixels>cap)ratio*=Math.sqrt(cap/pixels);ratio*=pace.scale;
+  const dpr=devicePixelRatio||1;let ratio=[Math.min(dpr,1)*.85,Math.min(1.5,Math.max(1,dpr)),Math.min(2,Math.max(1.5,dpr))][quality];
+  const cap=[1.2e6,2.8e6,4.8e6][quality],pixels=innerWidth*innerHeight*ratio*ratio;if(pixels>cap)ratio*=Math.sqrt(cap/pixels);ratio*=pace.scale;
   const w=Math.max(2,Math.floor(innerWidth*ratio)),h=Math.max(2,Math.floor(innerHeight*ratio));if(canvas.width!==w||canvas.height!==h)R.setSize(w,h,false);
   post.resize(w,h,[0,2,4][quality]);if(shadowOn!==quality>0){shadowOn=quality>0;keyLight.castShadow=shadowOn}skyMat.uniforms.detail.value=quality?1:0;return [w,h];
  }
