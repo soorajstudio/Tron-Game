@@ -307,6 +307,26 @@ body.tuning #overlay{padding:0;display:block;background:none}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01s!important;transition:none!important}#count span{animation:none!important}}
 </style><link rel="stylesheet" href="tron-ui.css"></head><body>
+<div id="introSplash" role="status" aria-live="polite" aria-label="Loading Tron Lazer Bike">
+ <div class="grid-plane grid-ceil" aria-hidden="true"></div>
+ <div class="grid-plane grid-floor" aria-hidden="true"></div>
+ <div class="horizon" aria-hidden="true"></div>
+ <div class="streak cyan" aria-hidden="true"></div>
+ <div class="streak orange" aria-hidden="true"></div>
+ <div class="scanlines" aria-hidden="true"></div>
+ <div class="vignette" aria-hidden="true"></div>
+ <div class="intro-core">
+  <span class="intro-kicker">Entering The Grid</span>
+  <h1 class="intro-wordmark">TRON</h1>
+  <div class="intro-rule" aria-hidden="true"></div>
+  <span class="intro-sub">Lazer Bike</span>
+ </div>
+ <div class="intro-loader">
+  <div class="intro-meta"><span id="introStage">Booting Grid Core</span><span id="introPct">0%</span></div>
+  <div class="intro-track"><div id="introFill"></div></div>
+  <button id="introSkip" type="button">Tap to continue</button>
+ </div>
+</div>
 <canvas id="view" aria-label="Race view"></canvas>
 <div id="tags" aria-hidden="true"></div>
 <div id="hud">
@@ -7654,11 +7674,84 @@ function frame(now){
  Sound.drive(state,follow||0,!state||still?'off':lap?'lap':state.done?'off':launch?(window.introTime==null||window.introTime>3.4?'grid':'off'):'race',!state||still?0:lap?1:launch&&window.introTime!=null?.45:.12);
 }
 let started=false;
+const intro=(()=>{
+ const el=$('introSplash'),fill=$('introFill'),pct=$('introPct'),stage=$('introStage'),skip=$('introSkip');
+ if(!el)return{set(){},warm(){},fail(){}};
+ const t0=performance.now(),minMs=3200;
+ let paintAt=t0;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{paintAt=performance.now()}));
+ let progress=0,engineReady=false,closed=false,skipReady=false;
+ const set=(p,label)=>{
+  if(closed)return;
+  progress=Math.max(progress,Math.min(100,Math.round(p)));
+  fill.style.width=progress+'%';
+  pct.textContent=progress+'%';
+  if(label)stage.textContent=label;
+ };
+ const dismiss=()=>{
+  if(closed||!engineReady)return;
+  closed=true;el.classList.add('leaving');
+  setTimeout(()=>el.remove(),750);
+ };
+ const maybeFinish=()=>{
+  if(!engineReady||closed)return;
+  const left=minMs-(performance.now()-paintAt);
+  if(left<=0)dismiss();else setTimeout(dismiss,left);
+ };
+ setTimeout(()=>{if(!closed&&engineReady){skipReady=true;skip.classList.add('show')}},1200);
+ el.addEventListener('click',()=>{if(engineReady&&(skipReady||performance.now()-paintAt>900))dismiss()});
+ skip.addEventListener('click',e=>{e.stopPropagation();dismiss()});
+ const warm=(list)=>{
+  const total=Math.max(1,list.length);
+  let i=0;
+  const step=()=>{
+   if(i<list.length){
+    try{list[i]()}catch(err){console.error(err)}
+    i++;
+    set(42+Math.round((i/total)*50),'Synthesizing Light Cycles');
+    setTimeout(step,16);
+   }else{
+    set(96,'Calibrating Arena Shaders');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     set(100,'Grid Online');
+     engineReady=true;
+     skipReady=true;skip.classList.add('show');
+     maybeFinish();
+    }));
+   }
+  };
+  set(42,'Synthesizing Light Cycles');
+  setTimeout(step,20);
+ };
+ const fail=(msg)=>{
+  if(closed)return;
+  engineReady=true;
+  set(100,'Grid Offline');
+  stage.textContent=msg||'3D engine failed to initialize';
+  skip.textContent='Continue';skip.classList.add('show');skipReady=true;
+ };
+ set(14,'Booting Grid Core');
+ setTimeout(()=>{if(!engineReady)set(28,'Initializing 3D Engine')},180);
+ return{set,warm,fail};
+})();
 function updateOrientation(){
  const upright=mobilePortrait.matches;flags.toggle('upright',upright);Hotspot.presence();
  if(upright){letGo();pause();return}
  if(started)return;started=true;
- CycleRender.init($('view')).then(r=>{renderer=r;$('view').classList.add('ready');prepare()}).catch(e=>{console.error(e);$('msg').textContent='The 3D view could not start. Turn on hardware acceleration in your browser settings, or try Chrome or Edge.'});
+ // Let the Tron intro paint cleanly on screen before starting heavy WebGL init.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
+  CycleRender.init($('view')).then(r=>{
+   renderer=r;$('view').classList.add('ready');
+   intro.set(38,'Building Nightfall Arena');
+   chores=renderer.warm([{pilot:data.pilot,bike:data.bike},rival],data.quality);
+   clearTimeout(idle);
+   intro.warm(chores);
+  }).catch(e=>{
+   console.error(e);
+   intro.fail('3D view could not start');
+   $('msg').textContent='The 3D view could not start. Turn on hardware acceleration in your browser settings, or try Chrome or Edge.';
+  });
+ },120)));
  requestAnimationFrame(frame);
 }
 mobilePortrait.addEventListener('change',updateOrientation);
