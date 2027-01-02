@@ -336,7 +336,7 @@ body.tuning #overlay{padding:0;display:block;background:none}
   <button class="race-entry" id="multi" aria-label="Multiplayer"><span class="entry-num" aria-hidden="true">02</span><span class="entry-copy"><strong>MULTIPLAYER</strong><small>Online / Local Wi-Fi / Same device</small></span><span class="entry-arrow" aria-hidden="true">↗</span></button>
  </div>
  <nav class="menu-nav" aria-label="Game navigation"><button id="garage">Garage</button><button id="records">Records</button><button id="settings">Settings</button><button id="exit">Exit</button></nav>
- <div class="menu-footer"><span class="rule">Last rider standing.</span><span><kbd>↵</kbd> Select <kbd>ESC</kbd> Back <kbd>F11</kbd> Fullscreen</span></div>
+ <div class="menu-footer"><span class="rule">Last rider standing.</span><span id="keyHints"><kbd>↵</kbd> Select <kbd>ESC</kbd> Back</span></div>
 </section>
  <section class="hidden card" id="single" aria-labelledby="singleTitle"><h2 id="singleTitle">Play</h2><div class="arenas" data-group="soloArena"></div><p class="mapHelp"></p><button class="primary" id="solo">Race a rival</button><button id="practice">Practice alone</button><button data-home class="quiet">Back</button></section>
  <section class="hidden card" id="duel" aria-labelledby="duelTitle"><h2 id="duelTitle">Multiplayer</h2><div class="arenas" data-group="multiArena"></div><button class="primary wide" id="online"><b>Online</b><small>Up to 4 players with a room code</small></button><button class="wide" id="local"><b>Local Wi-Fi</b><small>Up to 4 phones, no internet needed</small></button><button class="wide" id="keyboard"><b>Same device</b><small id="sameHelp"></small></button><button data-home class="quiet">Back</button></section>
@@ -6726,7 +6726,7 @@ function hint(){
  const touch=flags.contains('touch'),key=k=>'<kbd>'+k+'</kbd>';clearTimeout(hint.timer);$('hint').classList.remove('fade');
  $('hint').innerHTML=!state?'':cinematic&&launch-performance.now()>1000?(networkRace()?'':touch?'Tap to skip':key('Space')+' Skip intro'):
   mode==='local'?(touch?'Player 1 uses the blue buttons, player 2 the orange ones':'Player 1 '+key('A')+key('D')+' steer '+key('W')+' nitro '+key('S')+' jump &nbsp; Player 2 '+key('←')+key('→')+' steer '+key('↑')+' nitro '+key('↓')+' jump'):
-  touch?'Left thumb steers. Right thumb: hold Nitro, tap Jump':key('A')+key('D')+' or '+key('←')+key('→')+' Steer &nbsp; '+key('W')+' or '+key('↑')+' Nitro &nbsp; '+key('Space')+' Jump &nbsp; '+key('C')+' Camera'+(networkRace()?'':' &nbsp; '+key('Esc')+' Pause');
+  touch?'':key('A')+key('D')+' or '+key('←')+key('→')+' Steer &nbsp; '+key('W')+' or '+key('↑')+' Nitro &nbsp; '+key('Space')+' Jump &nbsp; '+key('C')+' Camera'+(networkRace()?'':' &nbsp; '+key('Esc')+' Pause');
 }
 function count(text,cls=''){const el=document.createElement('span');el.textContent=text;el.className=cls;$('count').replaceChildren(...(text?[el]:[]))}
 function countdown(now){
@@ -6741,7 +6741,7 @@ function countdown(now){
 }
 function go(){
  launch=0;cinematic=false;beat=0;countdown.lit=false;window.introTime=null;last=performance.now();flags.remove('opening');
- count('Go','go');Sound.play('go');hint();hint.timer=setTimeout(()=>$('hint').classList.add('fade'),4200);
+ count('Go','go');Sound.play('go');hint();hint.timer=setTimeout(()=>$('hint').classList.add('fade'),flags.contains('touch')?3000:4200);
  controls();
 }
 function skipAhead(){
@@ -7544,8 +7544,17 @@ for(const id of Object.keys(pads)){
  el.oncontextmenu=e=>e.preventDefault();
 }
 const coarse=matchMedia('(pointer: coarse)');
-function touchMode(on){flags.toggle('touch',on);$('sameHelp').textContent=on?'Two players, buttons on each side':'Two players on one keyboard'}
-touchMode(coarse.matches);
+const isMobileApp=!!window.tronAndroid||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+if(isMobileApp)flags.add('mobile-app');
+if(window.tronApp?.isDesktop&&$('keyHints'))$('keyHints').insertAdjacentHTML('beforeend',' <kbd>F11</kbd> Fullscreen');
+function touchMode(on){
+ flags.toggle('touch',on);
+ $('sameHelp').textContent=on?'Two players, buttons on each side':'Two players on one keyboard';
+ const rh=document.querySelector('.rotateHint');
+ if(rh&&rh.lastChild)rh.lastChild.textContent=on?'Swipe to rotate':'Drag to rotate';
+}
+touchMode(isMobileApp||coarse.matches);
+coarse.addEventListener?.('change',e=>{if(!isMobileApp)touchMode(e.matches);hint()});
 addEventListener('pointerdown',e=>{
  Sound.unlock();if(e.pointerType==='touch'&&!flags.contains('touch')){touchMode(true);hint()}
  if(!e.target.closest?.('button,label,input,.card,#results'))skipAhead();
