@@ -1,8 +1,4 @@
 node_modules/
+dist/
 *.log
 .env*
-
-pulse.dat
-cues.dat
-raw*.npz
-pose*.npz

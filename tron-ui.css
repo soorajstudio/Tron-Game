@@ -1,0 +1,233 @@
+/* Tron / circuit interface. No remote fonts or runtime UI dependencies. */
+:root{--ink:#070b0e;--line:#ffffff24;--soft:#a5b2ba;--text:#f3f7f8;--glow:#83efff;--head:Bahnschrift,"Arial Narrow",Arial,sans-serif;--surface:#0b1219f5;--edge:#ffffff18;--ui-space:clamp(24px,4.5vw,80px)}
+button{border-radius:2px;border-color:var(--edge);background:#141e27;font-weight:600;letter-spacing:.02em;transition:background .16s,color .16s,border-color .16s}
+button:hover{background:#23333e;border-color:#8aefff88}
+button.primary{background:var(--glow);color:#071014;border-color:transparent}
+button.primary:hover:not(:disabled){background:#c3f8ff}
+button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+h1,h2{font-family:var(--head);font-style:normal;text-transform:uppercase;font-weight:800}
+h2{letter-spacing:-.035em;font-size:clamp(30px,4.8vh,46px)}
+.card{background:var(--surface);border:1px solid var(--edge);border-top:2px solid var(--cyan);border-radius:2px}
+#overlay{padding:calc(96px + var(--t)) var(--ui-space) calc(86px + var(--b));background:linear-gradient(90deg,#050a10f5 0%,#050a10d9 22%,#050a105c 48%,transparent 72%),linear-gradient(0deg,#050a10ed,transparent 24%,transparent 85%,#050a10ad);align-items:center}
+#panel{width:min(490px,42vw);padding:4px;overflow:auto;scrollbar-width:thin}
+#panel:has(#choices:not(.hidden)){overflow:visible}
+#brand{padding:0;margin:0 0 38px}
+#brand:before{content:"LIGHT CYCLE RACING";display:block;font:600 11px/1 var(--body);letter-spacing:.30em;color:var(--cyan);margin-bottom:22px}
+#brand:after{display:none}
+h1{font-size:clamp(78px,9vw,144px);line-height:.8;letter-spacing:-.065em;text-shadow:none;font-style:italic}
+h1 span{font:600 clamp(18px,2.15vw,32px)/1.2 var(--head);letter-spacing:.26em;color:#fff;margin-top:15px;margin-left:5px}
+#choices{display:block}
+#choices .race-actions{display:grid;gap:12px}
+#choices button{clip-path:none;border-radius:2px;background:none;border:0;min-height:44px;padding:0;font-style:normal;font-family:var(--head);text-align:left;letter-spacing:0}
+#choices button:after{display:none}
+#choices .race-entry{position:relative;display:grid;grid-template-columns:34px 1fr 30px;gap:17px;align-items:center;min-height:104px;padding:20px 24px;background:#131e28d9;border:1px solid #ffffff30;border-left:3px solid #ffffff6b;color:#fff}
+#choices .race-entry.primary{background:#8defff;border-color:#8defff;color:#071014;min-height:118px}
+#choices .race-entry:hover,#choices .race-entry:focus-visible{background:#21333fe8;border-color:#9cf3ff;color:#fff}
+#choices .race-entry.primary:hover,#choices .race-entry.primary:focus-visible{background:#c5f9ff;color:#071014}
+.race-entry .entry-num{font:500 12px var(--num);align-self:start;padding-top:4px;opacity:.65}
+.race-entry .entry-copy{display:grid;gap:6px}
+.race-entry strong{font:800 clamp(24px,2.5vw,38px)/1 var(--head);letter-spacing:-.035em}
+.race-entry small{font:500 12px/1.4 var(--body);letter-spacing:.04em;opacity:.73}
+.race-entry .entry-arrow{font:300 29px/1 var(--body);justify-self:end}
+#choices .menu-nav{position:fixed;top:calc(29px + var(--t));left:var(--ui-space);display:flex;align-items:center;gap:clamp(22px,3vw,46px);height:45px}
+#choices .menu-nav:before{content:"PLAY";font:800 12px var(--body);letter-spacing:.12em;color:var(--cyan);border-bottom:2px solid var(--cyan);height:45px;display:grid;place-items:center}
+#choices .menu-nav button{font:600 12px var(--body);text-transform:uppercase;letter-spacing:.10em;color:#a5b2ba;border-bottom:2px solid transparent;min-height:45px}
+#choices .menu-nav button:hover,#choices .menu-nav button:focus-visible{background:none;color:#fff;border-bottom-color:#fff}
+.menu-footer{position:fixed;left:var(--ui-space);right:var(--ui-space);bottom:calc(25px + var(--b));display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid #ffffff24;padding-top:16px;font:500 11px var(--body);color:#a9b6bf;letter-spacing:.09em;text-transform:uppercase}
+.menu-footer .rule{color:#ecf6fc;font-weight:600;letter-spacing:.15em}
+.menu-footer kbd{display:inline-block;font:600 10px var(--num);padding:3px 6px;border:1px solid #ffffff55;color:#e5f5fb;margin:0 5px 0 13px;min-width:22px;text-align:center;border-radius:2px}
+#profile{top:calc(29px + var(--t));right:var(--ui-space);border:1px solid #ffffff26;border-radius:2px;background:#0a151dd9;min-height:45px;padding:5px 9px 5px 15px;max-width:28vw;font-size:13px}
+#profile svg{height:30px;width:30px}
+#panel .card{padding:30px;gap:18px}
+#panel .card h2{margin-bottom:10px}
+#single:before,#duel:before,#options:before,#stats:before{font:600 10px var(--body);letter-spacing:.2em;color:var(--cyan);text-transform:uppercase}
+#single:before{content:"RACE SETUP"}#duel:before{content:"RACE TOGETHER"}#options:before{content:"PREFERENCES"}#stats:before{content:"YOUR RECORD"}
+.arenas{gap:12px}
+.arenas label{padding:13px;background:#101a23;border-color:#ffffff24;border-radius:2px;gap:9px}
+.arenas label:has(:checked){background:#152a34;border-color:#8defff;box-shadow:inset 0 -3px #8defff}
+.arenas b{font:700 17px var(--head);text-transform:uppercase;letter-spacing:.03em}
+.arenas svg{height:105px;stroke:#57707d}
+.arenas small{font-size:11px;color:#b9c6cd}
+.mapHelp{font-size:13px;line-height:1.65}
+#single>button,#duel>button{min-height:52px;text-transform:uppercase;font-size:12px;letter-spacing:.08em}
+.seg{gap:10px}.seg>span{font:600 11px var(--body);text-transform:uppercase;letter-spacing:.13em;color:#adbac4}
+.seg div{border-radius:2px;border-color:#ffffff24;background:#060c11;padding:3px;gap:3px}
+.seg label{border-radius:1px;font-size:12px;min-height:40px;letter-spacing:.02em}
+.seg label:has(:checked){background:#d5f7ff;color:#0b1219}
+dl{gap:1px;background:#ffffff20;border:1px solid #ffffff20}
+dl div{background:#0b141c;border:0;border-radius:0;padding:17px}
+dt{text-transform:uppercase;letter-spacing:.10em;font-size:10px}dd{font-size:35px;font-weight:500;margin-top:9px}
+#hud{top:calc(26px + var(--t));filter:none;gap:2px}
+#hud .rider{background:#08121be0;border-bottom-width:2px;min-width:135px;padding:0 20px;gap:18px}
+#hud .a,#hud .b{clip-path:none}
+#hud b{font:600 11px var(--body);text-transform:uppercase;letter-spacing:.07em}
+#hud .rider strong{font-size:36px;font-weight:500}
+#hud .clock{background:#061019f0;min-width:112px;padding:10px 20px;border-top:1px solid #ffffff22}
+#clock{font-size:28px;font-weight:500;letter-spacing:.04em}
+#modeTag{text-transform:uppercase;letter-spacing:.13em;font-size:9px;margin-top:6px}
+#corner{left:28px;top:26px;gap:6px}
+#corner button{background:#07111cce;border-color:#ffffff30;border-radius:2px;width:44px;height:44px}
+#corner svg{width:18px;stroke-width:2}
+#radar{top:26px;right:28px;border-color:#ffffff40;border-radius:2px;background:#07111ccb;box-shadow:none;width:clamp(110px,17vmin,165px);height:clamp(110px,17vmin,165px)}
+#squadBox{top:84px;left:28px;border-radius:0;background:#07111cd9;font-size:12px;padding:10px 12px}
+#hint{background:#061019cf;border:1px solid #ffffff24;border-radius:2px;color:#bdcdd9;font-size:12px;bottom:26px}
+#hint kbd{border-color:#ffffff40;background:#152330;border-radius:1px}
+.tag span{font-size:12px;border-radius:1px;padding:4px 9px;font-weight:600;letter-spacing:.02em;background:#071019c9;text-shadow:none}
+.tag i{border-width:5px;border-bottom:0}.tag.own i{border-width:6px;border-bottom:0}
+body:not(.touch) .moves{gap:10px;right:28px;bottom:34px}
+body:not(.touch) .move{border-radius:2px;width:112px;height:70px;background:#08131ce8;border:1px solid #ffffff26;box-shadow:none;overflow:visible}
+body:not(.touch) .move .ring{display:none}
+body:not(.touch) .move:after{content:"";position:absolute;bottom:0;left:0;height:3px;width:calc(var(--p)*100%);background:var(--c)}
+body:not(.touch) .move svg:not(.ring){width:22px;margin:0;position:absolute;left:14px;top:15px}
+body:not(.touch) .move span{left:14px;bottom:12px;text-transform:uppercase;letter-spacing:.13em;font-size:9px}
+body:not(.touch) .move kbd{left:auto;right:10px;top:13px;bottom:auto;transform:none;background:none;border-color:#ffffff35;font-size:10px;padding:4px 5px;border-radius:1px}
+body:not(.touch) .move.fire{background:#302514;border-color:#ffc24788}
+.sheet{background:#03090fbd;backdrop-filter:none}
+.sheet .card{padding:30px;gap:12px;width:min(430px,100%)}
+.sheet h2{margin-bottom:12px}.sheet button{min-height:47px}
+#results{padding:30px;background:#08111bf0;border-radius:0;border-left-width:3px;width:min(440px,42vw)}
+#resultTag{font:600 10px var(--body);letter-spacing:.2em;text-transform:uppercase}
+#resultTitle{font-size:clamp(40px,6.5vh,66px);margin:14px 0;letter-spacing:-.04em}
+#resultText{font-size:13px}#resultActions .primary{font-style:normal;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+#custom .rail{background:linear-gradient(90deg,#080f16fa,#0b151ef0);border-color:#ffffff1c;gap:28px;padding:36px}
+#custom h2{font-size:44px;letter-spacing:-.04em}
+#custom input{border-radius:2px;background:#070f16;border-color:#ffffff30;font-size:15px}
+#custom label{font-size:10px;text-transform:uppercase;letter-spacing:.13em}
+.equipment button{border-radius:2px;background:#121e28;border-color:#ffffff26}
+.equipment button[aria-pressed=true]{background:#17303a;border-color:#8defff;box-shadow:inset 3px 0 #8defff}
+.equipment b{font-style:normal;letter-spacing:.01em;font-weight:600}.equipment span{font-size:11px}
+.profileActions button{text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+#styleName{font-style:normal;text-transform:uppercase;font-weight:600;letter-spacing:-.02em}
+#styleCount{font-size:12px}.rotateHint{font-size:11px}
+#styleChoices{border-radius:2px;border-color:#ffffff2b;background:#08131ce8;padding:4px;gap:4px}
+#styleChoices button{font-size:11px;text-transform:uppercase;letter-spacing:.08em;min-height:42px}
+.step{border-radius:2px;border-color:#ffffff40;background:#08131cd9}
+#lanPanel{background:linear-gradient(130deg,#101f2c,#060c12 70%);padding:40px}
+#lanDisplay{border-radius:2px;border-color:#ffffff24;background:linear-gradient(#ffffff06 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#ffffff06 1px,transparent 1px) 0 0/32px 32px,#09141d}
+#lanTag,.overline{font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+#lanPanel h2{font-size:clamp(30px,4vw,54px);letter-spacing:-.035em;margin:12px 0 16px}
+#lanHelp{font-size:14px;line-height:1.7;max-width:470px;margin-bottom:24px}
+#lanActions button{text-transform:uppercase;letter-spacing:.07em;font-size:12px;min-height:48px}
+.netInput,#lanCode{border-radius:2px;background:#071019;border-color:#ffffff35}
+#lanActions #room{font-size:36px;letter-spacing:.3em;padding:14px}
+#roomBoard{width:min(100%,1080px)}
+.squad{border-radius:2px;background:linear-gradient(135deg,var(--wash),#0a121b 75%);border-color:#ffffff26;border-top-color:var(--color);padding:18px}
+.squadTitle{font-style:normal;text-transform:uppercase;font-size:16px;letter-spacing:.08em}
+#roomBoard .rider{border-radius:2px;border-color:#ffffff26;background:#060f18a8;min-height:74px}
+.modes,#roomMap{border-radius:2px;border-color:#ffffff26}.modes button{border-radius:1px;font-size:12px}
+#shareCode{border-color:#8defff55;border-radius:2px}#shareCode span{font-size:9px;letter-spacing:.12em}#shareCode strong{font-size:29px}
+#startRace{font-style:normal;letter-spacing:.06em;font-size:16px}
+@media(max-width:1100px){
+ #choices .menu-nav{gap:24px}#profile{right:24px}#panel{width:min(440px,47vw)}
+ #brand{margin-bottom:24px}#brand:before{margin-bottom:16px}
+ #choices .race-entry{min-height:86px;padding:16px 20px}#choices .race-entry.primary{min-height:98px}
+ #panel .card{padding:22px;gap:12px}.arenas svg{height:75px}
+ #custom .rail{padding:24px;gap:20px}.menu-footer{font-size:10px}
+ #hud .rider{min-width:100px;padding:0 12px;gap:10px}#hud .clock{min-width:90px;padding:7px 14px}
+}
+@media(max-height:650px) and (min-aspect-ratio:11/10){
+ :root{--ui-space:28px}#overlay{padding:78px var(--ui-space) 62px}#panel{width:min(430px,46vw)}
+ #brand{margin-bottom:20px}#brand:before{font-size:9px;margin-bottom:12px}h1{font-size:76px}h1 span{font-size:17px;margin-top:10px}
+ #choices .race-entry{min-height:70px;padding:12px 17px;gap:10px}#choices .race-entry.primary{min-height:78px}.race-entry strong{font-size:25px}.race-entry small{font-size:10px}
+ #choices .race-actions{gap:8px}#choices .menu-nav{top:16px;gap:24px}#choices .menu-nav button,#choices .menu-nav:before{font-size:10px;height:38px;min-height:38px}
+ #profile{top:16px;min-height:38px;font-size:11px}#profile svg{height:26px;width:26px}.menu-footer{bottom:16px;padding-top:12px;font-size:9px}
+ #panel .card{padding:16px;gap:9px}#panel .card h2{font-size:28px;margin-bottom:0}.arenas svg{height:48px}.arenas label{padding:9px;gap:5px}.arenas b{font-size:14px}
+ #single>button,#duel>button{min-height:44px}.seg{gap:6px}.seg label{min-height:34px;font-size:11px}.seg>span{font-size:10px}
+ #options{grid-template-columns:1fr 1fr}#options:before,#options h2,#options>.primary{grid-column:1/-1}
+ #custom .rail{padding:18px;gap:12px}#custom h2{font-size:30px}.equipment button{min-height:56px}
+ #lanPanel{padding:22px}#lanHelp{font-size:12px;margin-bottom:14px}#lanPanel h2{font-size:30px;margin:6px 0 12px}
+ #roomBoard .rider{min-height:54px}.squad{padding:12px}#roomBoard footer p{font-size:12px}
+ #corner{top:16px;left:18px}#hud{top:16px}#radar{top:16px;right:18px}#hint{bottom:16px}
+}
+@media(max-height:450px) and (min-aspect-ratio:11/10){
+ :root{--ui-space:20px}#overlay{padding-top:66px;padding-bottom:48px}#panel{width:45vw}
+ h1{font-size:54px}h1 span{font-size:13px;margin-top:8px}#brand{margin-bottom:14px}#brand:before{display:none}
+ #choices .race-entry,#choices .race-entry.primary{min-height:64px;padding:10px 13px;grid-template-columns:22px 1fr 20px}.race-entry strong{font-size:23px}.race-entry small{font-size:9px}
+ #choices .menu-nav{top:10px;gap:19px}#profile{top:10px;right:20px}.menu-footer{bottom:10px;padding-top:9px}.menu-footer .rule{display:none}.menu-footer{justify-content:flex-end}
+ #panel .card{padding:12px;gap:7px}#single:before,#duel:before,#options:before,#stats:before{display:none}.mapHelp{font-size:11px;line-height:1.4}.arenas label{grid-template-columns:42px 1fr}.arenas svg{grid-row:1/3;height:40px}.arenas small{font-size:10px}
+ #panel:has(#options:not(.hidden)){width:68vw}.sheet .card{padding:18px;gap:8px}.sheet h2{margin:0}.sheet button{min-height:44px}
+ #hud .rider strong{font-size:25px}#clock{font-size:22px}#hud .clock{min-width:78px}#hud b{font-size:9px}
+ #radar{width:92px;height:92px}body:not(.touch) .moves{right:18px;bottom:24px}body:not(.touch) .move{width:96px;height:60px}
+}
+@media(max-aspect-ratio:11/10){
+ #overlay{padding:90px 20px 70px;align-items:flex-end;background:linear-gradient(0deg,#050a10fc 8%,#050a10ed 42%,#050a1066 76%,#050a10b3)}
+ #panel{width:min(480px,100%)}#brand{margin-bottom:24px}h1{font-size:90px}h1 span{font-size:23px}
+ #choices .menu-nav{top:77px;left:24px;right:24px;justify-content:space-between;gap:10px}#choices .menu-nav button,#choices .menu-nav:before{font-size:10px}
+ #profile{top:20px;right:24px;max-width:65vw}.menu-footer{left:24px;right:24px;bottom:20px;font-size:9px}.menu-footer .rule{display:none}.menu-footer{justify-content:center}
+ #choices .race-entry{min-height:84px}#choices .race-entry.primary{min-height:98px}.race-entry strong{font-size:30px}
+ #custom .rail{padding:16px 20px;gap:12px}#custom h2{display:none}.equipment button{min-height:60px}
+ #results{width:min(460px,calc(100% - 32px));padding:22px;border-top-width:2px}
+ #lanPanel{padding:24px}#lanInner{gap:20px}#lanDisplay{width:min(48vw,25vh)}
+ #hud{top:74px}#corner{top:18px;left:18px}#radar{top:18px;right:18px;width:100px;height:100px}
+}
+/* Compact desktop race actions; retain the existing touch-sized controls. */
+@media(min-width:1101px) and (min-height:651px){
+ #choices .race-actions{max-width:420px;gap:10px}
+ #choices .race-entry{min-height:82px;padding:15px 20px;grid-template-columns:25px 1fr 25px;gap:13px}
+ #choices .race-entry.primary{min-height:92px}
+ .race-entry strong{font-size:30px}
+ .race-entry small{font-size:11px}
+ .race-entry .entry-copy{gap:5px}
+ .race-entry .entry-arrow{font-size:25px}
+}
+/* Phone landscape: compact visuals and thumb controls, without desktop changes. */
+@media(max-width:1100px) and (max-height:550px) and (pointer:coarse){
+ #overlay{padding:58px calc(18px + var(--r)) 16px calc(18px + var(--l))}
+ #panel:has(#choices:not(.hidden)){width:min(290px,40vw);overflow:visible}
+ #brand{margin-bottom:16px}#brand:before{display:none}
+ h1{font-size:44px;line-height:.95}h1 span{font-size:10px;letter-spacing:.18em;margin:7px 0 0;display:block}
+ #choices .race-actions{gap:7px;max-width:290px}
+ #choices .race-entry,#choices .race-entry.primary{min-height:46px;height:46px;padding:0 12px;grid-template-columns:18px 1fr 18px;gap:8px;border-left-width:2px}
+ .race-entry strong{font-size:18px;letter-spacing:-.02em}
+ .race-entry small{display:none}
+ .race-entry .entry-num{font-size:9px;align-self:center;padding:0}
+ .race-entry .entry-arrow{font-size:21px}
+ #choices .menu-nav{left:calc(18px + var(--l));top:calc(5px + var(--t));gap:10px;height:44px}
+ #choices .menu-nav button{min-width:44px;min-height:44px;height:44px;font-size:9px;letter-spacing:.04em}
+ #choices .menu-nav:before{height:44px;font-size:9px}
+ #profile{top:calc(5px + var(--t));right:calc(14px + var(--r));min-height:44px;padding:4px 8px;font-size:10px;gap:6px}
+ #profile svg{width:24px;height:24px}
+ .menu-footer{display:none}
+ #overlay:has(#single:not(.hidden),#duel:not(.hidden),#options:not(.hidden),#stats:not(.hidden)){padding-top:12px;padding-bottom:12px}
+ #panel .card{padding:12px;gap:7px}
+ #panel .card h2{font-size:25px}
+ #single:before,#duel:before,#options:before,#stats:before{display:none}
+ .mapHelp{font-size:11px;line-height:1.35;min-height:0}
+ .arenas label{padding:6px;gap:4px}.arenas svg{height:35px}.arenas b{font-size:12px}.arenas small{font-size:10px}
+ #single>button,#duel>button{min-height:44px;font-size:10px;padding:6px 10px}
+ /* Keep controls at the edges and the centre of the track clear. */
+ body.touch{--pad:56px}
+ body.touch #touch i{width:56px;border-width:1px;background:#07131e94;bottom:calc(12px + var(--b))}
+ body.touch #left{width:calc(80px + var(--l))}
+ body.touch #right{left:calc(80px + var(--l));width:80px}
+ body.touch #left i{left:calc(14px + var(--l))}
+ body.touch #right i{left:6px}
+ body.touch #touch i:after{border-width:0 0 3px 3px;width:24%}
+ body.touch .moves{right:calc(14px + var(--r));bottom:calc(12px + var(--b));gap:10px}
+ body.touch .move,body.shared.touch .move{width:56px;height:56px;box-shadow:none;background:#07131ec9}
+ body.touch .move svg:not(.ring){width:20px;margin-top:-11px}
+ body.touch .move span,body.shared.touch .move span{font-size:9px;bottom:11px}
+ body.touch:not(.shared) .hop{margin-bottom:0}
+ #corner{top:calc(6px + var(--t));left:calc(12px + var(--l));gap:4px}
+ #corner button{width:44px;height:44px;background:#07111c99;border-color:#ffffff24}
+ #hud{top:calc(8px + var(--t));gap:1px}
+ #hud .rider{min-width:65px;padding:0 8px;gap:7px}
+ #hud b{font-size:9px;max-width:72px}
+ #hud .rider strong{font-size:22px}
+ #hud .clock{min-width:66px;padding:5px 8px}
+ #clock{font-size:20px}#modeTag{font-size:8px;margin-top:3px;letter-spacing:.05em}
+ #radar{top:calc(8px + var(--t));right:calc(12px + var(--r));width:70px;height:70px;background:#07111c99}
+ #squadBox{left:calc(12px + var(--l));top:calc(54px + var(--t));font-size:10px;padding:5px 7px}
+ body.touch #hint{top:auto;bottom:calc(12px + var(--b));max-width:calc(100vw - 330px);font-size:10px;padding:5px 8px;white-space:normal;text-align:center}
+ body.shared.touch #touch i{width:52px}
+ body.shared.touch #left{left:calc(12px + var(--l))}
+ body.shared.touch #right{left:calc(74px + var(--l))}
+ body.shared.touch #right2{right:calc(12px + var(--r))}
+ body.shared.touch #left2{right:calc(74px + var(--r))}
+ body.shared.touch .moves{bottom:calc(78px + var(--b));gap:8px}
+ body.shared.touch .moves.one{left:calc(12px + var(--l));right:auto}
+ body.shared.touch .moves.two{right:calc(12px + var(--r));left:auto}
+ body.shared.touch #hud .rider{margin-top:58px;padding:5px 8px;min-width:64px}
+ body.shared.touch #hud .clock{top:8px;right:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

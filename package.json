@@ -1,9 +1,25 @@
 {
-  "name": "tron-333",
-  "private": true,
+  "name": "tron-lazer-bike",
+  "productName": "Tron Lazer Bike",
+  "version": "1.0.0",
+  "description": "Tron Lazer Bike - 3D light-cycle racing desktop app",
+  "main": "main.js",
   "scripts": {
-    "start": "node server.cjs",
-    "test": "node test.cjs && node test-split.cjs && node test-garage.cjs && node test-online.cjs",
-    "benchmark": "node benchmark.cjs"
+    "start": "electron .",
+    "pack": "electron-packager . \"Tron Lazer Bike\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=assets/icon.ico --ignore=\"^/(dist|\\.git)\""
+  },
+  "keywords": [
+    "tron",
+    "lazer-bike",
+    "game",
+    "electron",
+    "webgl"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@electron/packager": "^19.0.5",
+    "electron": "^41.2.1"
   }
 }
