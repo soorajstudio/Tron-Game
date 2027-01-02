@@ -6,7 +6,10 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "pack": "electron-packager . \"Tron Lazer Bike\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=assets/icon.ico --ignore=\"^/(dist|\\.git)\""
+    "pack": "electron-packager . \"Tron Lazer Bike\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=assets/icon.ico --ignore=\"^/(dist|\\.git)\"",
+    "build:web": "node -e \"const fs=require('fs');fs.mkdirSync('www',{recursive:true});['index.html','tron-network.js','tron-ui.css'].forEach(f=>fs.copyFileSync(f,'www/'+f));\"",
+    "android:sync": "npm run build:web && npx cap sync android",
+    "apk": "npm run android:sync && cd android && gradlew.bat assembleDebug"
   },
   "keywords": [
     "tron",
@@ -19,7 +22,12 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
     "@electron/packager": "^19.0.5",
     "electron": "^41.2.1"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.1"
   }
 }

@@ -6611,7 +6611,7 @@ function ask(title,text,yes,no,then){
 }
 function closeAsk(yes){const f=answer;answer=null;show('ask',false);syncInert();askBack?.focus?.();if(yes)f?.()}
 $('askYes').onclick=()=>closeAsk(true);$('askNo').onclick=()=>closeAsk(false);
-$('exit').onclick=()=>ask('Exit the game?',window.tronApp?.isDesktop?'Your records and settings are saved locally.':'Your records and settings are saved in this browser.','Exit','Stay',()=>{if(window.tronApp?.isDesktop){window.tronApp.quit();return}home();exited=true;show('out',true);$('returnGame').focus()});
+$('exit').onclick=()=>ask('Exit the game?',(window.tronApp?.isDesktop||window.tronAndroid)?'Your records and settings are saved locally.':'Your records and settings are saved in this browser.','Exit','Stay',()=>{if(window.tronApp?.isDesktop){window.tronApp.quit();return}if(window.tronAndroid?.quit){window.tronAndroid.quit();return}home();exited=true;show('out',true);$('returnGame').focus()});
 $('returnGame').onclick=()=>{exited=false;show('out',false);home()};
 // ---- garage
 const styles={
