@@ -314,39 +314,46 @@ body.tuning #overlay{padding:0;display:block;background:none}
  <div class="intro-core">
   <span class="intro-kicker">Entering The Grid</span>
   <div class="intro-logo-wrap">
-   <svg id="introLogo" viewBox="0 0 920 180" aria-label="TRON">
+   <svg id="introLogo" viewBox="0 0 852 184" aria-label="TRON">
     <defs>
      <linearGradient id="tronGlass" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#9cf8ff" stop-opacity=".28"/>
-      <stop offset="48%" stop-color="#2bbfe6" stop-opacity=".08"/>
-      <stop offset="100%" stop-color="#7ef2ff" stop-opacity=".22"/>
+      <stop offset="0%" stop-color="#9cf8ff" stop-opacity=".24"/>
+      <stop offset="50%" stop-color="#1ca8d8" stop-opacity=".07"/>
+      <stop offset="100%" stop-color="#7ef2ff" stop-opacity=".20"/>
      </linearGradient>
      <g id="tronWordPaths">
-      <!-- T: detached left accent block + hollow chamfered crossbar/stem -->
-      <rect x="40" y="28" width="26" height="30" rx="5"/>
-      <path d="M84 28 H258 Q266 28 266 36 V50 Q266 58 258 58 H189 V146 Q189 154 181 154 H161 Q153 154 153 146 V58 H84 Q76 58 76 50 V36 Q76 28 84 28 Z"/>
-      <!-- R: clean continuous geometric bowl + angled leg (no overlapping strokes) -->
-      <path d="M294 28 H406 Q460 28 460 71 Q460 107 422 114 L464 146 Q468 154 456 154 H422 Q415 154 409 148 L374 116 H330 V146 Q330 154 322 154 H294 Q286 154 286 146 V36 Q286 28 294 28 Z"/>
-      <path d="M330 58 H398 Q422 58 422 72 Q422 86 398 86 H330 Z"/>
-      <!-- O: hollow stadium ring -->
-      <rect x="488" y="28" width="176" height="126" rx="63"/>
-      <rect x="530" y="60" width="92" height="62" rx="31"/>
-      <!-- N: sharp ribbon diagonal -->
-      <path d="M694 146 V36 Q694 28 702 28 H728 Q735 28 740 33 L828 106 V36 Q828 28 836 28 H860 Q868 28 868 36 V146 Q868 154 860 154 H834 Q827 154 822 149 L734 76 V146 Q734 154 726 154 H702 Q694 154 694 146 Z"/>
+      <!-- T detached left cap bar -->
+      <rect x="46" y="30" width="84" height="32" rx="4"/>
+      <!-- T curved stem flowing continuously across the top of R + R bowl + angled leg -->
+      <path d="M148 156 V96 C148 54 176 30 218 30 H378 C422 30 436 52 436 74 C436 98 418 116 378 116 H330 L376 156 H328 L272 106 C262 96 268 84 282 84 H376 C394 84 402 80 402 74 C402 68 394 62 376 62 H218 C194 62 180 74 180 96 V156 Q180 162 174 162 H154 Q148 162 148 156 Z"/>
+      <!-- Standalone vertical stem between T leg and R leg (signature TRON double-stem) -->
+      <rect x="200" y="78" width="32" height="84" rx="4"/>
+      <!-- O: signature bold circular ring -->
+      <path fill-rule="evenodd" d="M538 28 A67 67 0 1 0 538.01 28 Z M538 60 A35 35 0 1 1 537.99 60 Z"/>
+      <!-- N: signature TRON hollow geometric N with notched right-side step -->
+      <path d="M642 156 V36 Q642 28 650 28 H676 Q683 28 688 34 L768 112 V36 Q768 28 776 28 H798 Q806 28 806 36 V156 Q806 162 798 162 H772 Q765 162 760 156 L680 78 V156 Q680 162 672 162 H650 Q642 162 642 156 Z"/>
+     </g>
+     <!-- Inner neon tube track following exact TRON centerline -->
+     <g id="tronInnerPaths">
+      <rect x="54" y="38" width="68" height="16" rx="2"/>
+      <path d="M164 152 V96 C164 62 186 46 218 46 H376 C408 46 419 60 419 74 C419 90 406 100 376 100 H292 L352 152"/>
+      <rect x="208" y="86" width="16" height="68" rx="2"/>
+      <circle cx="538" cy="95" r="51"/>
+      <path d="M658 152 V46 L788 150 V38"/>
      </g>
     </defs>
-    <!-- Glass bevel fill -->
+    <!-- 3D extruded wireframe depth shadow (shifted subtly down-right, matching Ref 2) -->
+    <use href="#tronWordPaths" class="t-depth" transform="translate(5 5)"/>
+    <!-- Subtle inner glass bevel fill -->
     <use href="#tronWordPaths" class="t-glass" fill-rule="evenodd"/>
     <!-- Multi-layer laser trace strokes -->
     <use href="#tronWordPaths" class="t-bloom"/>
     <use href="#tronWordPaths" class="t-neon"/>
     <use href="#tronWordPaths" class="t-core"/>
-    <!-- Inner schematic micro-traces -->
-    <path class="t-inner" d="M98 43 H244 M171 58 V138 M308 140 V43 H400 M576 44 A64 46 0 0 1 638 91 M714 140 V48 L848 134 V43"/>
-    <!-- Tiny amber opposing accent dot (nod to rival orange light cycle) -->
-    <circle class="t-accent" cx="53" cy="43" r="3.5"/>
+    <!-- Signature double-outline neon tube centerlines -->
+    <use href="#tronInnerPaths" class="t-inner"/>
    </svg>
-   <svg id="introLogoReflect" viewBox="0 0 920 180" aria-hidden="true">
+   <svg id="introLogoReflect" viewBox="0 0 852 184" aria-hidden="true">
     <use href="#tronWordPaths"/>
    </svg>
   </div>
