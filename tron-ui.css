@@ -176,7 +176,7 @@ body:not(.touch) .move.fire{background:#302514;border-color:#ffc24788}
 body.touch .moves{right:calc(18px + var(--r));bottom:calc(18px + var(--b));gap:14px}
 body.touch .move{border-radius:50%!important}
 /* Phone landscape: compact visuals and thumb controls, without desktop changes. */
-@media(max-width:1100px) and (max-height:550px) and (pointer:coarse),(max-width:1100px) and (max-height:550px){
+@media(max-width:1100px) and (max-height:550px) and (pointer:coarse){
  #overlay{padding:58px calc(18px + var(--r)) 16px calc(18px + var(--l))}
  #panel:has(#choices:not(.hidden)){width:min(290px,40vw);overflow:visible}
  #brand{margin-bottom:16px}#brand:before{display:none}
@@ -236,6 +236,188 @@ body.touch .move{border-radius:50%!important}
  body.shared.touch #hud .clock{top:8px;right:12px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Frost circuit: original glass surfaces, drawn entirely with CSS. */
+:root{
+ --glass:linear-gradient(135deg,#183e50b8 0%,#081e2bd9 50%,#07131de8 100%);
+ --glass-edge:#7cefff52;--glass-light:#c2faff26;
+ --soft:#b5cfda;--line:#64deef46;--edge:#7cefff42;
+ --glow:linear-gradient(115deg,#c0fbff 0%,#58e1f5 55%,#27bedb 100%);
+}
+button{border-radius:9px 3px;background:linear-gradient(125deg,#1b40525c,#091b2b9c);border-color:var(--glass-edge);min-height:44px}
+button:hover:not(:disabled){background:linear-gradient(125deg,#285a70b3,#103346e6);border-color:#9df5ff;box-shadow:inset 0 1px #d2fbff20,0 0 18px #4ce4ff15}
+button.primary,#startRace{background:var(--glow);border:1px solid #b9faff;color:#03212c;box-shadow:inset 0 1px #fff9,0 3px 20px #23d8f22b}
+button.primary:hover:not(:disabled),#startRace:hover:not(:disabled){background:linear-gradient(115deg,#e7ffff,#7cefff);box-shadow:0 0 22px #56eaff45}
+button:disabled{box-shadow:none;cursor:not-allowed}
+:is(button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #e5fdff;outline-offset:3px}
+button.quiet{border:1px solid transparent;background:transparent;color:#c0d6df}
+h2{font-weight:650;letter-spacing:.035em;font-size:clamp(26px,4vh,38px);text-shadow:0 0 25px #5cdeff22}
+.card,#results,#custom .rail,#lanInner,#roomBoard{
+ background:var(--glass);border:1px solid var(--glass-edge);border-top-color:#b2faff9c;
+ border-radius:20px 6px 20px 6px;box-shadow:inset 0 1px var(--glass-light),inset 0 -1px #0c769c26,0 20px 60px #0006,0 0 26px #20c8ee0b;
+ -webkit-backdrop-filter:blur(18px) saturate(125%);backdrop-filter:blur(18px) saturate(125%);
+}
+#overlay{background:linear-gradient(90deg,#020b15d9,#03142170 45%,transparent 75%),linear-gradient(0deg,#020b16ba,transparent 30%)}
+#panel{width:min(530px,46vw);padding:7px;scroll-padding:12px}
+#panel .card{padding:clamp(18px,2.2vw,30px);gap:15px}
+#panel .card h2,.sheet h2{padding-bottom:14px;border-bottom:1px solid #7cefff30;margin-bottom:2px}
+#single:before,#duel:before,#options:before,#stats:before{letter-spacing:.24em;color:#8aecfa;font-size:10px}
+#brand:before{content:'ENTER THE LIGHT GRID';color:#9ceffc;letter-spacing:.28em}
+h1{text-shadow:0 0 38px #53eeff26}h1 span{color:#bceff8;letter-spacing:.3em}
+#choices .race-entry{border:1px solid #8aeeff55;border-left:3px solid #87edff8c;border-radius:14px 4px;background:linear-gradient(110deg,#28536980,#071b29b8);backdrop-filter:blur(16px);box-shadow:inset 0 1px #d7fcff1f,0 12px 30px #0003}
+#choices .race-entry.primary{background:linear-gradient(110deg,#b7f8ff,#50d6ed);border-color:#bafaff;color:#04202a}
+#choices .race-entry:hover,#choices .race-entry:focus-visible{background:linear-gradient(110deg,#32677dcc,#103349ee);border-color:#c3faff;outline:2px solid transparent;outline-offset:3px;box-shadow:inset 0 1px #fff4,0 0 28px #36dcff25}
+#choices .race-entry.primary:hover,#choices .race-entry.primary:focus-visible{background:linear-gradient(110deg,#e1ffff,#86edff);color:#04202a}
+#choices .race-entry:focus-visible{outline-color:#fff}
+.race-entry .entry-num{opacity:.8}.race-entry small{opacity:.9}
+#choices .menu-nav{padding:0 15px;gap:24px;border:1px solid #84ebff35;border-radius:10px 3px;background:#0923338c;backdrop-filter:blur(14px);height:48px}
+#choices .menu-nav:before,#choices .menu-nav button{height:46px;min-height:44px;font-size:11px}
+#choices .menu-nav button{color:#bfd6df}
+#profile{border-radius:10px 3px;background:#0c293c9c;backdrop-filter:blur(14px);border-color:#8af0ff55;box-shadow:inset 0 1px #fff1;min-height:46px}
+.menu-footer{border-color:#70daee33;color:#b1cbd6}
+.arenas label{min-width:0;border-radius:12px 3px;padding:12px;background:linear-gradient(140deg,#23485b66,#061b2b99);border-color:#6bcede45}
+.arenas svg{height:clamp(50px,9vh,80px);stroke:#6fabbf}
+.arenas label:has(:checked){background:linear-gradient(140deg,#2a798a73,#0b3047b3);border-color:#99f4ff;box-shadow:inset 0 -3px #70eafd,0 0 20px #37ddff13}
+.arenas b{font-size:16px;letter-spacing:.05em}.arenas small{font-size:12px;color:#bcd9e4}
+.mapHelp{color:#bad2de;line-height:1.5}
+button.wide{grid-template-columns:1fr;gap:4px;align-items:center}
+button.wide b{font:650 16px var(--head);letter-spacing:.055em}
+button.wide small{font-size:12px;text-align:left;opacity:.86;text-transform:none;letter-spacing:0}
+#single>button,#duel>button{min-height:48px}
+.seg>span{color:#a9e4ee;font-size:11px;letter-spacing:.12em}
+.seg div{border:1px solid #6cdef03d;background:#03162499;border-radius:8px 3px;padding:4px;gap:4px}
+.seg label{min-height:44px;padding:4px 8px;font-size:12px;border-radius:5px 2px;color:#c0d9e5}
+.seg label:has(:checked){background:var(--glow);color:#03222e;box-shadow:inset 0 1px #fff8,0 0 14px #41d9ee20}
+dl{gap:10px;background:none;border:0}
+dl div{border:1px solid #79dceb35;border-radius:10px 3px;background:linear-gradient(140deg,#2f617735,#03172480);padding:17px}
+dt{font-size:11px;letter-spacing:.09em;color:#b0e0eb}dd{color:#eaffff;text-shadow:0 0 20px #55dbff30}
+.sheet{background:#01091580;backdrop-filter:blur(8px);padding:16px;overflow:auto}
+.sheet .card{max-height:calc(100dvh - 32px);overflow:auto;padding:26px;width:min(460px,100%)}
+#results{border-left:3px solid var(--win,var(--cyan));padding:28px;width:min(460px,44vw)}
+#resultTag{color:#c0e4ed}#resultTitle{font-weight:700;letter-spacing:.01em}
+#custom .rail{border-radius:0 20px 20px 0;border-left:0;background:linear-gradient(135deg,#13394ad9,#061626e8)}
+#custom input,.netInput,#lanCode{border-radius:8px 3px;background:#031523b3;border:1px solid #78dbea60;color:#e8faff}
+.equipment button{border-radius:10px 3px;background:#17374b70;border-color:#68cadb40}
+.equipment button[aria-pressed=true]{background:linear-gradient(110deg,#245d727d,#0c304299);border-color:#91f5ff;box-shadow:inset 3px 0 #81efff}
+.equipment b{font-style:normal}.equipment span{color:#bcd9e6}
+#styleChoices,.step,#zoomRider{border-radius:9px 3px;background:#092333b3;backdrop-filter:blur(12px);border-color:#83e8f966}
+#styleChoices button{border-radius:5px 2px;min-height:44px}
+#lanPanel{background:radial-gradient(ellipse at 20% 25%,#0b4a5c55,transparent 60%),#020d18b8;backdrop-filter:blur(9px);padding:clamp(16px,3vw,40px)}
+#lanInner{width:min(1040px,100%);padding:clamp(20px,3vw,38px);gap:clamp(20px,4vw,48px)}
+#lanDisplay{border:1px solid #7cefff4d;border-radius:14px 4px;background:linear-gradient(#5be5ff0c 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,#5be5ff0c 1px,transparent 1px) 0 0/28px 28px,#051c2b66;box-shadow:inset 0 0 50px #44cfe80d}
+#lanPanel h2{font-size:clamp(27px,3.4vw,44px)}#lanHelp{font-size:14px;color:#c0d7e3;line-height:1.55}
+#lanArt b,#netArt b{font-style:normal;letter-spacing:.04em}
+#lanActions button{min-height:48px;border-radius:8px 3px}
+#lanBack{min-height:44px;padding:8px 12px;border:1px solid transparent}
+#lanBack:hover{border-color:#7cefff55;background:#153f5066}
+#roomBoard{padding:clamp(16px,2.5vw,32px)}
+.squad{border-radius:12px 4px;background:linear-gradient(135deg,var(--wash),#071a27a6);border-color:#8be9ff35;border-top-color:var(--color)}
+#roomBoard .rider{border-radius:8px 3px;background:#04142188;border-color:#80ddf03d}
+#roomBoard .rider button{min-height:44px}
+.squadTitle{font-size:15px;letter-spacing:.1em}.modes,#roomMap{border-radius:8px 3px;background:#061c2d99;border-color:#7cdaed44}
+.modes button{min-height:44px;border-radius:5px 2px}
+#shareCode{border-radius:8px 3px;background:#153b4b80}
+#hud .rider,#hud .clock,#corner button,#radar,#squadBox,#hint,body:not(.touch) .move{background:linear-gradient(140deg,#164358b8,#041320dc);border-color:#81e2f154;box-shadow:inset 0 1px #c4faff16,0 5px 18px #0003}
+#hud .a{border-radius:10px 0 0 3px}#hud .b{border-radius:0 3px 10px 0}
+#corner button,#radar,#hint,body:not(.touch) .move{border-radius:8px 3px}
+#hint{color:#d1e8f0}#modeTag{font-size:10px}
+body:not(.touch) .move span{font-size:10px}
+@supports not (backdrop-filter:blur(1px)){
+ .card,#results,#custom .rail,#lanInner,#roomBoard{background:#092332f5}
+}
+@media(max-width:1100px){
+ #panel{width:min(500px,49vw)}#choices .menu-nav{gap:18px;padding:0 12px}
+ #panel .card{gap:12px;padding:20px}.arenas svg{height:60px}
+ #lanInner{padding:22px}#roomBoard{padding:18px}
+}
+@media(max-height:650px) and (min-aspect-ratio:11/10){
+ #panel:has(#options:not(.hidden)){width:min(680px,76vw)}
+ #panel .card{padding:16px;gap:10px}#panel .card h2{padding-bottom:10px;font-size:27px}
+ .arenas svg{height:44px}.arenas label{padding:8px;gap:5px}
+ #brand{margin-bottom:20px}#choices .menu-nav{top:12px}#profile{top:12px}
+ #options .seg div{grid-auto-columns:minmax(0,1fr)}
+ .sheet .card{padding:18px;gap:10px}
+ #lanInner{padding:18px}#lanHelp{margin-bottom:12px}
+ #roomBoard{padding:16px}.squad{padding:12px}
+}
+@media(max-aspect-ratio:11/10){
+ #panel{width:min(530px,100%)}#overlay{background:linear-gradient(0deg,#03111ae8 15%,#03111a88 65%,transparent)}
+ #choices .menu-nav{top:78px;left:20px;right:20px;gap:10px}
+ #results{width:min(460px,calc(100% - 32px))}
+ #custom .rail{border-radius:18px 6px 0 0}
+ #lanInner{padding:20px}#lanDisplay{width:min(45vw,24vh)}
+}
+@media(max-height:550px) and (pointer:coarse){
+ #panel{width:min(480px,53vw)}#panel:has(#choices:not(.hidden)){width:min(340px,46vw)}
+ #panel .card{padding:12px;gap:8px}#panel .card h2{font-size:24px;padding-bottom:7px}
+ #choices .menu-nav{top:calc(5px + var(--t));left:18px;right:auto;gap:10px;height:44px;padding:0 9px}
+ #choices .menu-nav:before,#choices .menu-nav button{font-size:10px;height:42px}
+ #profile{top:calc(5px + var(--t));min-height:44px}
+ .arenas label{grid-template-columns:34px 1fr;column-gap:8px}.arenas svg{height:34px;grid-row:1/3}.arenas b{font-size:13px}.arenas small{font-size:11px}
+ #single>button,#duel>button{min-height:44px}button.wide{grid-template-columns:1fr;gap:2px}button.wide b{font-size:13px}button.wide small{font-size:11px}
+ #panel:has(#options:not(.hidden)){width:min(680px,85vw)}
+ .seg label{font-size:11px;min-height:44px;padding:4px}
+ #lanInner{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);padding:16px;gap:20px}
+ #lanDisplay{width:min(100%,58vh)}#lanPanel{padding:12px}#lanPanel h2{font-size:26px}
+ #roomBoard{padding:14px}#roomBoard .topline{gap:8px}#roomBoard .rider button{padding:0 8px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* Setup screens can use the space normally reserved for the home navigation. */
+#overlay:has(#panel .card:not(.hidden)){padding-block:calc(12px + var(--t)) calc(12px + var(--b));align-items:center}
+#panel .card,.sheet .card,#lanInner,#roomBoard,#results{
+ background:linear-gradient(105deg,transparent 30%,#81faff9c 55%,transparent 80%) top left/100% 2px no-repeat,
+ radial-gradient(ellipse at top left,#2ca6be28,transparent 65%),linear-gradient(148deg,#0b2939bd,#031422df);
+ border-color:#65edff88;border-top-color:#a8f9ff;
+}
+#panel .card h2,.sheet h2{display:flex;align-items:center;gap:16px}
+#panel .card h2:after,.sheet h2:after{content:"";flex:1;height:8px;background:repeating-linear-gradient(115deg,#61e5f8 0 4px,transparent 4px 8px) right/26px 100% no-repeat,linear-gradient(90deg,#68ebff88,transparent) left/90% 1px no-repeat}
+#panel .card h2:after,.sheet h2:after{background-position:right center,left center}
+#panel .card .wide{align-content:center}
+#lanPanel{align-items:safe center}
+#roomMap option{background:#061c2d;color:white}
+#roomBoard .rider{flex-wrap:wrap;gap:6px}
+#roomBoard .playerText{min-width:60px}
+#roomBoard .rider button{padding-inline:8px}
+body.shared:not(.touch) .moves.one{right:auto}
+.modes button,#styleChoices button{transition:none}
+.modes button[aria-pressed=true]:hover,#styleChoices button[aria-pressed=true]:hover{background:var(--glow);color:#03212c}
+@media(max-width:1220px){
+ body.racing:not(.touch) #hint{bottom:116px;max-width:94vw;width:max-content;white-space:normal;text-align:center}
+}
+@media(min-width:680px) and (max-height:650px){
+ #panel:has(#options:not(.hidden)){width:min(720px,82vw)}
+ #options{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #options .seg[data-key=quality] div,#pause .seg[data-key=quality] div{grid-auto-columns:auto}
+ #pause .card{width:min(680px,100%);grid-template-columns:1fr 1fr;align-items:end}
+ #pause h2,#resume{grid-column:1/-1}
+}
+@media(max-height:550px){
+ #panel .card{padding:12px;gap:7px}
+ #panel .card:before{display:none}
+ #panel .card h2{font-size:23px;padding-bottom:6px}
+ #panel .arenas label{grid-template-columns:36px 1fr;align-items:center;gap:4px;padding:6px}
+ #panel .arenas svg{height:36px;grid-row:1/3}
+ #panel .arenas b{font-size:13px}
+ #panel .arenas small{font-size:11px}
+ #duel .wide{padding:6px 10px;gap:2px}
+ #duel .wide b{font-size:14px}
+ #duel .wide small{font-size:11px}
+ #results{padding:15px;width:min(460px,55vw)}
+ #resultTitle{font-size:32px;margin:6px 0}
+ dl div{padding:8px}dd{font-size:25px;margin-top:4px}
+ #roomBoard .rider{padding:5px}
+ #roomBoard .rider button{font-size:12px}
+ #roomBoard .badge{min-width:19px}
+}
+@media(max-width:679px){
+ #panel:has(#options:not(.hidden)){width:100%}
+ #options,#pause .card{grid-template-columns:1fr}
+ #choices .menu-nav{gap:8px;padding-inline:8px}
+ #choices .menu-nav button,#choices .menu-nav:before{font-size:10px}
+ #overlay:has(#panel .card:not(.hidden)){padding-top:calc(72px + var(--t))}
+ #panel:has(.card:not(.hidden)){width:100%}
+ #lanInner{grid-template-columns:1fr}
+ .rosters{grid-template-columns:1fr}
+}
 /* ---- Tron movie-style procedural Canvas + SVG intro & real asset loader ---- */
 #introSplash{
  position:fixed;inset:0;z-index:100;overflow:hidden;

@@ -7578,6 +7578,7 @@ addEventListener('keydown',e=>{
  const key=e.key.toLowerCase(),driving=state&&!resultsOpen&&!pausedAt&&!open('ask');
  if(key==='m'&&!e.repeat){setting('sound',data.sound?0:2);return}
  if(!driving){
+  if(e.target.matches?.('input[type=radio]'))return;
   if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();moveFocus(e.key==='ArrowUp'?-1:1)}
   return;
  }
