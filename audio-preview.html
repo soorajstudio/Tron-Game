@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tron Lazer Bike — Audio &amp; SFX Preview</title>
+  <style>
+    :root {
+      --bg: #040a14;
+      --panel: #081828;
+      --panel-2: #0c2237;
+      --line: #21465e;
+      --cyan: #53eeff;
+      --orange: #ffa35f;
+      --text: #eaf8ff;
+      --soft: #9ec0d4;
+      --glow: linear-gradient(105deg, #b4ffff, #2fd6f0);
+      --body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      --head: Arial, "Helvetica Neue", Helvetica, Roboto, sans-serif;
+      --num: Bahnschrift, "DIN Alternate", "Roboto Condensed", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(960px 460px at 12% -8%, #103a5655, transparent 60%),
+        radial-gradient(880px 460px at 88% 0%, #ff843716, transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font: 15px/1.55 var(--body);
+    }
+    a { color: inherit; text-decoration: none; }
+    header.hero {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 40px 24px 22px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font: italic 900 clamp(30px, 5vw, 50px)/.95 var(--head);
+      letter-spacing: -.03em;
+      text-shadow: 0 0 28px #53eeff40;
+    }
+    h1 span { color: var(--cyan); }
+    .subtitle { margin: 10px 0 0; max-width: 680px; color: var(--soft); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      min-height: 40px;
+      border-radius: 5px;
+      font: 700 13px/1 var(--body);
+      color: var(--text);
+      border: 1px solid var(--line);
+      background: var(--panel);
+      cursor: pointer;
+      transition: transform .12s, border-color .14s, background .14s;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--cyan); background: var(--panel-2); }
+    .btn.primary { background: var(--glow); color: #041a26; border-color: transparent; }
+    .btn.primary:hover { background: linear-gradient(105deg, #dcffff, #66e8fb); }
+    .btn.playing { background: #1d4e66; border-color: var(--cyan); box-shadow: 0 0 18px #53eeff44; }
+    .btn.danger { border-color: #ff843766; color: #ffbe8f; }
+    .btn.danger:hover { border-color: var(--orange); background: #2d180e; }
+
+    .controls-bar {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 24px 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .vol-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 10px;
+    }
+    .vol-group span { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); margin-right: 4px; }
+    .vol-btn {
+      padding: 6px 12px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--soft);
+      font: 700 12px/1 var(--body);
+      cursor: pointer;
+    }
+    .vol-btn:hover { color: #fff; background: #112d42; }
+    .vol-btn.active { background: var(--glow); color: #041a26; }
+    .bar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #status { font-size: 13px; color: var(--cyan); font-weight: 600; }
+
+    main {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 24px 64px;
+      display: grid;
+      gap: 34px;
+    }
+    section h2 {
+      margin: 0 0 6px;
+      font: italic 900 24px/1.1 var(--head);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    section h2 small {
+      font: 700 12px/1 var(--num);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--orange);
+      font-style: normal;
+    }
+    section > p.lead { margin: 0 0 16px; color: var(--soft); font-size: 14px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .grid.loops {
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+    .card {
+      background: linear-gradient(165deg, #0a1e31, #050f1c);
+      border: 1px solid var(--line);
+      border-top: 2px solid var(--cyan);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .card.loop { border-top-color: var(--orange); }
+    .card.active { border-color: var(--cyan); box-shadow: 0 0 22px #53eeff28; }
+    .card.flash { border-color: #fff; box-shadow: 0 0 22px #53eeff66; }
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-head h3 {
+      margin: 0;
+      font: 800 16px/1.2 var(--head);
+      color: #fff;
+    }
+    .code {
+      font: 700 11px/1 var(--num);
+      padding: 3px 7px;
+      border-radius: 3px;
+      background: #0d2a3f;
+      border: 1px solid #2b607e;
+      color: var(--cyan);
+    }
+    .card p { margin: 0; font-size: 13px; color: var(--soft); flex: 1; }
+    .where { font-size: 12px; color: #c7e2f0; padding-top: 2px; }
+    .where b { color: var(--orange); font-weight: 700; }
+    .sliders {
+      display: grid;
+      gap: 7px;
+      background: #040d18;
+      border: 1px solid #19374b;
+      border-radius: 5px;
+      padding: 9px 10px;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 38px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--soft);
+    }
+    .slider-row input[type=range] { width: 100%; accent-color: var(--cyan); }
+    .slider-row span.val { text-align: right; font: 700 11px var(--num); color: #eafcff; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+    .actions .btn { flex: 1; min-width: 90px; padding: 9px 10px; font-size: 12px; min-height: 36px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid #2b5a76;
+      background: #071929;
+      color: var(--soft);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip:hover { color: #fff; border-color: var(--cyan); }
+    .note {
+      background: #071929;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--cyan);
+      border-radius: 6px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: var(--soft);
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <div class="kicker">Live Web Audio Synthesizer</div>
+      <h1>TRON <span>AUDIO PREVIEW</span></h1>
+      <p class="subtitle">
+        Audition all <strong>18 sounds</strong> used in <strong>Tron Lazer Bike</strong> — 4 continuous engine/ambience loops and 14 one-shot sound effects. Every sound runs 100% through the exact same Web Audio synthesis code embedded in the game (no external audio files).
+      </p>
+    </div>
+    <div class="hero-actions">
+      <a class="btn" href="preview.html">UI Preview</a>
+      <a class="btn primary" href="index.html">Launch Live Game</a>
+    </div>
+  </header>
+
+  <div class="controls-bar">
+    <div class="vol-group" role="group" aria-label="Master volume">
+      <span>Volume</span>
+      <button class="vol-btn" data-vol="0">Off</button>
+      <button class="vol-btn" data-vol="1">Low</button>
+      <button class="vol-btn active" data-vol="2">Medium</button>
+      <button class="vol-btn" data-vol="3">High</button>
+    </div>
+    <div class="bar-right">
+      <span id="status">Tap any Play button to unlock audio</span>
+      <button class="btn" id="playAll">Play All SFX Sequence</button>
+      <button class="btn danger" id="stopAll">Stop All Loops</button>
+    </div>
+  </div>
+
+  <main>
+    <div class="note">
+      <strong>Exact game audio:</strong> Zero <code>.mp3</code> / <code>.wav</code> files are downloaded or bundled. This page runs the exact <code>Sound</code> synthesizer from <code>index.html</code> (dual detuned sawtooth engines, Doppler stereo panning, bandpass noise bursts, and a dynamics compressor).
+    </div>
+
+    <section>
+      <h2>Continuous / Loop Sounds <small>4 live layers</small></h2>
+      <p class="lead">Toggle each loop on and adjust the live sliders to hear how the game modulates pitch, filter brightness, volume, and left/right stereo panning every frame.</p>
+      <div class="grid loops">
+        <article class="card loop" id="card-own">
+          <div class="card-head"><h3>Own Light-Cycle Engine</h3><span class="code">own</span></div>
+          <p>Dual detuned sawtooths + sub sine + electric triangle whine through a resonant lowpass filter.</p>
+          <div class="where"><b>Used in:</b> Pre-race grid idle, active racing, and victory lap.</div>
+          <div class="presets">
+            <button class="chip" data-own-mode="grid">Grid Idle</button>
+            <button class="chip" data-own-mode="race">Race</button>
+            <button class="chip" data-own-mode="lap">Victory Lap</button>
+          </div>
+          <div class="sliders">
+            <label class="slider-row"><span>Steer</span><input type="range" id="ownSteer" min="-1" max="1" step="0.05" value="0"><span class="val" id="ownSteerV">0.0</span></label>
+            <label class="slider-row"><span>Nitro</span><input type="range" id="ownBoost" min="0" max="1" step="0.05" value="0"><span class="val" id="ownBoostV">0.0</span></label>
+            <label class="slider-row"><span>Air / Jump</span><input type="range" id="ownAir" min="0" max="1" step="1" value="0"><span class="val" id="ownAirV">No</span></label>
+          </div>
+          <div class="actions"><button class="btn primary" id="toggle-own">Start Engine Loop</button></div>
+        </article>
+
+        <article class="card loop" id="card-rival">
+          <div class="card-head"><h3>Nearest Rival Engine</h3><span class="code">rival</span></div>
+          <p>Higher-pitched light-cycle synth (<code>63 Hz</code>) with distance falloff, stereo panning, and Doppler shift.</p>
+          <div class="where"><b>Used in:</b> Active racing when another living rider is nearby.</div>
+          <div class="sliders">
+            <label class="slider-row"><span>Distance</span><input type="range" id="rivDist" min="2" max="45" step="1" value="10"><span class="val" id="rivDistV">10m</span></label>
+            <label class="slider-row"><span>Pan (L/R)</span><input type="range" id="rivSide" min="-1" max="1" step="0.05" value="0.5"><span class="val" id="rivSideV">0.5</span></label>
+            <label class="slider-row"><span>Doppler</span><input type="range" id="rivClose" min="-1" max="1" step="0.05" value="0"><span class="val" id="rivCloseV">0.0</span></label>
+          </div>
+          <div class="actions"><button class="btn primary" id="toggle-rival">Start Rival Loop</button></div>
+        </article>
+
+        <article class="card loop" id="card-crowd">
+          <div class="card-head"><h3>Arena Crowd Ambience</h3><span class="code">crowd</span></div>
+          <p>Bandpass-filtered looping noise (<code>720 Hz</code>) representing the glowing Tron stadium crowd.</p>
+          <div class="where"><b>Used in:</b> Race intro (<code>0.45</code>), active race (<code>0.12</code>), victory lap (<code>1.0</code>).</div>
+          <div class="presets">
+            <button class="chip" data-crowd="0.12">Race (0.12)</button>
+            <button class="chip" data-crowd="0.45">Intro (0.45)</button>
+            <button class="chip" data-crowd="1">Victory (1.0)</button>
+          </div>
+          <div class="sliders">
+            <label class="slider-row"><span>Cheer</span><input type="range" id="crowdAmt" min="0" max="1" step="0.01" value="0.45"><span class="val" id="crowdAmtV">0.45</span></label>
+          </div>
+          <div class="actions"><button class="btn primary" id="toggle-crowd">Start Crowd Loop</button></div>
+        </article>
+
+        <article class="card loop" id="card-jet">
+          <div class="card-head"><h3>Nitro Jet Roar</h3><span class="code">jet</span></div>
+          <p>Continuous bandpass-filtered roar (<code>950 Hz</code>, <code>Q = 0.7</code>) layered while burning nitro fuel.</p>
+          <div class="where"><b>Used in:</b> Active racing &amp; victory lap whenever boost is active.</div>
+          <div class="sliders">
+            <label class="slider-row"><span>Boost</span><input type="range" id="jetAmt" min="0" max="1" step="0.05" value="1"><span class="val" id="jetAmtV">1.0</span></label>
+          </div>
+          <div class="actions"><button class="btn primary" id="toggle-jet">Start Jet Loop</button></div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>UI &amp; Menu Sound Effects <small>2 effects</small></h2>
+      <p class="lead">Interface clicks and keyboard focus movement ticks.</p>
+      <div class="grid" id="grp-ui"></div>
+    </section>
+
+    <section>
+      <h2>Pre-Race &amp; Countdown <small>3 effects</small></h2>
+      <p class="lead">Grid power-up cinematic swell, countdown ticks, and the race start chord.</p>
+      <div class="grid" id="grp-start"></div>
+    </section>
+
+    <section>
+      <h2>Driving &amp; Action SFX <small>5 effects</small></h2>
+      <p class="lead">Jumping, landing, nitro ignition, cooldown buzz, and wall/trail sparks.</p>
+      <div class="grid" id="grp-action"></div>
+    </section>
+
+    <section>
+      <h2>Crash, Results &amp; Celebration <small>4 effects</small></h2>
+      <p class="lead">Derez shatter explosion, victory fanfare, defeat tone, and celebration fireworks.</p>
+      <div class="grid" id="grp-end"></div>
+    </section>
+  </main>
+
+  <script>
+    // Exact synthesis engine ported verbatim from index.html (Sound IIFE).
+    const Sound = (() => {
+      const levels = [0, 0.30, 0.58, 0.95];
+      let ctx, master, noise, own, rival, crowd, jet, level = 2, last = {};
+      function unlock() {
+        if (ctx) {
+          if (ctx.state === 'suspended') ctx.resume();
+          return;
+        }
+        const A = window.AudioContext || window.webkitAudioContext;
+        if (!A || !level) return;
+        ctx = new A();
+        const squash = ctx.createDynamicsCompressor();
+        squash.threshold.value = -16;
+        squash.ratio.value = 5;
+        squash.connect(ctx.destination);
+        master = ctx.createGain();
+        master.gain.value = levels[level];
+        master.connect(squash);
+        noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+        const d = noise.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        own = motor(54, 0.17);
+        rival = motor(63, 0.13);
+        const hiss = ctx.createBufferSource(), band = ctx.createBiquadFilter();
+        hiss.buffer = noise; hiss.loop = true; band.type = 'bandpass'; band.frequency.value = 720; band.Q.value = 0.5;
+        crowd = ctx.createGain(); crowd.gain.value = 0; hiss.connect(band).connect(crowd).connect(master); hiss.start();
+        const roar = ctx.createBufferSource(), throat = ctx.createBiquadFilter();
+        roar.buffer = noise; roar.loop = true; throat.type = 'bandpass'; throat.frequency.value = 950; throat.Q.value = 0.7;
+        jet = ctx.createGain(); jet.gain.value = 0; roar.connect(throat).connect(jet).connect(master); roar.start();
+      }
+      function motor(base, loud) {
+        const out = ctx.createGain(), tone = ctx.createBiquadFilter(), pan = ctx.createStereoPanner?.() || ctx.createGain(), osc = [];
+        out.gain.value = 0; tone.type = 'lowpass'; tone.frequency.value = 260; tone.Q.value = 5;
+        for (const [type, ratio, gain] of [['sawtooth', 1, 0.55], ['sawtooth', 1.507, 0.30], ['sine', 0.5, 0.9], ['triangle', 8.02, 0.05]]) {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = type; o.frequency.value = base * ratio; g.gain.value = gain; o.connect(g).connect(tone); o.start(); osc.push([o, ratio]);
+        }
+        tone.connect(out).connect(pan).connect(master);
+        return {
+          set(volume, pitch, bright, side) {
+            const t = ctx.currentTime;
+            out.gain.setTargetAtTime(volume * loud, t, 0.06);
+            tone.frequency.setTargetAtTime(bright, t, 0.05);
+            pan.pan?.setTargetAtTime(Math.max(-1, Math.min(1, side)), t, 0.05);
+            for (const [o, r] of osc) o.frequency.setTargetAtTime(base * r * pitch, t, 0.07);
+          }
+        };
+      }
+      function tone(f, time, { type = 'sine', gain = 0.2, to = f, at = 0, pan = 0 } = {}) {
+        const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner?.();
+        o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + time);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + time);
+        o.connect(g);
+        if (p) { p.pan.value = pan; g.connect(p).connect(master); } else g.connect(master);
+        o.start(t); o.stop(t + time + 0.02);
+      }
+      function burst(time, { type = 'lowpass', from = 2000, to = 200, gain = 0.4, at = 0, q = 0.7 } = {}) {
+        const t = ctx.currentTime + at, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        s.buffer = noise; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + time);
+        g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + time);
+        s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + time + 0.02);
+      }
+      const kinds = {
+        move() { tone(1250, 0.045, { gain: 0.035, type: 'triangle' }); },
+        click() { tone(620, 0.09, { to: 1240, gain: 0.10, type: 'triangle' }); burst(0.04, { type: 'highpass', from: 5000, to: 7000, gain: 0.04 }); },
+        count() { tone(440, 0.20, { gain: 0.16, type: 'square' }); tone(220, 0.24, { gain: 0.20 }); },
+        go() { for (const f of [440, 660, 880]) tone(f, 0.75, { gain: 0.10, type: 'sawtooth', to: f * 1.01 }); burst(0.5, { type: 'bandpass', from: 400, to: 4200, gain: 0.22 }); },
+        power() { tone(46, 1.1, { to: 150, gain: 0.28, type: 'sawtooth' }); burst(0.9, { type: 'bandpass', from: 240, to: 2600, gain: 0.12 }); },
+        jump(e) { const k = e.own ? 1 : 0.4; tone(170, 0.42, { to: 620, gain: 0.24 * k, type: 'triangle' }); burst(0.42, { type: 'bandpass', from: 500, to: 3200, gain: 0.30 * k, q: 0.9 }); tone(62, 0.25, { to: 40, gain: 0.35 * k }); },
+        nitro(e) { const k = e.own ? 1 : 0.35; tone(90, 0.7, { to: 330, gain: 0.20 * k, type: 'sawtooth' }); burst(0.75, { type: 'bandpass', from: 320, to: 3600, gain: 0.40 * k, q: 0.6 }); burst(0.12, { type: 'highpass', from: 2500, to: 6000, gain: 0.16 * k }); },
+        empty() { tone(170, 0.12, { to: 120, gain: 0.10, type: 'square' }); },
+        land(e) { const k = e.own ? 1 : 0.35; tone(120, 0.22, { to: 42, gain: 0.45 * k }); burst(0.16, { from: 1500, to: 200, gain: 0.25 * k }); },
+        scrape(e) { burst(0.12, { type: 'bandpass', from: 3400, to: 1900, gain: e.own ? 0.22 : 0.07, q: 3 }); },
+        crash(e) {
+          const k = e.own ? 1 : Math.max(0.35, 1 - (e.far || 0) / 120);
+          tone(150, 1.3, { to: 27, gain: 0.85 * k });
+          burst(1.5, { from: 5200, to: 90, gain: 0.75 * k });
+          burst(0.10, { type: 'highpass', from: 3000, to: 3000, gain: 0.5 * k });
+          for (let i = 0; i < 20; i++) tone(1700 + Math.random() * 4300, 0.10 + Math.random() * 0.35, { at: 0.05 + Math.random() ** 1.7 * 1.4, gain: 0.045 * k * Math.random(), type: 'triangle', pan: Math.random() * 2 - 1 });
+          tone(900, 0.9, { to: 70, gain: 0.10 * k, type: 'sawtooth', at: 0.03 });
+        },
+        win() { [523, 659, 784, 1047, 1319].forEach((f, i) => { tone(f, 0.55, { at: i * 0.10, gain: 0.11, type: 'triangle' }); tone(f / 2, 0.6, { at: i * 0.10, gain: 0.07, type: 'sawtooth' }); }); },
+        lose() { [330, 294, 247, 196].forEach((f, i) => tone(f, 0.5, { at: i * 0.15, gain: 0.10, type: 'triangle' })); },
+        boom(e) { const p = e.pan || 0; tone(95, 0.55, { to: 34, gain: 0.30, pan: p }); burst(0.6, { from: 1300, to: 110, gain: 0.22 }); for (let i = 0; i < 6; i++) burst(0.03, { type: 'highpass', from: 4200, to: 5200, gain: 0.045, at: 0.35 + Math.random() * 0.7 }); }
+      };
+      return {
+        unlock,
+        set(n) {
+          level = n;
+          if (n) unlock();
+          if (master) master.gain.setTargetAtTime(levels[n], ctx.currentTime, 0.03);
+        },
+        play(kind, e = {}) {
+          if (!level) return;
+          unlock();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') ctx.resume();
+          const now = performance.now(), gap = { scrape: 90, boom: 150, move: 35 }[kind] || 20;
+          if (now - (last[kind] || -1e4) < gap) return;
+          last[kind] = now;
+          kinds[kind]?.(e);
+        },
+        setOwn(on, mode, steer, boost, air) {
+          if (!ctx) return;
+          if (!on) { own.set(0, 1, 200, 0); return; }
+          const idle = mode === 'grid', st = Math.abs(steer);
+          own.set(idle ? 0.5 : mode === 'lap' ? 0.55 : 1,
+            idle ? 0.72 : (air ? 1.22 : 1 - 0.05 * st) * (1 + 0.42 * boost),
+            idle ? 190 : 300 + st * 520 + (air ? 700 : 0) + 900 * boost,
+            steer * 0.18);
+        },
+        setRival(on, dist, side, closing) {
+          if (!ctx) return;
+          if (!on) { rival.set(0, 1, 200, 0); return; }
+          rival.set(1 / (1 + dist * dist * 0.006), 1 - Math.max(-0.12, Math.min(0.12, closing * 0.12)), 340, side);
+        },
+        setCrowd(on, amt) {
+          if (!ctx) return;
+          crowd.gain.setTargetAtTime(on ? amt * 0.14 : 0, ctx.currentTime, 0.15);
+        },
+        setJet(on, amt) {
+          if (!ctx) return;
+          jet.gain.setTargetAtTime(on ? 0.16 * amt : 0, ctx.currentTime, 0.07);
+        }
+      };
+    })();
+
+    const status = document.getElementById('status');
+    const setStatus = (txt) => { status.textContent = txt; };
+
+    // Volume buttons
+    document.querySelectorAll('.vol-btn').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('.vol-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const v = Number(btn.dataset.vol);
+        Sound.set(v);
+        if (v) Sound.play('click');
+        setStatus('Volume: ' + btn.textContent);
+      };
+    });
+
+    // Loop states
+    const loops = { own: false, rival: false, crowd: false, jet: false };
+    let ownMode = 'race';
+
+    function syncLoops() {
+      const steer = Number(document.getElementById('ownSteer').value);
+      const boost = Number(document.getElementById('ownBoost').value);
+      const air = Number(document.getElementById('ownAir').value) > 0;
+      document.getElementById('ownSteerV').textContent = steer.toFixed(1);
+      document.getElementById('ownBoostV').textContent = boost.toFixed(1);
+      document.getElementById('ownAirV').textContent = air ? 'Yes' : 'No';
+      Sound.setOwn(loops.own, ownMode, steer, boost, air);
+
+      const dist = Number(document.getElementById('rivDist').value);
+      const side = Number(document.getElementById('rivSide').value);
+      const close = Number(document.getElementById('rivClose').value);
+      document.getElementById('rivDistV').textContent = dist + 'm';
+      document.getElementById('rivSideV').textContent = side.toFixed(1);
+      document.getElementById('rivCloseV').textContent = close.toFixed(1);
+      Sound.setRival(loops.rival, dist, side, close);
+
+      const crowdAmt = Number(document.getElementById('crowdAmt').value);
+      document.getElementById('crowdAmtV').textContent = crowdAmt.toFixed(2);
+      Sound.setCrowd(loops.crowd, crowdAmt);
+
+      const jetAmt = Number(document.getElementById('jetAmt').value);
+      document.getElementById('jetAmtV').textContent = jetAmt.toFixed(2);
+      Sound.setJet(loops.jet, jetAmt);
+    }
+
+    function wireLoop(id, startLabel, stopLabel) {
+      const btn = document.getElementById('toggle-' + id);
+      const card = document.getElementById('card-' + id);
+      btn.onclick = () => {
+        Sound.unlock();
+        loops[id] = !loops[id];
+        btn.textContent = loops[id] ? stopLabel : startLabel;
+        btn.classList.toggle('playing', loops[id]);
+        card.classList.toggle('active', loops[id]);
+        syncLoops();
+        setStatus((loops[id] ? 'Playing loop: ' : 'Stopped loop: ') + id);
+      };
+    }
+    wireLoop('own', 'Start Engine Loop', 'Stop Engine Loop');
+    wireLoop('rival', 'Start Rival Loop', 'Stop Rival Loop');
+    wireLoop('crowd', 'Start Crowd Loop', 'Stop Crowd Loop');
+    wireLoop('jet', 'Start Jet Loop', 'Stop Jet Loop');
+
+    ['ownSteer', 'ownBoost', 'ownAir', 'rivDist', 'rivSide', 'rivClose', 'crowdAmt', 'jetAmt'].forEach((id) => {
+      document.getElementById(id).oninput = syncLoops;
+    });
+    document.querySelectorAll('[data-own-mode]').forEach((c) => {
+      c.onclick = () => {
+        ownMode = c.dataset.ownMode;
+        if (!loops.own) document.getElementById('toggle-own').click();
+        else syncLoops();
+      };
+    });
+    document.querySelectorAll('[data-crowd]').forEach((c) => {
+      c.onclick = () => {
+        document.getElementById('crowdAmt').value = c.dataset.crowd;
+        if (!loops.crowd) document.getElementById('toggle-crowd').click();
+        else syncLoops();
+      };
+    });
+
+    document.getElementById('stopAll').onclick = () => {
+      for (const k of Object.keys(loops)) {
+        if (loops[k]) document.getElementById('toggle-' + k).click();
+      }
+      setStatus('All loops stopped');
+    };
+
+    // One-shot SFX catalog
+    const sfxGroups = {
+      'grp-ui': [
+        { id: 'click', title: 'UI Click', desc: 'Short rising triangle chime + highpass tick.', where: 'Every button tap and Sound setting change.', btns: [['Play', {}]] },
+        { id: 'move', title: 'Focus Move', desc: 'Soft high triangle tick (1250 Hz).', where: 'Keyboard focus shifting between menu items.', btns: [['Play', {}]] }
+      ],
+      'grp-start': [
+        { id: 'power', title: 'Grid Power-Up', desc: 'Rising sawtooth sweep + bandpass noise swell.', where: 'Pre-race grid intro cinematic at 3.3s.', btns: [['Play', {}]] },
+        { id: 'count', title: 'Countdown Beep', desc: 'Dual square (440 Hz) + sine (220 Hz) pulse.', where: 'Countdown numbers 5..1 (or 3..1).', btns: [['Play', {}]] },
+        { id: 'go', title: 'Race Start (GO!)', desc: 'Rising sawtooth chord (440 / 660 / 880 Hz) + sweep.', where: 'Moment the race launches.', btns: [['Play', {}]] }
+      ],
+      'grp-action': [
+        { id: 'jump', title: 'Jump Launch', desc: 'Rising triangle sweep + whoosh + low thump.', where: 'Whenever any bike jumps over a trail.', btns: [['Own (100%)', { own: true }], ['Rival (40%)', { own: false }]] },
+        { id: 'land', title: 'Jump Landing', desc: 'Falling low thud + lowpass impact burst.', where: 'When a bike lands on the grid or ramp.', btns: [['Own (100%)', { own: true }], ['Rival (35%)', { own: false }]] },
+        { id: 'nitro', title: 'Nitro Ignition', desc: 'Rising sawtooth surge + double noise burst.', where: 'When nitro boost activates.', btns: [['Own (100%)', { own: true }], ['Rival (35%)', { own: false }]] },
+        { id: 'empty', title: 'Jump Cooldown Buzz', desc: 'Short dull square buzz (170 → 120 Hz).', where: 'Pressing Jump before cooldown completes.', btns: [['Play', {}]] },
+        { id: 'scrape', title: 'Wall / Trail Scrape', desc: 'Metallic bandpass spark hiss.', where: 'Scraping outer walls, ramp sides, or trails.', btns: [['Own (100%)', { own: true }], ['Rival (32%)', { own: false }]] }
+      ],
+      'grp-end': [
+        { id: 'crash', title: 'Derez Crash Explosion', desc: 'Sub boom + burst + 20 stereo shard pings + falling whine.', where: 'Any light cycle crashing or hitting a trail.', btns: [['Own Crash', { own: true }], ['Far Rival', { own: false, far: 55 }]] },
+        { id: 'win', title: 'Victory Fanfare', desc: '5-note rising chord fanfare (C5–E5–G5–C6–E6).', where: 'Winning a solo, local, or multiplayer race.', btns: [['Play', {}]] },
+        { id: 'lose', title: 'Defeat / Draw Tone', desc: '4-note descending tone (E4–D4–B3–G3).', where: 'Crashing/losing (also reused on a draw).', btns: [['Play', {}]] },
+        { id: 'boom', title: 'Firework Shell Pop', desc: 'Stereo-panned thump + crackling sparkle bursts.', where: 'Victory celebration fireworks show.', btns: [['Left', { pan: -0.8 }], ['Center', { pan: 0 }], ['Right', { pan: 0.8 }]] }
+      ]
+    };
+
+    const flashCard = (id) => {
+      const c = document.getElementById('sfx-' + id);
+      if (!c) return;
+      c.classList.add('flash');
+      setTimeout(() => c.classList.remove('flash'), 260);
+    };
+
+    for (const [grpId, list] of Object.entries(sfxGroups)) {
+      const box = document.getElementById(grpId);
+      for (const item of list) {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.id = 'sfx-' + item.id;
+        card.innerHTML =
+          `<div class="card-head"><h3>${item.title}</h3><span class="code">${item.id}</span></div>` +
+          `<p>${item.desc}</p>` +
+          `<div class="where"><b>Used in:</b> ${item.where}</div>` +
+          `<div class="actions"></div>`;
+        const actions = card.querySelector('.actions');
+        item.btns.forEach(([label, arg], idx) => {
+          const b = document.createElement('button');
+          b.className = 'btn' + (idx === 0 ? ' primary' : '');
+          b.textContent = label;
+          b.onclick = () => {
+            Sound.play(item.id, arg);
+            flashCard(item.id);
+            setStatus(`Played: ${item.title} (${item.id})`);
+          };
+          actions.append(b);
+        });
+        box.append(card);
+      }
+    }
+
+    // Play All SFX sequence
+    document.getElementById('playAll').onclick = async () => {
+      const seq = [
+        ['click', {}], ['move', {}], ['power', {}], ['count', {}], ['go', {}],
+        ['jump', { own: true }], ['land', { own: true }], ['nitro', { own: true }],
+        ['empty', {}], ['scrape', { own: true }], ['crash', { own: true }],
+        ['win', {}], ['lose', {}], ['boom', { pan: 0 }]
+      ];
+      Sound.unlock();
+      for (const [id, arg] of seq) {
+        Sound.play(id, arg);
+        flashCard(id);
+        setStatus(`Sequence: ${id}`);
+        await new Promise((r) => setTimeout(r, id === 'crash' || id === 'win' || id === 'power' ? 1400 : 850));
+      }
+      setStatus('Sequence finished (all 14 SFX played)');
+    };
+  </script>
+</body>
+</html>
