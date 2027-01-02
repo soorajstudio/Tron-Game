@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tron Lazer Bike — Menu &amp; UI Preview</title>
+  <title>Tron Lazer Bike — Complete Menu &amp; UI Preview</title>
   <style>
     :root {
       --bg: #040a14;
@@ -30,7 +30,7 @@
     }
     a { color: inherit; text-decoration: none; }
     header.hero {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
       padding: 44px 24px 24px;
       border-bottom: 1px solid var(--line);
@@ -57,7 +57,7 @@
     h1 span { color: var(--cyan); }
     .subtitle {
       margin: 10px 0 0;
-      max-width: 660px;
+      max-width: 700px;
       color: var(--soft);
     }
     .hero-actions {
@@ -83,7 +83,7 @@
     .btn.primary:hover { background: linear-gradient(105deg, #dcffff, #66e8fb); }
 
     .toolbar {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
       padding: 18px 24px 6px;
       display: flex;
@@ -113,11 +113,11 @@
     .count-note { color: var(--soft); font-size: 13px; }
 
     main.grid {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 18px 24px 60px;
+      padding: 18px 24px 64px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(365px, 1fr));
       gap: 22px;
     }
     .card {
@@ -178,7 +178,7 @@
     }
     .card-head h2 {
       margin: 0;
-      font: italic 900 20px/1.1 var(--head);
+      font: italic 900 19px/1.1 var(--head);
       color: #fff;
     }
     .tag {
@@ -215,7 +215,7 @@
     }
     #lightbox.open { display: grid; }
     .lb-box {
-      width: min(1120px, 100%);
+      width: min(1140px, 100%);
       display: grid;
       gap: 12px;
     }
@@ -248,10 +248,10 @@
 <body>
   <header class="hero">
     <div>
-      <div class="kicker">UI &amp; Menu Walkthrough</div>
+      <div class="kicker">Complete Mobile App UI Walkthrough</div>
       <h1>TRON <span>LAZER BIKE</span></h1>
       <p class="subtitle">
-        Complete visual guide to every menu, customization studio, multiplayer mode, and live arena screen in the app. Click any screenshot to inspect it full-screen.
+        Every screen inside the Android APK — from the Tron-movie Grid intro, main menus, online &amp; offline multiplayer lobbies (player invites, QR pairing, adding bots, Teams &amp; Free-for-all), 3D Garage (bikes &amp; characters), live racing, pause menu, and victory celebration.
       </p>
     </div>
     <div class="hero-actions">
@@ -262,169 +262,230 @@
 
   <div class="toolbar">
     <div class="filters" role="tablist" aria-label="Filter screens">
-      <button class="chip active" data-filter="all">All Screens (10)</button>
-      <button class="chip" data-filter="menus">Menus</button>
-      <button class="chip" data-filter="multiplayer">Multiplayer</button>
+      <button class="chip active" data-filter="all">All Screens (18)</button>
+      <button class="chip" data-filter="menus">Intro &amp; Menus</button>
+      <button class="chip" data-filter="multiplayer">Multiplayer &amp; Bots</button>
       <button class="chip" data-filter="garage">Garage &amp; Stats</button>
-      <button class="chip" data-filter="gameplay">In-Game</button>
+      <button class="chip" data-filter="gameplay">Gameplay &amp; Celebration</button>
     </div>
     <div class="count-note">Click any card to zoom · Use ← / → arrows in preview</div>
   </div>
 
   <main class="grid" id="gallery">
     <article class="card" data-cat="menus">
-      <div class="thumb-wrap" data-idx="0">
-        <span class="badge">00</span>
-        <img src="preview-images/00-intro-loading.png" alt="Movie-style Tron Grid Intro and Loading Screen">
-      </div>
+      <div class="thumb-wrap"><span class="badge">01</span><img src="preview-images/00-intro-loading.png" alt="Tron Grid Intro and Loading Screen"></div>
       <div class="card-body">
         <div class="card-head"><h2>Grid Intro &amp; Loader</h2><span class="tag">Startup</span></div>
-        <p>Tron-movie-inspired opening with a scrolling neon horizon grid, light-cycle streaks, and hollow glowing title while 3D models warm up.</p>
+        <p>Tron-movie-inspired opening with scrolling neon horizon grid, light-cycle laser streaks, and glowing hollow title while 3D models warm up.</p>
         <ul class="points">
           <li>Real progress bar tracks engine boot, 3D cycle synthesis, and shader warmup.</li>
           <li>Fades smoothly into the main menu with zero lag or white flash.</li>
-          <li>Tap anywhere to skip once the Grid is ready.</li>
         </ul>
       </div>
     </article>
 
     <article class="card" data-cat="menus">
-      <div class="thumb-wrap" data-idx="1">
-        <span class="badge">01</span>
-        <img src="preview-images/01-main-menu.png" alt="Main Menu screen">
-      </div>
+      <div class="thumb-wrap"><span class="badge">02</span><img src="preview-images/01-main-menu.png" alt="Main Menu screen"></div>
       <div class="card-body">
         <div class="card-head"><h2>Main Menu</h2><span class="tag">Home Hub</span></div>
-        <p>The entry hub rendered over a live 3D garage backdrop with top navigation and quick-launch mode cards.</p>
+        <p>Entry hub over the live 3D garage backdrop with clean phone navigation — zero keyboard clutter.</p>
         <ul class="points">
           <li><strong>RACE</strong> opens Solo Practice or Race a Rival.</li>
-          <li><strong>MULTIPLAYER</strong> opens Online, Local Wi-Fi, or Same-Device modes.</li>
+          <li><strong>MULTIPLAYER</strong> opens Online, Local Wi-Fi, or Same-device play.</li>
           <li>Top bar &amp; profile pill open Garage, Records, Settings, and Exit.</li>
         </ul>
       </div>
     </article>
 
     <article class="card" data-cat="menus">
-      <div class="thumb-wrap" data-idx="2">
-        <span class="badge">02</span>
-        <img src="preview-images/02-play-menu.png" alt="Play Menu screen">
-      </div>
+      <div class="thumb-wrap"><span class="badge">03</span><img src="preview-images/02-play-menu.png" alt="Play Menu screen"></div>
       <div class="card-body">
         <div class="card-head"><h2>Play Menu</h2><span class="tag">Single Player</span></div>
-        <p>Choose your arena layout and solo race format before entering the grid.</p>
+        <p>Choose your arena layout and solo mode before dropping onto the grid.</p>
         <ul class="points">
-          <li>Pick between <strong>Nightfall</strong> (one-level) or <strong>Skybridge</strong> (two-level).</li>
-          <li><strong>Race a rival</strong> pits you against an AI light-cycle opponent.</li>
-          <li><strong>Practice alone</strong> lets you test handling, jumps, and nitro freely.</li>
+          <li>Select <strong>Nightfall</strong> (one open level) or <strong>Skybridge</strong> (ramps &amp; jumps).</li>
+          <li><strong>Race a rival</strong> vs. AI opponent, or <strong>Practice alone</strong> freely.</li>
         </ul>
       </div>
     </article>
 
     <article class="card" data-cat="multiplayer">
-      <div class="thumb-wrap" data-idx="3">
-        <span class="badge">03</span>
-        <img src="preview-images/03-multiplayer-menu.png" alt="Multiplayer Menu screen">
-      </div>
+      <div class="thumb-wrap"><span class="badge">04</span><img src="preview-images/03-multiplayer-menu.png" alt="Multiplayer Menu screen"></div>
       <div class="card-body">
         <div class="card-head"><h2>Multiplayer Menu</h2><span class="tag">Up to 4 Players</span></div>
-        <p>Select an arena and how friends connect—over the internet, local Wi-Fi, or on one screen.</p>
+        <p>Pick your arena and how friends connect — over the internet, offline hotspot Wi-Fi, or one shared device.</p>
         <ul class="points">
-          <li><strong>Online</strong>: Room-code matchmaking for up to 4 players.</li>
-          <li><strong>Local Wi-Fi</strong>: Peer-to-peer phone pairing without internet.</li>
-          <li><strong>Same device</strong>: Split controls for 2 players on one device.</li>
+          <li><strong>Online</strong>: 6-digit room codes for up to 4 players.</li>
+          <li><strong>Local Wi-Fi</strong>: Up to 4 phones, <strong>no internet needed</strong>.</li>
+          <li><strong>Same device</strong>: Two players, touch buttons on each side.</li>
         </ul>
       </div>
     </article>
 
     <article class="card" data-cat="multiplayer">
-      <div class="thumb-wrap" data-idx="4">
-        <span class="badge">04</span>
-        <img src="preview-images/04-multiplayer-connect.png" alt="Multiplayer Pairing screen">
-      </div>
+      <div class="thumb-wrap"><span class="badge">05</span><img src="preview-images/10-online-setup.png" alt="Online Multiplayer Setup screen"></div>
       <div class="card-body">
-        <div class="card-head"><h2>Multiplayer Pairing</h2><span class="tag">Lobby / QR</span></div>
-        <p>Direct peer-to-peer connection screen for hosting or joining a local Wi-Fi or room-code match.</p>
+        <div class="card-head"><h2>Online Setup</h2><span class="tag">Room Codes</span></div>
+        <p>Set your multiplayer display name, then host a room to generate a 6-digit code or join a friend’s room.</p>
         <ul class="points">
-          <li>Supports QR code scanning and copyable connection codes.</li>
-          <li>Leads into the shared race lobby with Teams or Free-for-all modes.</li>
+          <li><strong>Host a room</strong> opens your lobby immediately with a shareable code.</li>
+          <li><strong>Join a room</strong> prompts for the host’s 6-digit code.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="multiplayer">
+      <div class="thumb-wrap"><span class="badge">06</span><img src="preview-images/11-online-lobby.png" alt="Online Team Lobby with Room Code and Bots"></div>
+      <div class="card-body">
+        <div class="card-head"><h2>Online Team Lobby</h2><span class="tag">Room + Bots</span></div>
+        <p>Live 4-player online lobby showing the 6-digit room code, Blue vs. Orange teams, bots, and match settings.</p>
+        <ul class="points">
+          <li>Tap <strong>ROOM CODE · COPY</strong> to share the 6-digit code with friends.</li>
+          <li>Tap <strong>+ Bot</strong> to fill open seats, <strong>Move</strong> to swap teams, or <strong>Remove</strong> bots.</li>
+          <li>Switch arena or toggle between <strong>Teams</strong> and <strong>Free-for-all</strong>.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="multiplayer">
+      <div class="thumb-wrap"><span class="badge">07</span><img src="preview-images/04-multiplayer-connect.png" alt="Local Wi-Fi Host or Join screen"></div>
+      <div class="card-body">
+        <div class="card-head"><h2>Local Wi-Fi Entry</h2><span class="tag">Offline LAN</span></div>
+        <p>Start a completely offline multiplayer room over any phone hotspot or local Wi-Fi network.</p>
+        <ul class="points">
+          <li>Zero internet required — phones connect directly to each other.</li>
+          <li>Choose <strong>Host game</strong> to invite friends or <strong>Join game</strong> to scan a QR code.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="multiplayer">
+      <div class="thumb-wrap"><span class="badge">08</span><img src="preview-images/12-local-lobby-bots.png" alt="Local Wi-Fi Team Lobby with Invite and Bot buttons"></div>
+      <div class="card-body">
+        <div class="card-head"><h2>Local Lobby &amp; Bots</h2><span class="tag">Invite + Bot</span></div>
+        <p>Manage all 4 player slots in Local Wi-Fi mode — invite real friends on hotspot or fill seats with AI bots.</p>
+        <ul class="points">
+          <li>Each open slot has both <strong>Invite</strong> (QR pairing) and <strong>+ Bot</strong>.</li>
+          <li>Host can rearrange players with <strong>Move</strong>, switch arenas, and press <strong>Start race</strong>.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="multiplayer">
+      <div class="thumb-wrap"><span class="badge">09</span><img src="preview-images/13-qr-invite.png" alt="Local Wi-Fi QR Code Invite screen"></div>
+      <div class="card-body">
+        <div class="card-head"><h2>QR Code Pairing</h2><span class="tag">Join Flow</span></div>
+        <p>Offline player-joining screen generated when the host taps <strong>Invite</strong> on any open slot.</p>
+        <ul class="points">
+          <li>Joining phone scans this QR code with its camera — no typing required.</li>
+          <li>Also includes <strong>Show text code</strong> as a copy/paste fallback.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="multiplayer">
+      <div class="thumb-wrap"><span class="badge">10</span><img src="preview-images/14-lobby-ffa.png" alt="4-Player Free-for-All Lobby"></div>
+      <div class="card-body">
+        <div class="card-head"><h2>Free-for-All Lobby</h2><span class="tag">4 of 4 Players</span></div>
+        <p>Every player competes for themselves across 4 uniquely colored light cycles with live win counters.</p>
+        <ul class="points">
+          <li>Mix any combination of real phones and AI bots (<strong>Blaze</strong>, <strong>Raze</strong>, <strong>Comet</strong>).</li>
+          <li>Tracks individual round wins right inside the lobby between matches.</li>
         </ul>
       </div>
     </article>
 
     <article class="card" data-cat="garage">
-      <div class="thumb-wrap" data-idx="5">
-        <span class="badge">05</span>
-        <img src="preview-images/05-garage.png" alt="3D Garage Customizer screen">
-      </div>
+      <div class="thumb-wrap"><span class="badge">11</span><img src="preview-images/05-garage.png" alt="3D Garage Bike View"></div>
       <div class="card-body">
-        <div class="card-head"><h2>3D Garage</h2><span class="tag">Customization</span></div>
-        <p>Interactive 3D showroom where players customize their identity, rider suit, and light cycle.</p>
+        <div class="card-head"><h2>Garage — Bikes</h2><span class="tag">3D Showroom</span></div>
+        <p>Interactive 3D showroom for selecting your light cycle and editing your pilot name.</p>
         <ul class="points">
-          <li>Edit your <strong>Player name</strong> (saved locally on the device).</li>
-          <li>Switch between 3 characters (<strong>Nova</strong>, <strong>Atlas</strong>, <strong>Vega</strong>) and 3 bikes (<strong>Pulse</strong>, <strong>Vector</strong>, <strong>Orbit</strong>).</li>
-          <li>Swipe to rotate the 3D model 360° or toggle close-up view.</li>
+          <li>Choose between <strong>Pulse</strong>, <strong>Vector</strong>, and <strong>Orbit</strong> bikes.</li>
+          <li>Swipe to spin the 3D bike 360° and tap <strong>Save profile</strong> to persist locally.</li>
         </ul>
       </div>
     </article>
 
     <article class="card" data-cat="garage">
-      <div class="thumb-wrap" data-idx="6">
-        <span class="badge">06</span>
-        <img src="preview-images/06-records.png" alt="Records and Stats screen">
-      </div>
+      <div class="thumb-wrap"><span class="badge">12</span><img src="preview-images/16-garage-character.png" alt="3D Garage Character View"></div>
       <div class="card-body">
-        <div class="card-head"><h2>Records</h2><span class="tag">Career Stats</span></div>
-        <p>Tracks lifetime racing performance automatically across solo and multiplayer sessions.</p>
+        <div class="card-head"><h2>Garage — Characters</h2><span class="tag">3D Rider</span></div>
+        <p>Customize your rider suit in full 3D with a close-up toggle for helmet and armor detail.</p>
         <ul class="points">
-          <li>Displays total <strong>Races</strong>, <strong>Wins</strong>, <strong>Win rate</strong>, and <strong>Longest race</strong>.</li>
-          <li>All stats persist locally in app storage.</li>
+          <li>Switch between <strong>Nova</strong>, <strong>Atlas</strong>, and <strong>Vega</strong> riders.</li>
+          <li><strong>Close-up</strong> zooms smoothly onto the suit and visor.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="garage">
+      <div class="thumb-wrap"><span class="badge">13</span><img src="preview-images/06-records.png" alt="Records and Stats screen"></div>
+      <div class="card-body">
+        <div class="card-head"><h2>Records &amp; Stats</h2><span class="tag">Progress</span></div>
+        <p>Tracks lifetime racing statistics saved automatically on the player’s phone.</p>
+        <ul class="points">
+          <li>Shows total <strong>Races</strong>, <strong>Wins</strong>, <strong>Win rate</strong>, and <strong>Longest race</strong>.</li>
         </ul>
       </div>
     </article>
 
     <article class="card" data-cat="menus">
-      <div class="thumb-wrap" data-idx="7">
-        <span class="badge">07</span>
-        <img src="preview-images/07-settings.png" alt="Settings screen">
-      </div>
+      <div class="thumb-wrap"><span class="badge">14</span><img src="preview-images/07-settings.png" alt="Settings screen"></div>
       <div class="card-body">
         <div class="card-head"><h2>Settings</h2><span class="tag">Preferences</span></div>
-        <p>Segmented controls to tune audio, visual quality, camera angle, and race intro behavior.</p>
+        <p>Clean touch segmented controls to tune audio, performance, camera angle, and intro length.</p>
         <ul class="points">
-          <li><strong>Sound</strong>: Off / Low / Medium / High.</li>
-          <li><strong>Graphics</strong>: Performance / Balanced / High for different phones or PCs.</li>
-          <li><strong>Camera</strong> &amp; <strong>Intro skip</strong> preferences saved immediately.</li>
+          <li><strong>Sound</strong>: Off / Low / Medium / High · <strong>Graphics</strong>: Performance / Balanced / High.</li>
+          <li><strong>Starting camera</strong>: Chase / Side · <strong>Before each race</strong>: Full intro / Countdown only.</li>
         </ul>
       </div>
     </article>
 
     <article class="card" data-cat="gameplay">
-      <div class="thumb-wrap" data-idx="8">
-        <span class="badge">08</span>
-        <img src="preview-images/08-gameplay.png" alt="Live Gameplay Arena screen">
-      </div>
+      <div class="thumb-wrap"><span class="badge">15</span><img src="preview-images/08-gameplay.png" alt="Live Solo Race Arena"></div>
       <div class="card-body">
-        <div class="card-head"><h2>Live Race Arena</h2><span class="tag">3D Gameplay</span></div>
-        <p>Real-time 3D light-cycle racing designed for phone landscape with clean touch controls and zero keyboard clutter.</p>
+        <div class="card-head"><h2>Live Solo Race</h2><span class="tag">Touch Controls</span></div>
+        <p>Real-time 3D arena built for phone landscape with clean thumb controls and zero keyboard clutter.</p>
         <ul class="points">
-          <li>Top HUD shows player vs. rival score, race timer, and arena name; top-right radar tracks light walls.</li>
-          <li>Bottom-left circular <strong>&lt;</strong> / <strong>&gt;</strong> steering thumb pads.</li>
-          <li>Bottom-right circular <strong>Jump</strong> and <strong>Nitro</strong> buttons with live charge rings.</li>
+          <li>Bottom-left circular <strong>&lt;</strong> / <strong>&gt;</strong> steering pads; bottom-right <strong>Jump</strong> &amp; <strong>Nitro</strong> rings.</li>
+          <li>Top score bar, match timer, camera switch, pause button, and live radar.</li>
         </ul>
       </div>
     </article>
 
     <article class="card" data-cat="gameplay">
-      <div class="thumb-wrap" data-idx="9">
-        <span class="badge">09</span>
-        <img src="preview-images/09-pause-menu.png" alt="Pause Menu screen">
-      </div>
+      <div class="thumb-wrap"><span class="badge">16</span><img src="preview-images/15-gameplay-multiplayer.png" alt="Live 4-Player Team Race Arena"></div>
       <div class="card-body">
-        <div class="card-head"><h2>Pause Menu</h2><span class="tag">In-Race Overlay</span></div>
-        <p>Accessible anytime during a solo race by tapping the top-left pause icon.</p>
+        <div class="card-head"><h2>4-Player Team Race</h2><span class="tag">2v2 Live HUD</span></div>
+        <p>Full multiplayer match with team roster overlay, live elimination strikethroughs, and 4-bike radar.</p>
+        <ul class="points">
+          <li>Top-left roster lists every player &amp; bot on <strong>Blue</strong> vs. <strong>Orange</strong> teams.</li>
+          <li>Top-right radar tracks all 4 racers and glowing light walls simultaneously.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="gameplay">
+      <div class="thumb-wrap"><span class="badge">17</span><img src="preview-images/09-pause-menu.png" alt="Pause Menu overlay"></div>
+      <div class="card-body">
+        <div class="card-head"><h2>Pause Menu</h2><span class="tag">In-Race</span></div>
+        <p>Accessible anytime in solo mode via the top-left pause icon.</p>
         <ul class="points">
           <li><strong>Resume</strong>, <strong>Restart race</strong>, or <strong>Quit to menu</strong>.</li>
-          <li>Includes quick <strong>Sound</strong> and <strong>Graphics</strong> toggles mid-match.</li>
+          <li>Quick <strong>Sound</strong> and <strong>Graphics</strong> toggles without leaving the race.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card" data-cat="gameplay">
+      <div class="thumb-wrap"><span class="badge">18</span><img src="preview-images/17-victory-celebration.png" alt="Victory Celebration and Results Screen"></div>
+      <div class="card-body">
+        <div class="card-head"><h2>Victory Celebration</h2><span class="tag">Match Results</span></div>
+        <p>Explosive slow-motion derez crash &amp; victory lap behind the winner banner with match summary and instant rematch options.</p>
+        <ul class="points">
+          <li>Displays winner title (<strong>You Win</strong> / team name / rival), crash reason, <strong>Score</strong>, and <strong>Time</strong>.</li>
+          <li>One-tap <strong>Race again</strong>, <strong>Change arena</strong>, or <strong>Main menu</strong>.</li>
         </ul>
       </div>
     </article>
@@ -484,8 +545,8 @@
       lb.classList.add('open');
     }
 
-    document.querySelectorAll('.thumb-wrap').forEach((el) => {
-      el.onclick = () => openLb(Number(el.dataset.idx));
+    cards.forEach((card, i) => {
+      card.querySelector('.thumb-wrap').onclick = () => openLb(i);
     });
     document.getElementById('lbClose').onclick = () => lb.classList.remove('open');
     document.getElementById('lbPrev').onclick = () => openLb(cur - 1);
